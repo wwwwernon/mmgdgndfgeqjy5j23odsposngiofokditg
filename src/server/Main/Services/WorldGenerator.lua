@@ -1266,7 +1266,7 @@ function WorldGenerator.Generate(seed)
     local cloudRoom = buildDungeon("CloudSanctum", 680, 214, 38, 18, "SkyBrick", "Cloudstone", "AerieSentinel", {
         {7, 3, "Lodestone"}, {28, 3, "SoulLantern"}, {18, 14, "Cloudstone"},
     })
-    local cinderRoom = buildDungeon("CinderForge", 735, 8, 42, 17, "CinderBrick", "Obsidian", "CinderWyrm", {
+    local cinderRoom = buildDungeon("CinderForge", 755, 8, 41, 17, "CinderBrick", "Obsidian", "CinderWyrm", {
         {7, 3, "BlastFurnace"}, {31, 3, "SmithingTable"}, {19, 13, "CrimsonFungus"},
     })
     connectDungeon(frostRoom, 44, surface[44 + 1])
