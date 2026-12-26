@@ -2,6 +2,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Manifest = require(ReplicatedStorage.Shared.AssetManifest)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Uploaded = require(ReplicatedStorage.Shared.UploadedAssetIds)
+local VisualCatalog = require(ReplicatedStorage.Shared.VisualCatalog)
 local AssetService = game:GetService("AssetService")
 
 local AssetResolver = {}
@@ -56,6 +57,10 @@ end)
 
 function AssetResolver:GetFaithfulTexture(textureName)
     if not textureName then return nil end
+    if validAssetId(textureName) then
+        if string.match(textureName, "^%d+$") then return "rbxassetid://" .. textureName end
+        return textureName
+    end
     -- The ID registry is generated from roblox_asset_ids.json and filtered by
     -- upload_state.json. Prefer it over the source manifest's placeholder IDs.
     local resolved=Manifest.TextureFallback[textureName] or textureName
@@ -107,7 +112,7 @@ function AssetResolver:GetNautilusModel(modelId)
     return loaded
 end
 
-local function decorateModel(model,attributes)
+local function decorateModel(model,attributes,visualRule)
     if model:IsA("Model") then
         for key,value in pairs(attributes or {}) do model:SetAttribute(key,value) end
     end
@@ -121,14 +126,19 @@ local function decorateModel(model,attributes)
         part.CanCollide=false
         part.CanTouch=false
         part.CanQuery=false
-        part.CastShadow=true
+        part.CastShadow=not (visualRule and visualRule.castShadow==false)
         part.Massless=true
-        -- Nautilus GLBs may contain alpha-cutout foliage/grass textures.
-        -- PNG alpha is carried inside the image; SurfaceAppearance must interpret it as transparency.
         if part:IsA("MeshPart") then
             local surface=part:FindFirstChildOfClass("SurfaceAppearance")
+            local textureId=part.TextureID
+            local wantsAlpha=visualRule and visualRule.alpha=="transparency"
+            if wantsAlpha and not surface and validAssetId(textureId) then
+                surface=Instance.new("SurfaceAppearance")
+                pcall(function() surface.ColorMap=textureId end)
+                surface.Parent=part
+            end
             if surface then
-                pcall(function() surface.AlphaMode=Enum.AlphaMode.Transparency end)
+                if wantsAlpha then pcall(function() surface.AlphaMode=Enum.AlphaMode.Transparency end) end
                 pcall(function() surface.ResampleMode=Enum.ResamplerMode.Pixelated end)
             end
         end
@@ -194,10 +204,10 @@ function AssetResolver:CreateCube(parent,blockId,x,y,tileSize,blockDef,visualZ)
     return part
 end
 
-function AssetResolver:CreateWall(parent,wallId,x,y,tileSize,backgroundZ,category,layer)
-    layer=math.clamp(tonumber(layer) or 1,1,3)
-    if type(wallId)=="table" then wallId=wallId[layer] or wallId[1] end
-    if wallId==nil or wallId==false then return nil end
+function AssetResolver:CreateWall(parent,wallId,x,y,tileSize,backgroundZ,category,depthFactor)
+    if type(wallId)=="table" then wallId=wallId[1] end
+    if wallId==nil or wallId==false or category=="sky" then return nil end
+    depthFactor=math.clamp(tonumber(depthFactor) or 0,0,1)
 
     local oldMap={
         CaveWall="stone_bricks", StoneWall="stone", DirtWall="dirt",
@@ -208,39 +218,35 @@ function AssetResolver:CreateWall(parent,wallId,x,y,tileSize,backgroundZ,categor
         SkyBrickWall="calcite", CinderBrickWall="blackstone",
         IceWall="packed_ice", CinderWall="blackstone",
     }
-
     local textureName=oldMap[wallId] or wallId
-    if category=="sky" then
-        local skyLayers={"calcite","smooth_stone","stone"}
-        textureName=oldMap[wallId] or wallId or skyLayers[layer]
-    elseif category=="mine" then
-        local mineLayers={"deepslate","cobbled_deepslate","deepslate_bricks"}
-        if textureName=="stone" or textureName=="tuff" or textureName=="stone_bricks" then textureName=mineLayers[layer] end
-    elseif category=="cave" and textureName=="tuff" and layer>1 then
-        textureName=layer==2 and "cobbled_deepslate" or "deepslate"
+    local generic={stone=true,tuff=true,stone_bricks=true}
+    if generic[textureName] then
+        if depthFactor<0.12 then textureName="calcite"
+        elseif depthFactor<0.28 then textureName="smooth_stone"
+        elseif depthFactor<0.52 then textureName="stone"
+        elseif depthFactor<0.76 then textureName="cobbled_deepslate"
+        else textureName="deepslate" end
     end
 
     local part=Instance.new("Part")
-    part.Name="Wall_L"..layer.."_"..tostring(wallId)
+    part.Name="Wall_"..tostring(wallId)
     part.Anchored=true
-    part.Size=Vector3.new(tileSize,tileSize,0.26)
+    part.Size=Vector3.new(tileSize,tileSize,0.12)
     part.Position=Vector3.new(x*tileSize,y*tileSize,backgroundZ)
     part.Material=Enum.Material.Slate
-    local tint=layer==1 and Color3.fromRGB(255,255,255)
-        or (layer==2 and Color3.fromRGB(218,222,228) or Color3.fromRGB(184,192,204))
-    if category=="sky" then tint=tint:Lerp(Color3.fromRGB(190,211,232),0.22) end
-    if category=="mine" or category=="cave" then tint=tint:Lerp(Color3.fromRGB(83,91,105),layer==1 and 0.14 or 0.28) end
+    local light=Color3.fromRGB(237,235,228)
+    local dark=Color3.fromRGB(65,70,78)
+    local tint=light:Lerp(dark,math.clamp(depthFactor*0.9,0,0.9))
+    if category=="cave" then tint=tint:Lerp(Color3.fromRGB(92,99,108),0.12) end
     part.Color=tint
     part.CanCollide=false
     part.CanTouch=false
     part.CanQuery=false
     part.CastShadow=false
-    part.Transparency=layer==1 and 0 or (layer==2 and 0.12 or 0.24)
-
     local asset=self:GetFaithfulTexture(textureName)
     if asset then
         local decal=Instance.new("Decal")
-        decal.Name="WallTexture_L"..layer
+        decal.Name="DepthGradientWall"
         decal.Face=Enum.NormalId.Back
         decal.Texture=asset
         decal.Color3=tint
@@ -251,7 +257,8 @@ function AssetResolver:CreateWall(parent,wallId,x,y,tileSize,backgroundZ,categor
     return part
 end
 
-function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ)
+function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ,visualRule)
+    visualRule=visualRule or {}
     -- Use a 	-space BillboardGui on an invisible anchor instead of a Decal on a solid Part.
     -- This is important for RGBA / palette-tRNS sprites: transparent pixels must reveal the world,
     -- not the white/colored rectangular face of a backing Part.
@@ -260,7 +267,8 @@ function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ
         anchor.Name=name
         anchor.Anchored=true
         anchor.Size=Vector3.new(0.05,0.05,0.05)
-        anchor.Position=Vector3.new(x*tileSize,cellY*tileSize,visualZ)
+        local alignOffset=visualRule.align=="ceiling" and -tileSize or 0
+        anchor.Position=Vector3.new(x*tileSize,cellY*tileSize+alignOffset,visualZ)
         anchor.Transparency=1
         anchor.Material=Enum.Material.SmoothPlastic
         anchor.CanCollide=false
@@ -280,7 +288,7 @@ function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ
             billboard.AlwaysOnTop=false
             billboard.LightInfluence=0.85
             billboard.MaxDistance=0
-            billboard.Size=UDim2.fromScale(tileSize*0.92,tileSize*0.96)
+            billboard.Size=UDim2.fromScale(tileSize*(visualRule.widthTiles or 0.92),tileSize*(visualRule.heightTiles or 0.96))
             billboard.StudsOffsetWorldSpace=Vector3.zero
             billboard.Parent=anchor
 
@@ -300,9 +308,9 @@ function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ
         return anchor
     end
 
-    local bottom=makePanel("Sprite_"..tostring(blockId),blockDef.Texture,y)
-    -- Multi-tile doors and tall plants use a separate upper alpha sprite.
-    local topSprite=blockDef.SpriteTopTexture or (blockDef.Door and blockDef.TopTexture)
+    local bottom=makePanel("Sprite_"..tostring(blockId),visualRule.texture or blockDef.Texture,y)
+    -- A two-block door is assembled from original bottom/top PNG sprites.
+    local topSprite=visualRule.topTexture or blockDef.SpriteTopTexture or (blockDef.Door and blockDef.TopTexture)
     if topSprite then
         makePanel("Sprite_"..tostring(blockId).."_Top",topSprite,y+1)
     end
@@ -310,36 +318,64 @@ function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ
 end
 
 function AssetResolver:CreateVisual(parent,blockId,x,y,tileSize,blockDef,visualZ)
-    local modelId=blockDef.AssetModel
-    if not modelId and blockDef.Texture and Manifest.NautilusModels[blockDef.Texture] then
-        modelId=blockDef.Texture
+    local catalogEntry=VisualCatalog.Blocks and VisualCatalog.Blocks[blockId]
+    local visualRule=catalogEntry and catalogEntry.visual or {}
+    local resolved=table.clone(blockDef)
+
+    if visualRule.id then resolved.AssetModel=visualRule.id end
+    if visualRule.texture then resolved.Texture=visualRule.texture end
+    if visualRule.topTexture then resolved.SpriteTopTexture=visualRule.topTexture end
+    if visualRule.type=="sprite" then
+        resolved.Sprite=true
+        return self:CreateSprite(parent,blockId,x,y,tileSize,resolved,visualZ,visualRule),false
+    elseif visualRule.type=="cube" then
+        return self:CreateCube(parent,blockId,x,y,tileSize,resolved,visualZ),false
+    end
+
+    local modelId=resolved.AssetModel
+    if not modelId and resolved.Texture and Manifest.NautilusModels[resolved.Texture] then
+        modelId=resolved.Texture
     end
     local template=self:GetNautilusModel(modelId)
     if template then
         local clone=template:Clone()
         clone.Name="Visual_"..blockId
         clone.Parent=parent
-        decorateModel(clone,{GridX=x,GridY=y,BlockId=blockId,AssetModel=modelId})
+        decorateModel(clone,{GridX=x,GridY=y,BlockId=blockId,AssetModel=modelId},visualRule)
         local target=Vector3.new(x*tileSize,y*tileSize,visualZ)
-        local yaw=(blockDef.SideViewYaw or (blockId=="Ladder" and -90)) or 0
+        local yaw=visualRule.yaw or resolved.SideViewYaw or (blockId=="Ladder" and -90) or 0
         local facing=CFrame.Angles(0,math.rad(yaw),0)
+
         if clone:IsA("Model") then
-            -- Nautilus GLBs were exported at 6 studs per Minecraft block. Resize to this game's current tile scale.
             pcall(function() clone:ScaleTo(tileSize/6) end)
             local pivot=clone:GetPivot()
-            local bounds=clone:GetBoundingBox()
             local rotation=pivot-pivot.Position
             clone:PivotTo(CFrame.new(target)*facing*rotation)
+            local bounds,boundsSize=clone:GetBoundingBox()
+            local targetY=target.Y
+            if visualRule.align=="floor" then
+                targetY=target.Y-tileSize*0.5+boundsSize.Y*0.5
+            elseif visualRule.align=="ceiling" then
+                targetY=target.Y+tileSize*0.5-boundsSize.Y*0.5
+            end
+            clone:PivotTo(clone:GetPivot()+Vector3.new(0,targetY-bounds.Position.Y,0))
         else
             clone.Size=clone.Size*(tileSize/6)
             clone.CFrame=CFrame.new(target)*facing*clone.CFrame.Rotation
+            local targetY=target.Y
+            if visualRule.align=="floor" then
+                targetY=target.Y-tileSize*0.5+clone.Size.Y*0.5
+            elseif visualRule.align=="ceiling" then
+                targetY=target.Y+tileSize*0.5-clone.Size.Y*0.5
+            end
+            clone.Position=Vector3.new(clone.Position.X,targetY,clone.Position.Z)
         end
         return clone,true
     end
-    if blockDef.Sprite then
-        return self:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ),false
+    if resolved.Sprite then
+        return self:CreateSprite(parent,blockId,x,y,tileSize,resolved,visualZ,visualRule),false
     end
-    return self:CreateCube(parent,blockId,x,y,tileSize,blockDef,visualZ),false
+    return self:CreateCube(parent,blockId,x,y,tileSize,resolved,visualZ),false
 end
 
 function AssetResolver:ApplyFaithfulOverride(model,modelId)
