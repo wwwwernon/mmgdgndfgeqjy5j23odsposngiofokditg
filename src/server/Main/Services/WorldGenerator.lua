@@ -26,10 +26,10 @@ local WALL_NONE = false
 
 local HUB_X = Config.World.SpawnX or math.clamp(math.floor(W * 0.22), 60, W - 60)
 local HUB_HALF_WIDTH = 20
-local HUB_SURFACE_TARGET = 192
+local HUB_SURFACE_TARGET = 228
 
-local SKY_WALL_Y = 200
-local MINE_DEEP_Y = 60
+local SKY_WALL_Y = 246
+local MINE_DEEP_Y = 72
 
 --==========================================================================
 -- WALL PALETTES (near, mid, far)
@@ -41,7 +41,10 @@ local BiomeWallPalette = {
     Sunscar   = {"sandstone",   "cut_sandstone",     "red_sandstone"},
     Verdant   = {"moss_block",  "mossy_cobblestone", "stone"},
     Glowfen   = {"mossy_stone_bricks", "mossy_cobblestone", "tuff"},
-    Cinder    = {"netherrack",  "basalt_side",       "blackstone"},
+    Mushroom  = {"mycelium_side", "mushroom_stem", "mossy_stone_bricks"},
+    Jungle    = {"moss_block", "jungle_planks", "rooted_dirt"},
+    Toxic     = {"mud", "mossy_stone_bricks", "deepslate"},
+    Cinder    = {"basalt_side", "blackstone", "deepslate"},
     Ashlands  = {"blackstone",  "tuff",              "deepslate"},
 }
 local DeepWallPalette = {"deepslate", "cobbled_deepslate", "deepslate"}
@@ -96,12 +99,15 @@ end
 
 local function biomeAt(x)
     if x < 24 or x >= W - 24 then return "OceanEdge" end
-    if x >= 36 and x <= 137 then return "Frost" end
-    if x >= 138 and x <= 289 then return "Rootwood" end
-    if x >= 290 and x <= 405 then return "Sunscar" end
-    if x >= 406 and x <= 559 then return "Verdant" end
-    if x >= 560 and x <= 697 then return "Glowfen" end
-    if x >= 698 and x <= 780 then return "Cinder" end
+    if x >= 36 and x <= 110 then return "Frost" end
+    if x >= 111 and x <= 190 then return "Rootwood" end
+    if x >= 191 and x <= 270 then return "Mushroom" end
+    if x >= 271 and x <= 350 then return "Sunscar" end
+    if x >= 351 and x <= 430 then return "Verdant" end
+    if x >= 431 and x <= 510 then return "Jungle" end
+    if x >= 511 and x <= 590 then return "Glowfen" end
+    if x >= 591 and x <= 670 then return "Toxic" end
+    if x >= 671 and x <= 750 then return "Cinder" end
     return "Ashlands"
 end
 
@@ -159,7 +165,7 @@ function WorldGenerator.Generate(seed)
     local markers = {
         Bosses = {}, Stations = {}, SpecialRooms = {},
         DungeonEntrances = {}, SurfaceSettlements = {}, Crypts = {},
-        VillageHouses = {}, Villages = {}, Decor = {}, ReservedZones = {},
+        VillageHouses = {}, Villages = {}, LootContainers = {}, Decor = {}, ReservedZones = {},
     }
 
     local hubLeft = HUB_X - HUB_HALF_WIDTH
@@ -300,10 +306,11 @@ function WorldGenerator.Generate(seed)
         local h = math.floor(Config.World.SurfaceBase + n1 * 10.5 + n2 * 5.2 + n3 * 2.4)
         if biome == "Frost" then h = h + 3
         elseif biome == "Sunscar" then h = h - 4
-        elseif biome == "Glowfen" then h = h - 2
+        elseif biome == "Glowfen" or biome == "Mushroom" then h = h - 2
+        elseif biome == "Toxic" then h = h - 5
         elseif biome == "Cinder" then h = h - 7
         elseif biome == "Ashlands" then h = h - 4 end
-        h = clamp(h, 166, 204)
+        h = clamp(h, 202, 244)
         surface[x + 1], biomes[x + 1] = h, biome
 
         local pal = BiomeWallPalette[biome] or BiomeWallPalette.OceanEdge
@@ -312,26 +319,34 @@ function WorldGenerator.Generate(seed)
         for y = 0, h do
             local id
             if y == 0 then id = "Bedrock"
-            elseif y <= 7 then id = (biome == "Cinder" or biome == "Ashlands") and "Obsidian" or "Cinderstone"
-            elseif y <= 24 then id = (biome == "Cinder" or biome == "Ashlands") and "Cinderstone" or "Stone"
+            elseif y <= (Config.World.HellTopY or 34) then id = "Hellstone"
             elseif y <= 58 then id = "DeepStone"
             elseif y <= h - 78 then id = "Stone"
             elseif y <= h - 16 then
                 if biome == "Sunscar" then id = "Sandstone"
                 elseif biome == "Frost" then id = "Snow"
                 elseif biome == "Glowfen" then id = "MossStone"
+                elseif biome == "Mushroom" then id = "Mycelium"
+                elseif biome == "Toxic" then id = "ToxicMud"
+                elseif biome == "Jungle" then id = "JungleGrass"
                 elseif biome == "Cinder" or biome == "Ashlands" then id = "Cinderstone"
                 else id = "Dirt" end
             elseif y < h then
                 if biome == "Sunscar" then id = "Sand"
                 elseif biome == "Frost" then id = "Snow"
                 elseif biome == "Glowfen" then id = "MossStone"
+                elseif biome == "Mushroom" then id = "Mycelium"
+                elseif biome == "Toxic" then id = "ToxicMud"
+                elseif biome == "Jungle" then id = "JungleGrass"
                 elseif biome == "Cinder" or biome == "Ashlands" then id = "Cinderstone"
                 else id = "Dirt" end
             else
                 if biome == "Sunscar" then id = "Sand"
                 elseif biome == "Frost" then id = "SnowGrass"
                 elseif biome == "Glowfen" then id = "MossStone"
+                elseif biome == "Mushroom" then id = "Mycelium"
+                elseif biome == "Toxic" then id = "ToxicMud"
+                elseif biome == "Jungle" then id = "JungleGrass"
                 elseif biome == "Cinder" or biome == "Ashlands" then id = "Cinderstone"
                 else id = "Grass" end
             end
@@ -392,7 +407,8 @@ function WorldGenerator.Generate(seed)
                 end
             end
             local topBlock = (biome == "Sunscar" and "Sand") or (biome == "Frost" and "SnowGrass")
-                or (biome == "Glowfen" and "MossStone")
+                or (biome == "Glowfen" and "MossStone") or (biome == "Mushroom" and "Mycelium")
+                or (biome == "Toxic" and "ToxicMud") or (biome == "Jungle" and "JungleGrass")
                 or ((biome == "Cinder" or biome == "Ashlands") and "Cinderstone") or "Grass"
             set(x, HUB_SURFACE_TARGET, topBlock)
         end
@@ -401,7 +417,7 @@ function WorldGenerator.Generate(seed)
     markers.Hub = {X = HUB_X, Y = HUB_SURFACE_TARGET + 2, Surface = HUB_SURFACE_TARGET}
 
     -- Biome towns are protected before cave carving and ore placement.
-    local villageCenters = {112, 250, 365, 470, 585, 730, 820}
+    local villageCenters = {72, 150, 230, 310, 390, 470, 550, 630, 710, 790}
     for _, center in ipairs(villageCenters) do
         local x0, x1 = center - 19, center + 19
         local highSurface = 0
@@ -441,7 +457,7 @@ function WorldGenerator.Generate(seed)
     --==========================================================================
     -- PASS 4: random holes
     --==========================================================================
-    for i = 1, 128 do
+    for i = 1, 150 do
         local x = rng:NextInteger(28, W - 29)
         local h = surface[x + 1]
         local y = rng:NextInteger(42, math.max(44, h - 10))
@@ -474,7 +490,7 @@ function WorldGenerator.Generate(seed)
         end
     end
 
-    for i = 1, 54 do
+    for i = 1, 62 do
         local x = rng:NextInteger(30, W - 31)
         local h = surface[x + 1]
         local y = rng:NextInteger(44, math.max(46, h - 12))
@@ -482,7 +498,7 @@ function WorldGenerator.Generate(seed)
             carveWorm(x, y, rng:NextInteger(30, 90), rng:NextNumber(1.6, 2.6), 0.9, "tuff", "cave")
         end
     end
-    for i = 1, 24 do
+    for i = 1, 28 do
         local x = rng:NextInteger(32, W - 33)
         local h = surface[x + 1]
         local y = rng:NextInteger(46, math.max(48, h - 18))
@@ -511,13 +527,13 @@ function WorldGenerator.Generate(seed)
             end
         end
     end
-    carveNoiseCaves(28, W - 29, 50, 112, 0.55, 0.061, "cave")
-    carveNoiseCaves(28, W - 29, 12, 52, 0.52, 0.052, "cave")
+    carveNoiseCaves(28, W - 29, 52, 142, 0.53, 0.061, "cave")
+    carveNoiseCaves(28, W - 29, 14, 58, 0.50, 0.052, "cave")
 
     --==========================================================================
     -- PASS 7: shafts + horizontal tunnels
     --==========================================================================
-    for shaft = 1, 6 do
+    for shaft = 1, 8 do
         local x = rng:NextInteger(32, W - 33)
         local h = surface[x + 1]
         local bottom = rng:NextInteger(55, 105)
@@ -529,7 +545,7 @@ function WorldGenerator.Generate(seed)
             y -= 1.4
         end
     end
-    for tunnel = 1, 9 do
+    for tunnel = 1, 12 do
         local x = rng:NextInteger(30, W - 31)
         local h = surface[x + 1]
         local y = rng:NextInteger(48, math.max(50, h - 24))
@@ -711,24 +727,33 @@ function WorldGenerator.Generate(seed)
     oreVeins("DeepCrystalOre", 23, 5, 26, 1.2)
 
     --==========================================================================
-    -- PASS 10: biome pockets + lava + water
+    -- PASS 10: biome pockets + contained water and Hell lava
     --==========================================================================
-    for x = 295, 402 do
-        for y = 45, math.min(135, surface[x + 1] - 7) do
-            if get(x, y) == "Stone" and math.noise(x * 0.11, y * 0.09, seed * 0.004) > 0.42 then
-                set(x, y, "Sandstone")
-            end
+    for x = 191, 270 do
+        for y = 50, math.min(154, surface[x + 1] - 7) do
+            if get(x, y) == "Stone" and math.noise(x * 0.11, y * 0.09, seed * 0.004) > 0.43 then set(x, y, "Mycelium") end
         end
     end
-    for x = 408, 556 do
-        for y = 48, math.min(132, surface[x + 1] - 7) do
+    for x = 271, 350 do
+        for y = 45, math.min(150, surface[x + 1] - 7) do
+            if get(x, y) == "Stone" and math.noise(x * 0.11, y * 0.09, seed * 0.004) > 0.42 then set(x, y, "Sandstone") end
+        end
+    end
+    for x = 351, 510 do
+        for y = 48, math.min(150, surface[x + 1] - 7) do
             if get(x, y) == "Stone" and math.noise(x * 0.12, y * 0.11, seed * 0.005) > 0.48 then
-                set(x, y, "MossStone")
+                set(x, y, x <= 430 and "MossStone" or "JungleGrass")
             end
         end
     end
-    for pocket = 1, 24 do
-        local x = rng:NextInteger(565, 690)
+    for x = 591, 670 do
+        for y = 42, math.min(150, surface[x + 1] - 7) do
+            if get(x, y) == "Stone" and math.noise(x * 0.13, y * 0.12, seed * 0.006) > 0.47 then set(x, y, "ToxicMud") end
+        end
+    end
+
+    for pocket = 1, 20 do
+        local x = rng:NextInteger(511, 590)
         local y = rng:NextInteger(44, 118)
         if not isReserved(x, y) then
             local rx, ry = rng:NextNumber(4, 9), rng:NextNumber(2.5, 5)
@@ -745,8 +770,8 @@ function WorldGenerator.Generate(seed)
             end
         end
     end
-    for pocket = 1, 15 do
-        local x = rng:NextInteger(42, 134)
+    for pocket = 1, 12 do
+        local x = rng:NextInteger(36, 110)
         local y = rng:NextInteger(48, 142)
         if not isReserved(x, y) then
             carveEllipse(x, y, rng:NextNumber(4, 8), rng:NextNumber(3, 5), "packed_ice", "cave")
@@ -754,30 +779,50 @@ function WorldGenerator.Generate(seed)
             if get(x, y + 2) == nil then set(x, y + 2, "IceCrystal") end
         end
     end
-    for pool = 1, 23 do
-        local x = rng:NextInteger(30, W - 31)
-        local y = rng:NextInteger(10, 26)
+    for pocket = 1, 12 do
+        local x = rng:NextInteger(191, 270)
+        local y = rng:NextInteger(42, 128)
         if not isReserved(x, y) then
-            local rx, ry = rng:NextNumber(4, 9), rng:NextNumber(2, 3.8)
-            carveEllipse(x, y, rx, ry, "netherrack", "cave")
-            for ox = -math.ceil(rx), math.ceil(rx) do
-                for oy = -math.ceil(ry), 0 do
-                    if inBounds(x + ox, y + oy) then
-                        local dx, dy = ox / rx, oy / ry
-                        if dx * dx + dy * dy <= 1 and get(x + ox, y + oy) == nil then
-                            set(x + ox, y + oy, "Lava")
-                        end
-                    end
+            local rx, ry = rng:NextNumber(5, 10), rng:NextNumber(3, 6)
+            carveEllipse(x, y, rx, ry, "mycelium_side", "cave")
+            if pocket % 2 == 0 then fillFloorPool(x, y - 1, rx * 0.5, ry * 0.32, 1) end
+            for ox = -math.floor(rx), math.floor(rx) do
+                local px, py = x + ox, y - 2
+                local supportId = get(px, py - 1)
+                local supportDef = supportId and Blocks[supportId]
+                if get(px, py) == nil and supportDef and supportDef.Solid and not supportDef.Liquid
+                    and rng:NextNumber() < 0.3 then
+                    set(px, py, rng:NextNumber() < 0.5 and "BrownMushroom" or "RedMushroom")
                 end
             end
         end
     end
-    for pool = 1, 14 do
+    -- Water pools are carved first, then filled from the floor upward; no free-floating water tiles.
+    for pool = 1, 12 do
         local x = rng:NextInteger(40, W - 41)
-        local y = rng:NextInteger(45, 105)
+        local y = rng:NextInteger(45, 130)
         if not isReserved(x, y) then
-            carveEllipse(x, y, rng:NextNumber(4, 8), rng:NextNumber(2, 4), "tuff", "cave")
-            fillFloorPool(x, y - 1, rng:NextNumber(2.5, 4.5), 1.8, 1)
+            local rx, ry = rng:NextNumber(4, 8), rng:NextNumber(2, 4)
+            carveEllipse(x, y, rx, ry, "tuff", "cave")
+            fillFloorPool(x, y - 1, rx * 0.62, ry * 0.38, 1)
+        end
+    end
+    for pool = 1, 18 do
+        local x = rng:NextInteger(30, W - 31)
+        local y = rng:NextInteger(8, (Config.World.HellTopY or 34) - 5)
+        if not isReserved(x, y) then
+            local rx, ry = rng:NextNumber(4, 9), rng:NextNumber(2, 3.8)
+            carveEllipse(x, y, rx, ry, "netherrack", "cave")
+            fillFloorPool(x, y - 1, rx * 0.72, ry * 0.45, 1)
+            for ox = -math.ceil(rx), math.ceil(rx) do
+                for oy = -math.ceil(ry), 0 do
+                    local px, py = x + ox, y + oy
+                    if inBounds(px, py) and get(px, py) == nil
+                        and (ox * ox)/(rx*rx) + (oy * oy)/(ry*ry) <= 1 then
+                        set(px, py, "Lava")
+                    end
+                end
+            end
         end
     end
 
@@ -913,25 +958,58 @@ function WorldGenerator.Generate(seed)
     end
 
     --==========================================================================
-    -- PASS 13: abandoned mines
+    -- PASS 13: abandoned mine fixtures (continuous rails and ladders)
     --==========================================================================
     for x = 30, W - 31 do
         local top = surface[x + 1] - 12
-        for y = 38, top do
+        for y = 42, top do
             if get(x, y) == nil and not isReserved(x, y) then
                 local floorId = get(x, y - 1)
                 local floorDef = floorId and Blocks[floorId]
                 local hasSolidFloor = floorDef and floorDef.Solid and not floorDef.Liquid
-                if hasSolidFloor and rng:NextNumber() < 0.0025 and blockUsable("Rail") then
-                    set(x, y, "Rail")
-                    markers.Decor[#markers.Decor + 1] = {
-                        BlockId = "Rail", X = x, Y = y,
-                        Orientation = Vector3.new(0, 0, 0), Rule = "rail",
-                    }
-                    if rng:NextNumber() < 0.14 and blockUsable("PoweredRail") and get(x + 1, y) == nil then
-                        set(x + 1, y, "PoweredRail")
+                if hasSolidFloor and rng:NextNumber() < 0.00055 and blockUsable("Rail") then
+                    local length = rng:NextInteger(4, 8)
+                    local placed = {}
+                    for dx = 0, length - 1 do
+                        local tx = x + dx
+                        local supportId = get(tx, y - 1)
+                        local support = supportId and Blocks[supportId]
+                        if inBounds(tx, y) and get(tx, y) == nil and not isReserved(tx, y)
+                            and support and support.Solid and not support.Liquid then
+                            local railId = (dx == length - 1 and rng:NextNumber() < 0.18 and "PoweredRail") or "Rail"
+                            if blockUsable(railId) then
+                                set(tx, y, railId)
+                                placed[#placed + 1] = {X = tx, Y = y, BlockId = railId}
+                            end
+                        end
                     end
+                    for _, item in ipairs(placed) do
+                        markers.Decor[#markers.Decor + 1] = {BlockId = item.BlockId, X = item.X, Y = item.Y, Orientation = Vector3.new(0,0,0), Rule = "rail"}
+                    end
+                    x += math.max(0, length - 1)
                 end
+            end
+        end
+    end
+    -- Ladders are generated in continuous supported runs, never as isolated one-cell props.
+    for shaft = 1, 34 do
+        local x = rng:NextInteger(30, W - 31)
+        local y = rng:NextInteger(54, 118)
+        local length = rng:NextInteger(5, 11)
+        local side = rng:NextNumber() < 0.5 and -1 or 1
+        local supported = true
+        for dy = 0, length - 1 do
+            local supportId = get(x + side, y + dy)
+            local support = supportId and Blocks[supportId]
+            if get(x, y + dy) ~= nil or not support or not support.Solid or support.Liquid or isReserved(x,y+dy) then
+                supported = false
+                break
+            end
+        end
+        if supported and blockUsable("Ladder") then
+            for dy = 0, length - 1 do
+                set(x, y + dy, "Ladder")
+                markers.Decor[#markers.Decor + 1] = {BlockId="Ladder",X=x,Y=y+dy,Orientation=Vector3.new(0,-90,0),Rule="ladder"}
             end
         end
     end
@@ -953,6 +1031,9 @@ function WorldGenerator.Generate(seed)
         if biome=="Frost" then return "Snow" end
         if biome=="Sunscar" then return "Sandstone" end
         if biome=="Glowfen" then return "MossStone" end
+        if biome=="Mushroom" then return "Mycelium" end
+        if biome=="Toxic" then return "ToxicMud" end
+        if biome=="Jungle" then return "JungleGrass" end
         if biome=="Cinder" or biome=="Ashlands" then return "Cinderstone" end
         return "Dirt"
     end
@@ -965,6 +1046,9 @@ function WorldGenerator.Generate(seed)
         local wallTexture=(spec.Biome=="Frost" and "packed_ice")
             or (spec.Biome=="Sunscar" and "sandstone")
             or (spec.Biome=="Glowfen" and "mossy_stone_bricks")
+            or (spec.Biome=="Mushroom" and "mycelium_side")
+            or (spec.Biome=="Toxic" and "mud")
+            or (spec.Biome=="Jungle" and "jungle_planks")
             or ((spec.Biome=="Cinder" or spec.Biome=="Ashlands") and "blackstone")
             or "oak_planks"
 
@@ -981,7 +1065,7 @@ function WorldGenerator.Generate(seed)
         end
 
         -- Two clear cells for a tall door sprite.
-        local doorX = centerX < spec.X and x1 or x0
+        local doorX = centerX
         set(doorX,y0,nil)
         set(doorX,y0+1,nil)
         setWallLayers(doorX,y0,false,false,false)
