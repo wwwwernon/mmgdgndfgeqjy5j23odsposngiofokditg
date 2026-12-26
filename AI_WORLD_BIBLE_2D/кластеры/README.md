@@ -11,3 +11,5 @@
 Каждая копия в архиве — WebP 1536×1024. Сам бинарный файл ещё не закоммичен в GitHub: GitHub connector подтвердил текстовые операции, но не предоставил upload handoff для локального binary asset. Не отмечать binary file как загруженный, пока он не появится в этом каталоге GitHub tree.
 
 Manifests: `../manifests/`. Рудная спецификация: `../BIOME_ORE_CATALOG_RU.md`.
+
+- Cluster 04 (biomes 10–12): #СГЕНЕРИРОВАНО; 63 бюджетных ассета. Manifest: `../manifests/cluster_04_blocks_resources_10_12.md`. Изображение показано в чате; бинарный файл ещё не закоммичен в GitHub.
