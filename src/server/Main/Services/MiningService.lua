@@ -34,7 +34,7 @@ function MiningService:Mine(player,x,y)
     local blockId=world:GetTile(x,y)
     if not blockId then return false end
     local def=Blocks[blockId]
-    if not def or blockId=="Bedrock" or def.Liquid or def.Decorative then return false end
+    if not def or blockId=="Bedrock" or def.Liquid or def.Decorative or def.NonMineable then return false end
     local power=self:GetPickPower(player)
     if power<(def.MinPick or 0) then
         self.Context.ProfileService:Notify(player,"Your pickaxe is not strong enough for "..def.Name,"Warning")

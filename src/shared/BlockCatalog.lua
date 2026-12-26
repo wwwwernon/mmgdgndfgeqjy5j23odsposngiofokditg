@@ -33,6 +33,7 @@ local function def(name, texture, hardness, minPick, drop, opts)
         SpriteTopTexture = opts.SpriteTopTexture,
         Door = opts.Door or false,
         Decorative = opts.Decorative or false,
+        NonMineable = opts.NonMineable or false,
     }
 end
 
@@ -239,10 +240,10 @@ local Blocks = {
     BambooDoor = def("Bamboo Door", "bamboo_door_bottom", 2, 0, "Wood", {AssetModel="bamboo_door",Door=true}),
     CrimsonDoor = def("Crimson Door", "crimson_door_bottom", 2, 0, "Wood", {TopTexture="crimson_door_top",Door=true,Sprite=true}),
     WarpedDoor = def("Warped Door", "warped_door_bottom", 2, 0, "Wood", {AssetModel="warped_door",Door=true}),
-    BarrelCommon = def("Common Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false}),
-    BarrelUncommon = def("Uncommon Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false}),
-    BarrelRare = def("Rare Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false}),
-    BarrelEpic = def("Epic Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false}),
+    BarrelCommon = def("Common Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false, NonMineable=true}),
+    BarrelUncommon = def("Uncommon Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false, NonMineable=true}),
+    BarrelRare = def("Rare Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false, NonMineable=true}),
+    BarrelEpic = def("Epic Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false, NonMineable=true}),
 }
 
 return Blocks
