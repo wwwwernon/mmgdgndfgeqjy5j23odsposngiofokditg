@@ -321,6 +321,7 @@ function WorldGenerator.Generate(seed)
             end
         end
         for y = h + 1, H - 1 do
+            setWallLayers(x, y, "calcite", "smooth_stone", "stone")
             wallCategories[x + 1][y + 1] = "sky"
         end
     end
@@ -505,50 +506,120 @@ function WorldGenerator.Generate(seed)
     end
 
     --==========================================================================
-    -- PASS 8: crypts
+    -- PASS 8: crypts connected to the natural cave network
     --==========================================================================
-    local function buildCrypt(cx, cy, w, h, biome)
-        local x0, y0 = cx - math.floor(w / 2), cy - math.floor(h / 2)
-        local x1, y1 = x0 + w - 1, y0 + h - 1
-        local wallBlock = (biome == "Frost" and "StoneBrick")
-            or (biome == "Sunscar" and "Sandstone")
-            or (biome == "Glowfen" and "MossyBrick")
-            or ((biome == "Cinder" or biome == "Ashlands") and "Blackstone") or "StoneBrick"
-        local wallId = "crypt_" .. tostring(seed) .. "_" .. tostring(cx)
+    local cryptPalette = {
+        Frost = {Block = "StoneBrick", Texture = "stone_bricks", Door = "SpruceDoor"},
+        Rootwood = {Block = "StoneBrick", Texture = "stone_bricks", Door = "OakDoor"},
+        Sunscar = {Block = "Sandstone", Texture = "sandstone", Door = "AcaciaDoor"},
+        Verdant = {Block = "MossyBrick", Texture = "mossy_stone_bricks", Door = "BambooDoor"},
+        Glowfen = {Block = "MossyBrick", Texture = "mossy_stone_bricks", Door = "MangroveDoor"},
+        Cinder = {Block = "CinderBrick", Texture = "blackstone", Door = "WarpedDoor"},
+        Ashlands = {Block = "CinderBrick", Texture = "deepslate_bricks", Door = "CherryDoor"},
+    }
+
+    local function cryptFootprintClear(x0, y0, x1, y1)
+        for x = x0 - 3, x1 + 3 do
+            for y = y0 - 2, y1 + 2 do
+                if not inBounds(x, y) or isReserved(x, y) then return false end
+            end
+        end
+        return true
+    end
+
+    local function nearestCave(exitX, exitY, direction)
+        local bestX, bestY, bestScore = nil, nil, math.huge
+        for distance = 8, 42 do
+            local tx = exitX + direction * distance
+            if tx > 1 and tx < W - 2 then
+                for offset = -18, 18 do
+                    local ty = exitY + offset
+                    if inBounds(tx, ty) and not isReserved(tx, ty)
+                        and get(tx, ty) == nil
+                        and wallCategories[tx + 1][ty + 1] == "cave" then
+                        local score = distance + math.abs(offset) * 1.4
+                        if score < bestScore then bestX, bestY, bestScore = tx, ty, score end
+                    end
+                end
+            end
+        end
+        if bestX then return bestX, bestY, true end
+        return exitX + direction * 24, exitY + math.noise(exitX * 0.07, exitY * 0.09, seed) * 4, false
+    end
+
+    local function carveCryptPassage(exitX, exitY, direction, wallTexture)
+        local targetX, targetY, connected = nearestCave(exitX, exitY, direction)
+        targetX = clamp(math.floor(targetX), 2, W - 3)
+        targetY = clamp(math.floor(targetY), Config.World.MinUnderworldY + 4, H - 4)
+        local steps = math.max(12, math.ceil(math.max(math.abs(targetX - exitX), math.abs(targetY - exitY))))
+        for step = 0, steps do
+            local t = step / steps
+            local px = math.floor(exitX + (targetX - exitX) * t)
+            local py = math.floor(exitY + (targetY - exitY) * t + math.sin(t * math.pi * 2) * 1.25)
+            if not isReserved(px, py) then
+                local radius = 1.15 + math.abs(math.noise(px * 0.13, py * 0.12, seed * 0.002)) * 0.7
+                carveEllipse(px, py, radius, radius * 0.88, wallTexture, "cave")
+            end
+        end
+        return connected
+    end
+
+    local function buildCrypt(cx, cy, width, height, biome)
+        local x0, y0 = cx - math.floor(width / 2), cy - math.floor(height / 2)
+        local x1, y1 = x0 + width - 1, y0 + height - 1
+        local palette = cryptPalette[biome] or cryptPalette.Rootwood
+        local doorX = rng:NextNumber() < 0.5 and x0 or x1
+        local direction = doorX == x0 and -1 or 1
+
         for x = x0, x1 do
             for y = y0, y1 do
                 local edge = x == x0 or x == x1 or y == y0 or y == y1
                 if edge then
-                    set(x, y, wallBlock)
+                    set(x, y, palette.Block)
                 else
                     set(x, y, nil)
-                    setWallNear(x, y, wallId)
+                    setWallNear(x, y, palette.Texture)
                     wallCategories[x + 1][y + 1] = "structure"
                 end
             end
         end
-        for x = x0 + 1, x1 - 1 do set(x, y0, "StoneBrick") end
+        for x = x0 + 1, x1 - 1 do set(x, y0, palette.Block) end
+
+        -- Two-tile doorway with a biome-matched door sprite.
         local doorY = y0 + 1
-        local doorSide = rng:NextNumber() < 0.5 and x0 or x1
-        set(doorSide, doorY, nil)
-        set(doorSide, doorY + 1, nil)
-        set(x0 + 2, y0 + 1, "Chest")
-        if w >= 8 then set(x1 - 3, y0 + 1, "Sarcophagus") end
-        set(x0 + math.floor(w / 2), y0 + 1, "Lantern")
-        for _, ox in ipairs({2, w - 3}) do
-            if get(x0 + ox, y0 + 2) == nil then set(x0 + ox, y0 + 2, "Torch") end
+        set(doorX, doorY, nil)
+        set(doorX, doorY + 1, nil)
+        if blockUsable(palette.Door) then set(doorX, doorY, palette.Door) end
+
+        if blockUsable("Chest") then set(x0 + 2, y0 + 1, "Chest") end
+        if width >= 8 and blockUsable("Chest") then set(x1 - 3, y0 + 1, "Chest") end
+        if blockUsable("Lantern") then set(cx, y0 + 1, "Lantern") end
+        if blockUsable("Lantern") then
+            set(x0 + 2, y0 + height - 2, "Lantern")
+            set(x1 - 2, y0 + height - 2, "Lantern")
         end
-        markers.Crypts[#markers.Crypts + 1] = {X = cx, Y = cy, Width = w, Height = h, Biome = biome}
+
         addReservedZone(x0, y0, x1, y1, "crypt")
+        local connected = carveCryptPassage(doorX + direction, doorY, direction, palette.Texture)
+        markers.Crypts[#markers.Crypts + 1] = {
+            X = cx, Y = cy, Width = width, Height = height, Biome = biome,
+            DoorX = doorX, DoorY = doorY, ConnectedToCaves = connected,
+        }
     end
 
-    for i = 1, 14 do
-        local cx = rng:NextInteger(40, W - 41)
-        local cy = rng:NextInteger(55, 115)
-        if not isReserved(cx, cy) and not inHubZone(cx) then
-            local w = rng:NextInteger(7, 11)
-            local h = rng:NextInteger(4, 6)
-            buildCrypt(cx, cy, w, h, biomes[clamp(cx + 1, 1, W)])
+    for cryptIndex = 1, 12 do
+        for attempt = 1, 18 do
+            local cx = rng:NextInteger(40, W - 41)
+            local cy = rng:NextInteger(55, 115)
+            local width = rng:NextInteger(7, 11)
+            local height = rng:NextInteger(4, 6)
+            local x0, y0 = cx - math.floor(width / 2), cy - math.floor(height / 2)
+            local x1, y1 = x0 + width - 1, y0 + height - 1
+            local biome = biomes[clamp(cx + 1, 1, W)]
+            if not inHubZone(cx) and cryptFootprintClear(x0, y0, x1, y1) then
+                buildCrypt(cx, cy, width, height, biome)
+                break
+            end
         end
     end
 
@@ -815,156 +886,245 @@ function WorldGenerator.Generate(seed)
     end
 
     --==========================================================================
-    -- PASS 14: biome towns (away from hub)
+    -- PASS 14: biome villages with data-driven house/tavern/forge/farm/well roles
     --==========================================================================
     local settlementSpecs = {
-        {X = 112, Door = "SpruceDoor", Fence = "SpruceFence", Furniture = {"Bookshelf", "Barrel", "Lantern", "PottedBrownMushroom", "HayBlock"}},
-        {X = 250, Door = "OakDoor", Fence = "OakFence", Furniture = {"Bookshelf", "CraftingTable", "Cake", "PottedAzalea", "Pumpkin"}},
-        {X = 365, Door = "AcaciaDoor", Fence = "AcaciaFence", Furniture = {"Barrel", "Furnace", "Lantern", "PottedCactus", "Pumpkin"}},
-        {X = 470, Door = "BambooDoor", Fence = "BambooFence", Furniture = {"Bookshelf", "CartographyTable", "Barrel", "PottedAzalea", "Beehive"}},
-        {X = 585, Door = "MangroveDoor", Fence = "MangroveFence", Furniture = {"Barrel", "SoulLantern", "BrownMushroom", "PottedBrownMushroom", "Beehive"}},
-        {X = 730, Door = "WarpedDoor", Fence = "WarpedFence", Furniture = {"Furnace", "Vault", "SoulLantern", "Pumpkin", "PottedCactus"}},
-        {X = 820, Door = "CherryDoor", Fence = "CherryFence", Furniture = {"Bookshelf", "SmithingTable", "Cake", "PottedAzalea", "Pumpkin"}},
+        {X=112, Biome="Frost", Door="SpruceDoor", Fence="SpruceFence", Log="SpruceLog", Roof="SpruceLog"},
+        {X=250, Biome="Rootwood", Door="OakDoor", Fence="OakFence", Log="OakLog", Roof="OakLog"},
+        {X=365, Biome="Sunscar", Door="AcaciaDoor", Fence="AcaciaFence", Log="AcaciaLog", Roof="Sandstone"},
+        {X=470, Biome="Verdant", Door="BambooDoor", Fence="BambooFence", Log="JungleLog", Roof="JungleLog"},
+        {X=585, Biome="Glowfen", Door="MangroveDoor", Fence="MangroveFence", Log="MangroveLog", Roof="MangroveLog"},
+        {X=730, Biome="Cinder", Door="WarpedDoor", Fence="WarpedFence", Log="DarkOakLog", Roof="DarkOakLog"},
+        {X=820, Biome="Ashlands", Door="CherryDoor", Fence="CherryFence", Log="CherryLog", Roof="CherryLog"},
     }
-    for _, spec in ipairs(settlementSpecs) do
-        local x0 = spec.X
-        if x0 >= 6 and x0 < W - 6 and not inVillageFootprint(x0) and blockUsable(spec.Door) then
-            local xL, xR = x0 - 5, x0 + 5
-            local groundY = 0
-            for x = xL, xR do groundY = math.max(groundY, surface[x + 1]) end
-            local biome = biomes[x0 + 1]
-            local groundBlock = (biome == "Sunscar" and "Sandstone")
-                or (biome == "Frost" and "Snow")
-                or (biome == "Glowfen" and "MossStone")
-                or ((biome == "Cinder" or biome == "Ashlands") and "Cinderstone") or "Dirt"
-            for x = xL, xR do
-                local old = surface[x + 1]
-                for y = old + 1, groundY do set(x, y, groundBlock) end
-                for y = groundY + 1, groundY + 7 do
-                    set(x, y, nil)
-                    setWallLayers(x, y, "dirt", "rooted_dirt", "stone")
-                end
-            end
-            for x = xL, xR do
-                set(x, groundY + 1, "OakPlanks")
-                set(x, groundY + 6, "OakPlanks")
-                if x == xL or x == xR then
-                    for y = groundY + 2, groundY + 5 do set(x, y, "OakPlanks") end
-                end
-            end
-            set(x0, groundY + 2, spec.Door)
-            for dx = -4, 4, 4 do
-                set(x0 + dx, groundY + 5, "OakLog")
-                set(x0 + dx, groundY + 2, "OakFence")
-            end
-            local fenceId = spec.Fence or "OakFence"
-            if blockUsable(fenceId) then
-                set(x0 - 6, groundY + 1, fenceId)
-                set(x0 + 6, groundY + 1, fenceId)
-            end
-            local positions = {{-3, 2}, {-1, 2}, {2, 2}, {3, 2}, {-3, 3}}
-            for i, furnitureId in ipairs(spec.Furniture) do
-                local pos = positions[i]
-                if pos and blockUsable(furnitureId) then
-                    set(x0 + pos[1], groundY + pos[2], furnitureId)
-                end
-            end
-            markers.SurfaceSettlements[#markers.SurfaceSettlements + 1] = {
-                X = x0, Y = groundY, Door = spec.Door, Biome = biome,
-            }
-        end
+
+    local function biomeGround(biome)
+        if biome=="Frost" then return "Snow" end
+        if biome=="Sunscar" then return "Sandstone" end
+        if biome=="Glowfen" then return "MossStone" end
+        if biome=="Cinder" or biome=="Ashlands" then return "Cinderstone" end
+        return "Dirt"
     end
 
-    --==========================================================================
-    -- PASS 15: sky archipelago
-    --==========================================================================
-    local function buildFloatingIsland(cx, cy, baseRx, baseRy)
-        local rx, ry = baseRx, baseRy
-        for x = math.floor(cx - rx), math.ceil(cx + rx) do
-            for y = math.floor(cy - ry), math.ceil(cy + ry) do
-                if inBounds(x, y) then
-                    local nx, ny = (x - cx) / rx, (y - cy) / ry
-                    local n = math.noise(x * 0.18, y * 0.18, seed * 0.003 + cx * 0.01)
-                    local wobble = 1 + n * 0.18
-                    if nx * nx / wobble + ny * ny / wobble <= 1 then
-                        local taper = 1
-                        if ny > 0 then taper = 1 - ny * 0.45 end
-                        if nx * nx <= taper * taper then
-                            set(x, y, "Cloudstone")
-                            wallCategories[x + 1][y + 1] = "sky"
-                        end
-                    end
-                end
+    local function buildTownBuilding(centerX, floorY, width, height, spec, kind)
+        local x0=centerX-math.floor(width/2)
+        local x1=x0+width-1
+        local y0=floorY+1
+        local y1=floorY+height
+        local wallTexture=(spec.Biome=="Frost" and "packed_ice")
+            or (spec.Biome=="Sunscar" and "sandstone")
+            or (spec.Biome=="Glowfen" and "mossy_stone_bricks")
+            or ((spec.Biome=="Cinder" or spec.Biome=="Ashlands") and "blackstone")
+            or "oak_planks"
+
+        for x=x0,x1 do set(x,floorY,biomeGround(spec.Biome)) end
+        for y=y0,y1 do set(x0,y,spec.Log); set(x1,y,spec.Log) end
+        for x=x0,x1 do set(x,y1,spec.Roof) end
+
+        for x=x0+1,x1-1 do
+            for y=y0,y1-1 do
+                set(x,y,nil)
+                setWallLayers(x,y,wallTexture,"stone_bricks","stone")
+                wallCategories[x+1][y+1]="structure"
             end
         end
-        for flower = 1, math.max(1, math.floor(rx / 3)) do
-            local fx = cx + rng:NextInteger(-math.max(1, rx - 2), math.max(1, rx - 2))
-            if inBounds(fx, cy + ry + 1) and get(fx, cy + ry + 1) == nil then
-                set(fx, cy + ry + 1, "SkyBloomPlant")
-            end
+
+        -- Two clear cells for a tall door sprite.
+        local doorX=centerX
+        set(doorX,y0,nil)
+        set(doorX,y0+1,nil)
+        if blockUsable(spec.Door) then set(doorX,y0,spec.Door) end
+
+        local furniture=(kind=="tavern" and {"Barrel","Cake","Bookshelf","Lantern"})
+            or (kind=="forge" and {"Furnace","CraftingTable","Barrel","Lantern"})
+            or {"Bookshelf","Chest","Lantern","Barrel"}
+        local slots={x0+2,x0+4,x1-4,x1-2}
+        for i,itemId in ipairs(furniture) do
+            local fx=slots[i]
+            if fx and fx~=doorX and blockUsable(itemId) then set(fx,y0,itemId) end
         end
-        if rng:NextNumber() < 0.45 then
-            for ox = -math.floor(rx * 0.5), math.floor(rx * 0.5) do
-                if rng:NextNumber() < 0.25 then
-                    local hLen = rng:NextInteger(1, 4)
-                    for dy = 1, hLen do
-                        if get(cx + ox, cy - ry - dy) == nil then
-                            set(cx + ox, cy - ry - dy, "Rootwood")
-                        end
-                    end
-                end
-            end
-        end
-        if rng:NextNumber() < 0.22 then
-            local lakeRx = rng:NextInteger(2, math.max(2, math.floor(rx * 0.45)))
-            for ox = -lakeRx, lakeRx do
-                for oy = 1, 2 do
-                    if rng:NextNumber() < 0.75 and inBounds(cx + ox, cy + ry + oy) then
-                        set(cx + ox, cy + ry + oy, "Water")
-                    end
-                end
-            end
-        end
-        if rng:NextNumber() < 0.28 then set(cx, cy + ry + 1, "Chest") end
-        markers.SpecialRooms[#markers.SpecialRooms + 1] = {
-            Id = "SkyIsland", X = cx, Y = cy, Width = rx * 2, Height = ry * 2,
+
+        markers.VillageHouses[#markers.VillageHouses+1]={
+            X=centerX,Y=floorY,Width=width,Height=height,Biome=spec.Biome,Type=kind,
         }
     end
 
-    local skyIslandCount = 0
-    for attempt = 1, 80 do
-        if skyIslandCount >= 26 then break end
-        local cx = rng:NextInteger(32, W - 33)
-        local cy = rng:NextInteger(SKY_WALL_Y + 18, H - 18)
-        if not isReserved(cx, cy) then
-            buildFloatingIsland(cx, cy, rng:NextInteger(6, 16), rng:NextInteger(2, 6))
-            skyIslandCount += 1
+    for _,spec in ipairs(settlementSpecs) do
+        local center=spec.X
+        local x0,x1=center-16,center+16
+        local groundY=0
+        for x=x0,x1 do groundY=math.max(groundY,surface[x+1]) end
+
+        local groundBlock=biomeGround(spec.Biome)
+        for x=x0,x1 do
+            local old=surface[x+1]
+            if old<groundY then
+                for y=old+1,groundY do set(x,y,groundBlock) end
+            elseif old>groundY then
+                for y=groundY+1,old do set(x,y,nil); clearWalls(x,y) end
+            end
+            surface[x+1]=groundY
+            for y=groundY+1,groundY+12 do
+                set(x,y,nil)
+                local wall= (spec.Biome=="Frost" and "packed_ice")
+                    or (spec.Biome=="Sunscar" and "sandstone")
+                    or (spec.Biome=="Glowfen" and "mossy_stone_bricks")
+                    or ((spec.Biome=="Cinder" or spec.Biome=="Ashlands") and "blackstone")
+                    or "oak_planks"
+                setWallLayers(x,y,wall,"stone_bricks","stone")
+                wallCategories[x+1][y+1]="structure"
+            end
+        end
+
+        -- Main road and four building templates: two houses, tavern and forge.
+        for x=x0,x1 do set(x,groundY,(spec.Biome=="Sunscar" and "Sandstone") or "Cobblestone") end
+        buildTownBuilding(center-11,groundY,7,5,spec,"house")
+        buildTownBuilding(center-3,groundY,9,6,spec,"tavern")
+        buildTownBuilding(center+6,groundY,7,5,spec,"forge")
+        buildTownBuilding(center+13,groundY,7,5,spec,"house")
+
+        -- Enclosed farm/livestock pen with a simple hay feed point.
+        local fence=blockUsable(spec.Fence) and spec.Fence or "OakFence"
+        for x=center-15,center-11 do
+            set(x,groundY+1,fence)
+            if x==center-15 or x==center-11 then set(x,groundY+2,fence) end
+        end
+        if blockUsable("HayBlock") then
+            set(center-13,groundY+1,"HayBlock")
+            set(center-12,groundY+1,"HayBlock")
+        end
+
+        -- Stone well with water and lamp posts around the village.
+        for dx=-1,1 do
+            for dy=0,1 do
+                if math.abs(dx)==1 or dy==0 then set(center+dx,groundY+1+dy,"StoneBrick") end
+            end
+        end
+        set(center,groundY+1,"Water")
+        for _,lx in ipairs({center-7,center+7}) do
+            set(lx,groundY+1,fence)
+            if blockUsable("Lantern") then set(lx,groundY+2,"Lantern") end
+        end
+
+        markers.SurfaceSettlements[#markers.SurfaceSettlements+1]={
+            X=center,Y=groundY,Biome=spec.Biome,Houses=4,HasFarm=true,HasWell=true,
+        }
+        markers.Villages[#markers.Villages+1]={
+            X=center,Y=groundY,Biome=spec.Biome,X0=x0,X1=x1,
+        }
+    end
+
+    --==========================================================================
+    -- PASS 15: sky archipelago (noise-shaped islands, taper, lakes, roots, loot)
+    --==========================================================================
+    local function buildFloatingIsland(cx,cy,baseRx,baseRy)
+        local minX,maxX=math.floor(cx-baseRx),math.ceil(cx+baseRx)
+        local minY,maxY=math.floor(cy-baseRy),math.ceil(cy+baseRy)
+        local topByX={}
+
+        for x=minX,maxX do
+            local nx=(x-cx)/math.max(1,baseRx)
+            local top=nil
+            for y=minY,maxY do
+                if inBounds(x,y) then
+                    local ny=(y-cy)/math.max(1,baseRy)
+                    local broad=math.noise(x*0.095,y*0.11,seed*0.003+cx*0.013)
+                    local detail=math.noise(x*0.22+31,y*0.19-17,seed*0.006)
+                    -- ny<0 is the underside in this coordinate system: taper toward a pointed base.
+                    local taper=ny<0 and (1-math.abs(ny)*0.52) or 1
+                    local horizontal=taper*(1+broad*0.16+detail*0.09)
+                    local vertical=1+broad*0.10
+                    if math.abs(nx)<=horizontal and math.abs(ny)<=vertical
+                        and (nx*nx)/(horizontal*horizontal)+(ny*ny)/(vertical*vertical)<=1+detail*0.12 then
+                        set(x,y,"Cloudstone")
+                        wallCategories[x+1][y+1]="sky"
+                        if top==nil or y>top then top=y end
+                    end
+                end
+            end
+            topByX[x]=top
+        end
+
+        -- A shallow pool is placed on the top surface of selected islands.
+        if rng:NextNumber()<0.38 then
+            local lakeX=cx+rng:NextInteger(-math.max(1,math.floor(baseRx*0.32)),math.max(1,math.floor(baseRx*0.32)))
+            local lakeWidth=rng:NextInteger(2,math.max(2,math.floor(baseRx*0.30)))
+            for x=lakeX-lakeWidth,lakeX+lakeWidth do
+                local top=topByX[x]
+                if top and inBounds(x,top+1) then
+                    set(x,top+1,"Water")
+                    if math.abs(x-lakeX)<lakeWidth then set(x,top+2,"Water") end
+                end
+            end
+        end
+
+        -- Hanging roots grow from the lowest contour of the island.
+        if rng:NextNumber()<0.72 then
+            for ox=-math.floor(baseRx*0.58),math.floor(baseRx*0.58) do
+                if rng:NextNumber()<0.31 then
+                    local rootX=cx+ox
+                    local bottom=nil
+                    for y=minY,maxY do
+                        if inBounds(rootX,y) and get(rootX,y)=="Cloudstone" then
+                            if bottom==nil or y<bottom then bottom=y end
+                        end
+                    end
+                    if bottom then
+                        local length=rng:NextInteger(2,6)
+                        local rootId=chooseUsable({"HangingRoots","CaveVines","WeepingVines","Vine"},"Rootwood")
+                        for dy=1,length do
+                            local yy=bottom-dy
+                            if inBounds(rootX,yy) and get(rootX,yy)==nil then set(rootX,yy,rootId) else break end
+                        end
+                    end
+                end
+            end
+        end
+
+        if rng:NextNumber()<0.30 and blockUsable("Chest") then
+            local chestX=cx+rng:NextInteger(-math.max(1,math.floor(baseRx*0.45)),math.max(1,math.floor(baseRx*0.45)))
+            local top=topByX[chestX]
+            if top then set(chestX,top+1,"Chest") end
+        end
+        markers.SpecialRooms[#markers.SpecialRooms+1]={
+            Id="SkyIsland",X=cx,Y=cy,Width=baseRx*2,Height=baseRy*2,
+        }
+    end
+
+    local skyIslands={}
+    local islandTarget=rng:NextInteger(10,14)
+    for attempt=1,90 do
+        if #skyIslands>=islandTarget then break end
+        local cx=rng:NextInteger(38,W-39)
+        local rx=rng:NextInteger(5,13)
+        local ry=rng:NextInteger(2,5)
+        local minCenter=math.max(SKY_WALL_Y+5,Config.World.SkyStartY or SKY_WALL_Y+5)
+        local maxCenter=H-ry-4
+        if maxCenter>minCenter then
+            local cy=rng:NextInteger(minCenter,maxCenter)
+            local separated=true
+            for _,island in ipairs(skyIslands) do
+                if math.abs(cx-island.X)<rx+island.RX+8
+                    and math.abs(cy-island.Y)<ry+island.RY+5 then separated=false; break end
+            end
+            if separated and not isReserved(cx,cy) then
+                buildFloatingIsland(cx,cy,rx,ry)
+                skyIslands[#skyIslands+1]={X=cx,Y=cy,RX=rx,RY=ry}
+            end
         end
     end
 
-    local apexX = HUB_X - 9
-    local apexY = SKY_WALL_Y + 32
-    buildFloatingIsland(apexX, apexY, 12, 4)
-    local routeStart = surface[apexX + 1] + 3
-    local step = 0
-    for y = routeStart, routeStart + 14, 2 do
-        local lane = math.floor(math.sin(step * 0.55) * 3)
-        for dx = 0, 1 do set(apexX + lane + dx, y, "Platform") end
-        step += 1
+    -- A starter island is always above the fixed hub and linked by platforms.
+    local apexX=HUB_X-9
+    local apexY=math.min(H-9,SKY_WALL_Y+22)
+    buildFloatingIsland(apexX,apexY,11,4)
+    local routeStart=surface[apexX+1]+3
+    for step=0,math.max(1,apexY-routeStart-4),2 do
+        local lane=math.floor(math.sin(step*0.28)*2)
+        for dx=0,1 do set(apexX+lane+dx,routeStart+step,"Platform") end
     end
-    local anchorYs = {routeStart + 22, routeStart + 31, routeStart + 40, apexY - 5}
-    for index, y in ipairs(anchorYs) do
-        if y < apexY - 2 then
-            local lane = math.floor(math.sin(index * 1.35) * 5)
-            for dx = 0, 1 do set(apexX + lane + dx, y, "Platform") end
-            for vy = 1, 3 do set(apexX + lane, y - vy, "Rootwood") end
-        end
-    end
-    for ox = -5, 5, 2 do
-        for vy = 1, 4 + (math.abs(ox) % 4) do set(apexX + ox, apexY - vy, "Rootwood") end
-    end
-    set(apexX, apexY + 2, "Chest")
-    markers.Stations[#markers.Stations + 1] = {Id = "AerieCache", X = apexX, Y = apexY + 2}
+    set(apexX,apexY+2,"Chest")
+    markers.Stations[#markers.Stations+1]={Id="AerieCache",X=apexX,Y=apexY+2}
 
     --==========================================================================
     -- PASS 16: dungeons
