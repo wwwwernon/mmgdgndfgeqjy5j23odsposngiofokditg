@@ -66,13 +66,8 @@ function WorldService.new(context)
     self.FluidQueued={}
     self.FluidHead=1
     self.FluidTail=0
-    for x=0,Config.World.Width-1 do
-        for y=0,Config.World.Height-1 do
-            local fluid=self.Data.Tiles[x+1][y+1]
-            if fluid=="Water" or fluid=="Lava" then
-                self:QueueFluid(x,y,fluid,0)
-            end
-        end
+    for _,source in ipairs(self.Data.Markers.FluidSources or {}) do
+        self:QueueFluid(source.X,source.Y,source.Id,0)
     end
     self.WorldFolder=Workspace:FindFirstChild("GeneratedWorld")
     if self.WorldFolder then self.WorldFolder:Destroy() end
@@ -303,7 +298,7 @@ function WorldService:StepFluids()
             if belowY>=1 and self:GetTile(x,belowY)==nil then
                 self:SetTile(x,belowY,id)
                 self:QueueFluid(x,belowY,id,node.SideDistance)
-            elseif (node.SideDistance or 0)<2 then
+            elseif (node.SideDistance or 0)<6 then
                 local first=((x+y)%2==0) and -1 or 1
                 for _,direction in ipairs({first,-first}) do
                     local nx=x+direction

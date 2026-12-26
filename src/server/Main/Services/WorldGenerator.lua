@@ -166,7 +166,7 @@ function WorldGenerator.Generate(seed)
     local markers = {
         Bosses = {}, Stations = {}, SpecialRooms = {},
         DungeonEntrances = {}, SurfaceSettlements = {}, Crypts = {},
-        VillageHouses = {}, Villages = {}, LootContainers = {}, Decor = {}, ReservedZones = {},
+        VillageHouses = {}, Villages = {}, LootContainers = {}, FluidSources = {}, Decor = {}, ReservedZones = {},
     }
 
     local hubLeft = HUB_X - HUB_HALF_WIDTH
@@ -254,9 +254,11 @@ function WorldGenerator.Generate(seed)
         end
     end
 
-    local function fillFloorPool(cx, cy, rx, ry, maxDepth)
+    local function fillFloorPool(cx, cy, rx, ry, maxDepth, fluidId)
         rx, ry = math.max(1, rx), math.max(1, ry)
         maxDepth = math.clamp(math.floor(maxDepth or 1), 1, 3)
+        fluidId = fluidId or "Water"
+        local source = nil
         for ox = -math.ceil(rx), math.ceil(rx) do
             local nx = ox / rx
             if math.abs(nx) <= 1 then
@@ -273,9 +275,10 @@ function WorldGenerator.Generate(seed)
                 if supportDef and supportDef.Solid and not supportDef.Liquid then
                     local fillHeight = math.max(1, math.floor(maxDepth * (1 - math.abs(nx) * 0.65)))
                     for dy = 1, fillHeight do
-                        local waterY = supportY + dy
-                        if inBounds(x, waterY) and get(x, waterY) == nil then
-                            set(x, waterY, "Water")
+                        local fluidY = supportY + dy
+                        if inBounds(x, fluidY) and get(x, fluidY) == nil then
+                            set(x, fluidY, fluidId)
+                            if not source then source = {X=x,Y=fluidY,Id=fluidId} end
                         else
                             break
                         end
@@ -283,6 +286,7 @@ function WorldGenerator.Generate(seed)
                 end
             end
         end
+        if source then markers.FluidSources[#markers.FluidSources+1]=source end
     end
 
     local function carveEllipse(cx, cy, rx, ry, wallId, category)
@@ -820,16 +824,7 @@ function WorldGenerator.Generate(seed)
         if not isReserved(x, y) then
             local rx, ry = rng:NextNumber(4, 9), rng:NextNumber(2, 3.8)
             carveEllipse(x, y, rx, ry, "netherrack", "cave")
-            fillFloorPool(x, y - 1, rx * 0.72, ry * 0.45, 1)
-            for ox = -math.ceil(rx), math.ceil(rx) do
-                for oy = -math.ceil(ry), 0 do
-                    local px, py = x + ox, y + oy
-                    if inBounds(px, py) and get(px, py) == nil
-                        and (ox * ox)/(rx*rx) + (oy * oy)/(ry*ry) <= 1 then
-                        set(px, py, "Lava")
-                    end
-                end
-            end
+            fillFloorPool(x, y - 1, rx * 0.72, ry * 0.45, 2, "Lava")
         end
     end
 
