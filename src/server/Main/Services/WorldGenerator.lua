@@ -1236,7 +1236,9 @@ function WorldGenerator.Generate(seed)
             end
         end
         if room.DoorId and blockUsable(room.DoorId) then
-            -- Door occupies the corridor-side wall at the lower of its two vertical cells.
+            -- Clear both wall layers behind the two-sprite door opening.
+            clearWalls(room.X, meetY)
+            clearWalls(room.X, meetY + 1)
             set(room.X, meetY, room.DoorId)
             set(room.X, meetY + 1, nil)
         end
