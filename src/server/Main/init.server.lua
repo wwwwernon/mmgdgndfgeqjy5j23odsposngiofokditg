@@ -80,7 +80,7 @@ sunRays.Intensity=0.075
 sunRays.Spread=0.82
 sunRays.Parent=Lighting
 
-local atmosphere=Lighting:FindFirstChild("VF_Atmosphere") or Instance.new("Atmosphere")
+local atmosphere=Lighting:FindFirstChild("VF_Atmosphere") or Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 atmosphere.Name="VF_Atmosphere"
 atmosphere.Density=0.2
 atmosphere.Offset=0.12
