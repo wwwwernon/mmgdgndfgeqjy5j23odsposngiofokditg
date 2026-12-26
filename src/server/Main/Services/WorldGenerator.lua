@@ -978,7 +978,7 @@ function WorldGenerator.Generate(seed)
         end
 
         -- Main road and four building templates: two houses, tavern and forge.
-        for x=x0,x1 do set(x,groundY,(spec.Biome=="Sunscar" and "Sandstone") or "Cobblestone") end
+        for x=x0,x1 do set(x,groundY,(spec.Biome=="Sunscar" and "Sandstone") or "StoneBrick") end
         buildTownBuilding(center-11,groundY,7,5,spec,"house")
         buildTownBuilding(center-3,groundY,9,6,spec,"tavern")
         buildTownBuilding(center+6,groundY,7,5,spec,"forge")
@@ -1245,7 +1245,7 @@ function WorldGenerator.Generate(seed)
     local hubLeftX = HUB_X - HUB_HALF_WIDTH + 2
     local hubRightX = HUB_X + HUB_HALF_WIDTH - 2
     local biome = biomes[clamp(HUB_X + 1, 1, W)]
-    local roadBlock = "Cobblestone"
+    local roadBlock = "StoneBrick"
     local wallBlock = (biome == "Frost" and "SprucePlanks")
         or (biome == "Sunscar" and "Sandstone")
         or (biome == "Glowfen" and "MangrovePlanks")
@@ -1287,10 +1287,10 @@ function WorldGenerator.Generate(seed)
         markers.VillageHouses[#markers.VillageHouses + 1] = {X = hx, Y = floorY, Width = w, Height = h}
     end
 
-    set(HUB_X, hubFloorY, "Cobblestone")
+    set(HUB_X, hubFloorY, "StoneBrick")
     set(HUB_X, hubFloorY + 1, "Water")
-    set(HUB_X - 1, hubFloorY, "Cobblestone")
-    set(HUB_X + 1, hubFloorY, "Cobblestone")
+    set(HUB_X - 1, hubFloorY, "StoneBrick")
+    set(HUB_X + 1, hubFloorY, "StoneBrick")
 
     for _, off in ipairs({-14, -7, 7, 14}) do
         buildHouse(HUB_X + off, hubFloorY, 5, 4, "OakDoor", {"Bookshelf", "Barrel", "Cake"})
