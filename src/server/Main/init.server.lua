@@ -43,39 +43,51 @@ context.EnemyService=EnemyServiceClass.new(context)
 context.CombatService=CombatServiceClass.new(context)
 context.MobilityService=MobilityServiceClass.new(context)
 
-Lighting.ClockTime=17.25
-Lighting.Brightness=2.1
-Lighting.Ambient=Color3.fromRGB(102,110,125)
-Lighting.OutdoorAmbient=Color3.fromRGB(125,133,145)
-Lighting.FogColor=Color3.fromRGB(107,128,140)
-Lighting.FogStart=800
-Lighting.FogEnd=2200
-Lighting.EnvironmentDiffuseScale=0.35
-Lighting.EnvironmentSpecularScale=0.3
+-- Ravenlok-inspired voxel lighting: warm key light, cool ambient shadows and restrained glow.
+-- Roblox does not expose custom HLSL/GLSL shaders; these native post effects are the supported equivalent.
+Lighting.ClockTime=16.8
+Lighting.Brightness=2.25
+Lighting.GlobalShadows=true
+Lighting.ShadowSoftness=0.32
+Lighting.Ambient=Color3.fromRGB(91,91,119)
+Lighting.OutdoorAmbient=Color3.fromRGB(134,139,166)
+Lighting.FogColor=Color3.fromRGB(103,91,139)
+Lighting.FogStart=760
+Lighting.FogEnd=2050
+Lighting.EnvironmentDiffuseScale=0.42
+Lighting.EnvironmentSpecularScale=0.34
+Lighting.ExposureCompensation=0.08
 pcall(function() Lighting.Technology=Enum.Technology.Future end)
 
 local colorGrade=Lighting:FindFirstChild("VF_ColorGrade") or Instance.new("ColorCorrectionEffect")
 colorGrade.Name="VF_ColorGrade"
-colorGrade.Brightness=-0.015
-colorGrade.Contrast=0.12
-colorGrade.Saturation=0.08
-colorGrade.TintColor=Color3.fromRGB(255,246,230)
+colorGrade.Brightness=0.005
+colorGrade.Contrast=0.14
+colorGrade.Saturation=0.18
+colorGrade.TintColor=Color3.fromRGB(255,244,238)
 colorGrade.Parent=Lighting
 
 local pixelBloom=Lighting:FindFirstChild("VF_PixelBloom") or Instance.new("BloomEffect")
 pixelBloom.Name="VF_PixelBloom"
-pixelBloom.Intensity=0.12
-pixelBloom.Size=18
-pixelBloom.Threshold=1.35
+pixelBloom.Intensity=0.28
+pixelBloom.Size=24
+pixelBloom.Threshold=1.12
 pixelBloom.Parent=Lighting
 
-local atmosphere=Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
-atmosphere.Density=0.18
-atmosphere.Offset=0.1
-atmosphere.Color=Color3.fromRGB(192,202,214)
-atmosphere.Decay=Color3.fromRGB(80,92,112)
-atmosphere.Glare=0.12
-atmosphere.Haze=1.1
+local sunRays=Lighting:FindFirstChild("VF_SunRays") or Instance.new("SunRaysEffect")
+sunRays.Name="VF_SunRays"
+sunRays.Intensity=0.075
+sunRays.Spread=0.82
+sunRays.Parent=Lighting
+
+local atmosphere=Lighting:FindFirstChild("VF_Atmosphere") or Instance.new("Atmosphere")
+atmosphere.Name="VF_Atmosphere"
+atmosphere.Density=0.2
+atmosphere.Offset=0.12
+atmosphere.Color=Color3.fromRGB(205,195,231)
+atmosphere.Decay=Color3.fromRGB(78,68,112)
+atmosphere.Glare=0.16
+atmosphere.Haze=1.25
 atmosphere.Parent=Lighting
 
 local function leaderstats(player,profile)
