@@ -359,6 +359,7 @@ function WorldGenerator.Generate(seed)
         end
     end
     addReservedZone(hubLeft, 1, hubRight, HUB_SURFACE_TARGET + 14, "hub")
+    markers.Hub = {X = HUB_X, Y = HUB_SURFACE_TARGET + 2, Surface = HUB_SURFACE_TARGET}
 
     -- Biome towns are protected before cave carving and ore placement.
     local villageCenters = {112, 250, 365, 470, 585, 730, 820}
@@ -730,7 +731,7 @@ function WorldGenerator.Generate(seed)
     end
 
     --==========================================================================
-    -- PASS 11: surface flora (skips hub + gallery footprints)
+    -- PASS 11: surface flora (skips the reserved hub footprint)
     --==========================================================================
     local function inVillageFootprint(x)
         return inHubZone(x)
@@ -1304,7 +1305,7 @@ function WorldGenerator.Generate(seed)
     markers.Stations[#markers.Stations + 1] = {Id = "HubFurnace", X = HUB_X + 3, Y = hubFloorY}
     markers.Stations[#markers.Stations + 1] = {Id = "HubWell", X = HUB_X, Y = hubFloorY + 1}
 
-    -- Gallery/lobby spaces are intentionally absent; the fixed hub is part of the world.
+    -- No gallery/lobby tiles are carved out of the world.
     return {
         Tiles = tiles,
         Walls = walls,                     -- 3-layer {near, mid, far}
