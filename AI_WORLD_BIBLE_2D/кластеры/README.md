@@ -13,3 +13,5 @@
 Manifests: `../manifests/`. Рудная спецификация: `../BIOME_ORE_CATALOG_RU.md`.
 
 - Cluster 04 (biomes 10–12): #СГЕНЕРИРОВАНО; 63 бюджетных ассета. Manifest: `../manifests/cluster_04_blocks_resources_10_12.md`. Изображение показано в чате; бинарный файл ещё не закоммичен в GitHub.
+
+- Cluster 05 (biomes 13–15): #СГЕНЕРИРОВАНО; 63 бюджетных ассета. Manifest: `../manifests/cluster_05_blocks_resources_13_15.md`. Production-лист показан в чате.
