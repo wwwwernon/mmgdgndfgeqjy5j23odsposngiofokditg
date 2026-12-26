@@ -4,6 +4,12 @@ from __future__ import annotations
 import json, re, struct, sys, xml.etree.ElementTree as ET
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"tools"))
+try:
+    from upload_assets import extract_asset_archives
+    extract_asset_archives()
+except Exception as exc:
+    print(f"WARNING: could not extract asset archives: {exc}")
 errors=[]; warnings=[]; infos=[]; stats={}
 def check(condition,message):
     if not condition: errors.append(message)
@@ -63,11 +69,24 @@ except Exception as exc: errors.append('Place/JSON parse failed: '+str(exc))
 asset_folders=[
  'Assets/Models/Nautilus','Assets/Textures/Blocks','Assets/Textures/Items','Assets/Textures/ItemIcons',
  'Assets/Textures/UI','Assets/Textures/Fonts','Assets/Textures/Particles','Assets/Textures/Entities']
-for rel in asset_folders: check((ROOT/rel).is_dir(),f'Missing asset folder: {rel}')
-models=list((ROOT/'Assets/Models/Nautilus').glob('*.glb'))
-pngs=list((ROOT/'Assets/Textures').rglob('*.png'))
+def locate_asset_folder(rel):
+    direct=ROOT/rel
+    if direct.is_dir(): return direct
+    suffix=rel.removeprefix("Assets/").replace("\\\\","/")
+    cache=ROOT/"Assets"/".archive_cache"
+    if cache.exists():
+        for candidate in cache.rglob(Path(suffix).name):
+            if candidate.is_dir() and candidate.as_posix().endswith(suffix):
+                return candidate
+    return None
+for rel in asset_folders:
+    check(locate_asset_folder(rel) is not None,f'Missing asset folder (direct or inside ZIP): {rel}')
+model_root=locate_asset_folder('Assets/Models/Nautilus')
+texture_root=locate_asset_folder('Assets/Textures')
+models=list(model_root.glob('*.glb')) if model_root else []
+pngs=list(texture_root.rglob('*.png')) if texture_root else []
 stats['glb_models_present']=len(models); stats['png_files_present']=len(pngs)
-if not models or not pngs: infos.append('Asset folders are intentionally empty in this scaffold; copy the files from the previous archive before upload.')
+if not models or not pngs: infos.append('Copy source PNG/GLB files or add an asset ZIP under Assets/; the validator also scans extracted archive contents.')
 # Check GLB headers when user has copied models.
 for p in models:
     try:
