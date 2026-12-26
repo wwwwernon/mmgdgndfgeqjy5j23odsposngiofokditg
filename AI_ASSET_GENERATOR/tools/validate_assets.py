@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Validate the one-GLB / one-unique-PNG asset contract.
 
-Usage:
-    python tools/validate_assets.py output
+Usage: python tools/validate_assets.py output
 
-Checks file pairing, unique PNG hashes, manifest consistency, GLB JSON chunk,
-one embedded image, one material, and one baseColorTexture reference.
-This is a structural preflight, not a replacement for Khronos glTF Validator.
+Checks paired files, unique texture hashes, manifests, and that each GLB
+contains exactly one embedded PNG image which byte-matches its external PNG.
 """
 from __future__ import annotations
 import hashlib
@@ -23,8 +21,8 @@ def read_glb(path: Path):
     if magic != b"glTF" or version != 2 or total != len(data):
         raise ValueError("invalid GLB header/version/length")
     offset = 12
-    json_chunk = None
-    chunks = []
+    doc = None
+    bin_chunk = None
     while offset < len(data):
         if offset + 8 > len(data):
             raise ValueError("truncated chunk header")
@@ -32,24 +30,40 @@ def read_glb(path: Path):
         offset += 8
         if offset + length > len(data):
             raise ValueError("truncated chunk")
-        payload = data[offset:offset+length]
+        payload = data[offset:offset + length]
         offset += length
-        chunks.append((kind, payload))
         if kind == b"JSON":
-            json_chunk = payload
-    if json_chunk is None:
+            doc = json.loads(payload.decode("utf-8").rstrip(" \t\r\n\0"))
+        elif kind == b"BIN\\0":
+            bin_chunk = payload
+    if doc is None:
         raise ValueError("missing JSON chunk")
-    return json.loads(json_chunk.decode("utf-8").rstrip(" \t\r\n\0")), chunks
+    return doc, bin_chunk
 
-def fail(msg):
-    print("ERROR:", msg)
-    return False
+def embedded_image(doc, binary):
+    images = doc.get("images", [])
+    if len(images) != 1:
+        raise ValueError(f"expected exactly 1 image, found {len(images)}")
+    image = images[0]
+    if "bufferView" not in image:
+        raise ValueError("image is not embedded through bufferView")
+    if image.get("mimeType") != "image/png":
+        raise ValueError(f"embedded image must be PNG, got {image.get('mimeType')}")
+    if binary is None:
+        raise ValueError("missing GLB BIN chunk")
+    views = doc.get("bufferViews", [])
+    index = image["bufferView"]
+    if index < 0 or index >= len(views):
+        raise ValueError("image bufferView index is invalid")
+    view = views[index]
+    start = int(view.get("byteOffset", 0))
+    end = start + int(view["byteLength"])
+    if start < 0 or end > len(binary):
+        raise ValueError("image bufferView exceeds BIN chunk")
+    return binary[start:end]
 
 def main(root: Path) -> int:
-    models = root / "models"
-    textures = root / "textures"
-    manifests = root / "manifests"
-    errors = 0
+    models, textures, manifests = root / "models", root / "textures", root / "manifests"
     if not models.exists():
         print(f"ERROR: missing {models}")
         return 2
@@ -57,37 +71,41 @@ def main(root: Path) -> int:
     if not glbs:
         print("ERROR: no GLB files found")
         return 2
-    hashes = {}
+    errors, hashes = 0, {}
+    model_ids = set()
     for glb in glbs:
         rel = glb.relative_to(models)
+        model_ids.add(glb.stem)
         png = textures / rel.with_suffix(".png")
         manifest = manifests / rel.with_suffix(".json")
         if not png.is_file():
             print(f"ERROR: missing paired PNG: {png}"); errors += 1; continue
         if not manifest.is_file():
             print(f"ERROR: missing manifest: {manifest}"); errors += 1
-        digest = hashlib.sha256(png.read_bytes()).hexdigest()
+        png_bytes = png.read_bytes()
+        digest = hashlib.sha256(png_bytes).hexdigest()
         if digest in hashes:
             print(f"ERROR: texture reused by {glb} and {hashes[digest]}"); errors += 1
         else:
             hashes[digest] = glb
         try:
-            doc, chunks = read_glb(glb)
-            images = doc.get("images", [])
+            doc, binary = read_glb(glb)
             materials = doc.get("materials", [])
             textures_glb = doc.get("textures", [])
-            if len(images) != 1:
-                print(f"ERROR: {glb}: expected exactly 1 embedded image, found {len(images)}"); errors += 1
-            elif "bufferView" not in images[0]:
-                print(f"ERROR: {glb}: image is not embedded in GLB bufferView"); errors += 1
             if len(materials) != 1:
                 print(f"ERROR: {glb}: expected exactly 1 material, found {len(materials)}"); errors += 1
             if len(textures_glb) != 1:
                 print(f"ERROR: {glb}: expected exactly 1 glTF texture, found {len(textures_glb)}"); errors += 1
-            elif materials:
+            if materials:
                 pbr = materials[0].get("pbrMetallicRoughness", {})
-                if not pbr.get("baseColorTexture"):
+                tex = pbr.get("baseColorTexture")
+                if not tex:
                     print(f"ERROR: {glb}: material has no baseColorTexture"); errors += 1
+                elif tex.get("index") != 0:
+                    print(f"ERROR: {glb}: baseColorTexture must reference the sole texture index 0"); errors += 1
+            embedded = embedded_image(doc, binary)
+            if hashlib.sha256(embedded).digest() != hashlib.sha256(png_bytes).digest():
+                print(f"ERROR: {glb}: embedded PNG differs from paired external PNG"); errors += 1
             if manifest.is_file():
                 m = json.loads(manifest.read_text(encoding="utf-8"))
                 if m.get("asset_id") != glb.stem:
@@ -100,9 +118,7 @@ def main(root: Path) -> int:
                     print(f"ERROR: {manifest}: texture_file does not match PNG"); errors += 1
         except Exception as exc:
             print(f"ERROR: {glb}: {exc}"); errors += 1
-    paired = {p.stem for p in textures.rglob("*.png")} if textures.exists() else set()
-    model_ids = {p.stem for p in glbs}
-    for extra in sorted(paired - model_ids):
+    for extra in sorted(p.stem for p in textures.rglob("*.png") if p.stem not in model_ids):
         print(f"WARNING: texture without matching GLB basename: {extra}")
     print(f"Checked {len(glbs)} GLB files; unique PNG hashes: {len(hashes)}; errors: {errors}")
     return 1 if errors else 0
