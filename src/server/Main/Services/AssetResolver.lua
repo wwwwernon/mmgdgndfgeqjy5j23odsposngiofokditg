@@ -131,15 +131,14 @@ local function decorateModel(model,attributes,visualRule)
         if part:IsA("MeshPart") then
             local surface=part:FindFirstChildOfClass("SurfaceAppearance")
             local textureId=part.TextureID
-            local wantsAlpha=visualRule and visualRule.alpha=="transparency"
-            if wantsAlpha and not surface and validAssetId(textureId) then
+            -- Imported GLBs often declare OPAQUE even when their embedded PNG is RGBA.
+            -- Honour the alpha channel on all model materials; opaque textures remain opaque.
+            if not surface and validAssetId(textureId) then
                 surface=Instance.new("SurfaceAppearance")
                 pcall(function() surface.ColorMap=textureId end)
                 surface.Parent=part
             end
             if surface then
-                -- A number of imported GLBs carry RGBA PNG textures but declare OPAQUE.
-                -- Prefer the PNG alpha channel for all surface materials; opaque textures are unaffected.
                 pcall(function() surface.AlphaMode=Enum.AlphaMode.Transparency end)
                 pcall(function() surface.ResampleMode=Enum.ResamplerMode.Pixelated end)
                 pcall(function() part.DoubleSided=true end)
@@ -304,6 +303,7 @@ function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ
             image.Image=asset
             image.ImageColor3=Color3.new(1,1,1)
             image.ImageTransparency=0
+            if blockDef.Door and parent:GetAttribute("DoorOpen")==true then image.Rotation=90 end
             image.ScaleType=Enum.ScaleType.Stretch
             image.ResampleMode=Enum.ResamplerMode.Pixelated
             image.Parent=billboard

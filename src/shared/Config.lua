@@ -6,14 +6,15 @@ Config.GameName = "Vertical Frontier"
 -- 3.1-stud tile brings a standard Roblox avatar to roughly 1.75-2 tiles tall.
 -- All X/Y world coordinates derive from this scale, preserving the Terraria-like world aspect.
 Config.TileSize = 3.1
-Config.PlayerZ = 2.325
-Config.VisualZ = -1.1625
-Config.VisualDepth = 2.7125
-Config.ColliderZ = 2.325
-Config.ColliderDepth = 15.5
+Config.PlayerZ = 0.9
+Config.VisualZ = -0.15
+Config.VisualDepth = 2.0
+Config.ColliderZ = 0.9
+Config.ColliderDepth = 2.2
+Config.DecorZ = -0.55
 Config.World = {
     Width = 840,             -- 1:5 tile scale of Terraria Small (4200 x 1200); same 3.5:1 aspect.
-    Height = 240,
+    Height = 320,
     ChunkSize = 16,
     RenderRadiusX = 2,
     RenderRadiusY = 1,
@@ -21,13 +22,14 @@ Config.World = {
     UnloadRadiusY = 2,
     SpawnX = 420,
     SeaLevelOffset = 8,
-    SurfaceBase = 184,
+    SurfaceBase = 220,
     MinUnderworldY = 3,
     WorldBottomY = 0,
-    SkyStartY = 207,
-    SkyMaxY = 238,
-    -- Wall plane sits just behind the back face of the foreground visuals (no large Z gap).
-    BackgroundZ = -2.62,
+    SkyStartY = 252,
+    SkyMaxY = 318,
+    HellTopY = 34,
+    -- Wall plane touches the rear face of foreground visuals; image plane sits behind it.
+    BackgroundZ = -1.25,
     LobbyWidth = 17,
     LobbyHeight = 8,
 }

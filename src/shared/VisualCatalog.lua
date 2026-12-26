@@ -33,6 +33,9 @@ return {
             Glowfen = "rbxassetid://113448382018111", -- mushroom_biom
             Cinder = "rbxassetid://77459996615707",
             Ashlands = "rbxassetid://77459996615707",
+            Mushroom = "rbxassetid://113448382018111",
+            Jungle = "rbxassetid://77459996615707",
+            Toxic = "rbxassetid://113448382018111",
             OceanEdge = "rbxassetid://77459996615707",
         },
     },
@@ -56,6 +59,13 @@ return {
 
         -- Floor-aligned props: the GLB's bottom is placed on the cell's floor edge.
         BrownMushroom = {name = "Brown Mushroom", visual = {type = "model", id = "brown_mushroom", align = "floor", alpha = "transparency", castShadow = false}},
+        RedMushroom = {name = "Red Mushroom", visual = {type = "model", id = "red_mushroom", align = "floor", alpha = "transparency", castShadow = false}},
+        MushroomStem = {name = "Mushroom Stem", visual = {type = "cube", texture = "mushroom_stem"}},
+        MushroomBlock = {name = "Mushroom Cap", visual = {type = "cube", texture = "red_mushroom_block"}},
+        BarrelCommon = {name = "Common Barrel", visual = {type = "model", id = "barrel", align = "floor", tint = {1,1,1}}},
+        BarrelUncommon = {name = "Uncommon Barrel", visual = {type = "model", id = "barrel", align = "floor", tint = {0.82,1,0.82}}},
+        BarrelRare = {name = "Rare Barrel", visual = {type = "model", id = "barrel", align = "floor", tint = {0.72,0.82,1}}},
+        BarrelEpic = {name = "Epic Barrel", visual = {type = "model", id = "barrel", align = "floor", tint = {1,0.76,0.48}}},
         RedMushroom = {name = "Red Mushroom", visual = {type = "model", id = "red_mushroom", align = "floor", alpha = "transparency", castShadow = false}},
         PottedBrownMushroom = {name = "Potted Brown Mushroom", visual = {type = "model", id = "potted_brown_mushroom", align = "floor", alpha = "transparency", castShadow = false}},
         OakLeaves = {name = "Oak Leaves", visual = {type = "model", id = "oak_leaves", align = "center", alpha = "transparency", castShadow = false}},
