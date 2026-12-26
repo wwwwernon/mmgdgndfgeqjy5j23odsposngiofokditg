@@ -6,6 +6,11 @@
 
 ![Golden open field and distant hills](https://drunkenanimeblog.com/wp-content/uploads/2020/04/Tower-of-God-ep1-6-1.jpg)
 
+<img width="1841" height="1080" alt="изображение" src="https://github.com/user-attachments/assets/90b6d109-401d-4580-9a1e-53f175d0b89b" />
+
+<img width="433" height="650" alt="изображение" src="https://github.com/user-attachments/assets/92377a07-2c5f-4b60-a63d-b1b4d637d1da" />
+
+
 Отсюда брать только ощущение масштаба, воздушную перспективу и смену географических зон. Для Свода:
 - FAR: внутренняя стена, огромные пролёты, горы, облака, дальние водопады.
 - MID: биомные леса, плато, арки, мосты, озёра и руины.
