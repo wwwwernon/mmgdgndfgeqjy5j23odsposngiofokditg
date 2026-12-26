@@ -4262,6 +4262,7 @@ local function def(name, texture, hardness, minPick, drop, opts)
         SpriteTopTexture = opts.SpriteTopTexture,
         Door = opts.Door or false,
         Decorative = opts.Decorative or false,
+        NonMineable = opts.NonMineable or false,
     }
 end
 
@@ -4468,10 +4469,10 @@ local Blocks = {
     BambooDoor = def("Bamboo Door", "bamboo_door_bottom", 2, 0, "Wood", {AssetModel="bamboo_door",Door=true}),
     CrimsonDoor = def("Crimson Door", "crimson_door_bottom", 2, 0, "Wood", {TopTexture="crimson_door_top",Door=true,Sprite=true}),
     WarpedDoor = def("Warped Door", "warped_door_bottom", 2, 0, "Wood", {AssetModel="warped_door",Door=true}),
-    BarrelCommon = def("Common Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false}),
-    BarrelUncommon = def("Uncommon Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false}),
-    BarrelRare = def("Rare Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false}),
-    BarrelEpic = def("Epic Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false}),
+    BarrelCommon = def("Common Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false, NonMineable=true}),
+    BarrelUncommon = def("Uncommon Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false, NonMineable=true}),
+    BarrelRare = def("Rare Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false, NonMineable=true}),
+    BarrelEpic = def("Epic Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false, NonMineable=true}),
 }
 
 return Blocks
@@ -11039,7 +11040,7 @@ function MiningService:Mine(player,x,y)
     local blockId=world:GetTile(x,y)
     if not blockId then return false end
     local def=Blocks[blockId]
-    if not def or blockId=="Bedrock" or def.Liquid or def.Decorative then return false end
+    if not def or blockId=="Bedrock" or def.Liquid or def.Decorative or def.NonMineable then return false end
     local power=self:GetPickPower(player)
     if power<(def.MinPick or 0) then
         self.Context.ProfileService:Notify(player,"Your pickaxe is not strong enough for "..def.Name,"Warning")
@@ -13617,7 +13618,7 @@ function WorldService:_renderCell(parent,x,y,blockId)
         query.Size=Vector3.new(Config.TileSize,Config.TileSize,Config.ColliderDepth)
         query.Position=Vector3.new(x*Config.TileSize,y*Config.TileSize,Config.ColliderZ)
         query.Transparency=1
-        query.CanCollide=false; query.CanTouch=false; query.CanQuery=not blockDef.Decorative
+        query.CanCollide=false; query.CanTouch=false; query.CanQuery=not (blockDef.Decorative or blockDef.NonMineable)
         query:SetAttribute("GridX",x); query:SetAttribute("GridY",y); query:SetAttribute("BlockId",blockId)
         query.Parent=cell
     end
