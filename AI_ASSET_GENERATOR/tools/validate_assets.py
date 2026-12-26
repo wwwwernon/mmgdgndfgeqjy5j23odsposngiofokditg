@@ -34,7 +34,7 @@ def read_glb(path: Path):
         offset += length
         if kind == b"JSON":
             doc = json.loads(payload.decode("utf-8").rstrip(" \t\r\n\0"))
-        elif kind == b"BIN\\0":
+        elif kind == b"BIN" + bytes([0]):
             bin_chunk = payload
     if doc is None:
         raise ValueError("missing JSON chunk")
