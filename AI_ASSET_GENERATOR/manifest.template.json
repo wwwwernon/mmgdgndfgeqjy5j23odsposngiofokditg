@@ -1,0 +1,29 @@
+{
+  "asset_id": "plant_fern_large_001",
+  "category": "flora",
+  "display_name": "Large Fern",
+  "biome": ["forest", "primordial"],
+  "asset_type": "static_mesh",
+  "model_file": "models/flora/plant_fern_large_001.glb",
+  "texture_file": "textures/flora/plant_fern_large_001.png",
+  "dimensions": {
+    "width": 1.0,
+    "height": 2.0,
+    "depth": 0.35,
+    "unit": "world_cells"
+  },
+  "origin": "bottom_center",
+  "forward_axis": "-Y",
+  "triangle_count": 420,
+  "material_count": 1,
+  "texture_count": 1,
+  "texture_resolution": [512, 512],
+  "texture_format": "PNG_RGBA",
+  "alpha_mode": "MASK",
+  "uv_sets": 1,
+  "palette": "deep fern green, muted lime highlights, cool shadow green",
+  "collision_hint": "non_solid_decoration",
+  "license": "original_generated",
+  "source_reference": "style_only",
+  "notes": "Original low-poly Terraria-3D style asset; one unique embedded base-color texture."
+}
