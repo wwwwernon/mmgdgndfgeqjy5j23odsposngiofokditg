@@ -220,7 +220,7 @@ function AssetResolver:CreateWall(parent,wallId,x,y,tileSize,backgroundZ,categor
     }
     local textureName=oldMap[wallId] or wallId
     local generic={stone=true,tuff=true,stone_bricks=true}
-    if generic[textureName] then
+    if generic[textureName] and (category=="mine" or category=="cave") then
         if depthFactor<0.12 then textureName="calcite"
         elseif depthFactor<0.28 then textureName="smooth_stone"
         elseif depthFactor<0.52 then textureName="stone"
