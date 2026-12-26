@@ -65,6 +65,7 @@ function WorldService.new(context)
     self.FluidQueue={}
     self.FluidQueued={}
     self.FluidHead=1
+    self.FluidTail=0
     for x=0,Config.World.Width-1 do
         for y=0,Config.World.Height-1 do
             local fluid=self.Data.Tiles[x+1][y+1]
@@ -283,13 +284,14 @@ function WorldService:QueueFluid(x,y,fluid,sideDistance)
     local key=tileKey(x,y)
     if self.FluidQueued[key] then return end
     self.FluidQueued[key]=true
-    self.FluidQueue[#self.FluidQueue+1]={X=x,Y=y,Id=fluid,SideDistance=sideDistance or 0}
+    self.FluidTail+=1
+    self.FluidQueue[self.FluidTail]={X=x,Y=y,Id=fluid,SideDistance=sideDistance or 0}
 end
 
 function WorldService:StepFluids()
     local budget=48
     local processed=0
-    while processed<budget and self.FluidHead<=#self.FluidQueue do
+    while processed<budget and self.FluidHead<=self.FluidTail do
         local node=self.FluidQueue[self.FluidHead]
         self.FluidQueue[self.FluidHead]=nil
         self.FluidHead+=1
@@ -316,14 +318,19 @@ function WorldService:StepFluids()
             end
         end
     end
-    if self.FluidHead>#self.FluidQueue then
+    if self.FluidHead>self.FluidTail then
         self.FluidQueue={}
         self.FluidHead=1
+        self.FluidTail=0
     elseif self.FluidHead>128 then
         local remaining={}
-        for i=self.FluidHead,#self.FluidQueue do remaining[#remaining+1]=self.FluidQueue[i] end
+        for i=self.FluidHead,self.FluidTail do
+            local node=self.FluidQueue[i]
+            if node then remaining[#remaining+1]=node end
+        end
         self.FluidQueue=remaining
         self.FluidHead=1
+        self.FluidTail=#remaining
     end
 
     for _,player in ipairs(Players:GetPlayers()) do

@@ -34,7 +34,7 @@ function LootService:OpenDungeonBarrel(player,x,y,barrelId,biome,depth,worldSeed
     elseif depth>=125 then pool=DEEP_POOL
     elseif depth>=70 then pool=MID_POOL
     else pool=BASE_POOL end
-    if biome=="Mushroom" and depth<130 then pool={"MushroomSpore","Fiber","RootBark","BrownMushroom","Coal"} end
+    if biome=="Mushroom" and depth<130 then pool={"MushroomSpore","Fiber","RootBark","Coal"} end
     if biome=="Toxic" and depth>=60 then pool={"ToxicSample","IronOre","CinderShard","Coal","HollowCrystal"} end
     if biome=="Jungle" then pool={"JungleFiber","CanopyFiber","RootBark","IronOre","SlimeGel"} end
     if depth<35 and rng:NextNumber()<0.18 then pool={"Apple","Bread","SweetBerries","Carrot","Wheat"} end

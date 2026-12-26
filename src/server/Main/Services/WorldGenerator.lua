@@ -1031,7 +1031,7 @@ function WorldGenerator.Generate(seed)
         {X=390, Biome="Verdant", Door="BambooDoor", Fence="BambooFence", Log="JungleLog", Roof="JungleLog"},
         {X=470, Biome="Jungle", Door="JungleDoor", Fence="JungleFence", Log="JungleLog", Roof="JungleLog"},
         {X=550, Biome="Glowfen", Door="MangroveDoor", Fence="MangroveFence", Log="MangroveLog", Roof="MangroveLog"},
-        {X=630, Biome="Toxic", Door="MangroveDoor", Fence="MangroveFence", Log="MangroveLog", Roof="MudBrick"},
+        {X=630, Biome="Toxic", Door="MangroveDoor", Fence="MangroveFence", Log="MangroveLog", Roof="MangroveLog"},
         {X=710, Biome="Cinder", Door="WarpedDoor", Fence="WarpedFence", Log="DarkOakLog", Roof="DarkOakLog"},
         {X=790, Biome="Ashlands", Door="CherryDoor", Fence="CherryFence", Log="CherryLog", Roof="CherryLog"},
     }

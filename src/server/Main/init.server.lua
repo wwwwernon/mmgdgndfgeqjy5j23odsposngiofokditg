@@ -104,6 +104,7 @@ local function configureCharacter(player,character)
     local waitStart=os.clock()
     while player.Parent and player:GetAttribute("ProfileReady")~=true and os.clock()-waitStart<20 do task.wait(0.1) end
     if not player.Parent then return end
+    player:SetAttribute("VF_RespawnQueued",false)
 
     humanoid.WalkSpeed=Config.Movement.WalkSpeed
     humanoid.UseJumpPower=true
