@@ -112,7 +112,10 @@ function AssetResolver:GetNautilusModel(modelId)
     return loaded
 end
 
-local function decorateModel(model,attributes,visualRule)
+local function decorateModel(model,attributes,visualRule,modelId)
+    -- Optional generated per-model texture. GLB still embeds the same PNG; this separate
+    -- upload is a recovery path for imports that arrive with white/default materials.
+    local modelTexture=uploadedTexture("Models",modelId)
     if model:IsA("Model") then
         for key,value in pairs(attributes or {}) do model:SetAttribute(key,value) end
     end
@@ -130,6 +133,18 @@ local function decorateModel(model,attributes,visualRule)
         part.Massless=true
         if part:IsA("MeshPart") then
             local surface=part:FindFirstChildOfClass("SurfaceAppearance")
+            if modelTexture then
+                if not surface then
+                    pcall(function() part.TextureID=modelTexture end)
+                else
+                    local mapped=pcall(function() surface.ColorMap=modelTexture end)
+                    if not mapped then
+                        surface:Destroy()
+                        pcall(function() part.TextureID=modelTexture end)
+                        surface=nil
+                    end
+                end
+            end
             local textureId=part.TextureID
             -- Imported GLBs often declare OPAQUE even when their embedded PNG is RGBA.
             -- Honour the alpha channel on all model materials; opaque textures remain opaque.
@@ -353,7 +368,7 @@ function AssetResolver:CreateVisual(parent,blockId,x,y,tileSize,blockDef,visualZ
         local clone=template:Clone()
         clone.Name="Visual_"..blockId
         clone.Parent=parent
-        decorateModel(clone,{GridX=x,GridY=y,BlockId=blockId,AssetModel=modelId},visualRule)
+        decorateModel(clone,{GridX=x,GridY=y,BlockId=blockId,AssetModel=modelId},visualRule,modelId)
         local target=Vector3.new(x*tileSize,y*tileSize,visualZ)
         local yaw=visualRule.yaw or resolved.SideViewYaw or (blockId=="Ladder" and -90) or 0
         local facing=CFrame.Angles(0,math.rad(yaw),0)

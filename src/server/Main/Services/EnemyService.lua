@@ -23,18 +23,18 @@ local EnemyDefs={
 }
 
 local BossDefs={
-    FrostboundWarden={Name="Frostbound Warden",Health=520,Speed=10.5,Jump=52,Damage=19,Color=Color3.fromRGB(127,196,226),Size=Vector3.new(8,9,2.2),Loot={AncientShard=2,IceBlock=12},Fly=false,Sprite="stray",ProjectileCount=3,ProjectileSpread=0.22,ProjectileSpeed=30,ProjectileTexture="generic_0"},
-    DuneBurrower={Name="Dune Burrower",Health=560,Speed=12.0,Jump=48,Damage=22,Color=Color3.fromRGB(214,157,86),Size=Vector3.new(9,5.5,2.1),Loot={AncientShard=2,GoldOre=10},Fly=false,Sprite="husk",ProjectileCount=3,ProjectileSpread=0.32,ProjectileSpeed=29,ProjectileTexture="generic_2"},
-    RootboundColossus={Name="Rootbound Colossus",Health=680,Speed=9.5,Jump=60,Damage=26,Color=Color3.fromRGB(82,137,78),Size=Vector3.new(9,10,2.4),Loot={AncientShard=3,RootBark=14},Fly=false,Sprite="warden",ProjectileCount=2,ProjectileSpread=0.12,ProjectileSpeed=26,ProjectileTexture="cherry_0"},
-    AerieSentinel={Name="Aerie Sentinel",Health=610,Speed=12.5,Jump=0,Damage=20,Color=Color3.fromRGB(144,194,225),Size=Vector3.new(6,7,1.6),Loot={TempleFragment=3,SkyBloom=16},Fly=true,Sprite="allay",ProjectileCount=5,ProjectileSpread=0.48,ProjectileSpeed=33,ProjectileTexture="glitter_0"},
-    CinderWyrm={Name="Cinder Wyrm",Health=760,Speed=13.0,Jump=58,Damage=28,Color=Color3.fromRGB(208,79,43),Size=Vector3.new(10,6,2.5),Loot={CinderShard=18,HollowCrystal=3},Fly=false,Sprite="slime",ProjectileCount=4,ProjectileSpread=0.36,ProjectileSpeed=37,ProjectileTexture="flame"},
-    PrismSeer={Name="Prism Seer",Health=590,Speed=10.4,Jump=38,Damage=23,Color=Color3.fromRGB(147,131,222),Size=Vector3.new(6.6,6.8,2.0),Loot={HollowCrystal=8,AncientShard=2},Fly=false,Sprite="warden",ProjectileCount=4,ProjectileSpread=0.42,ProjectileSpeed=31,ProjectileTexture="enchanted_hit"},
-    ThornMatriarch={Name="Thorn Matriarch",Health=720,Speed=9.6,Jump=54,Damage=25,Color=Color3.fromRGB(83,143,82),Size=Vector3.new(8.5,8,2.3),Loot={RootBark=16,TempleFragment=2},Fly=false,Sprite="spider",ProjectileCount=3,ProjectileSpread=0.26,ProjectileSpeed=27,ProjectileTexture="cherry_0"},
-    MireOracle={Name="Mire Oracle",Health=650,Speed=9.2,Jump=30,Damage=21,Color=Color3.fromRGB(82,174,157),Size=Vector3.new(6.8,6.2,2.0),Loot={SkyBloom=12,TempleFragment=2},Fly=false,Sprite="axolotl_wild",ProjectileCount=3,ProjectileSpread=0.28,ProjectileSpeed=24,ProjectileTexture="bubble"},
-    SporeMatron={Name="Spore Matron",Health=640,Speed=8.8,Jump=34,Damage=22,Color=Color3.fromRGB(157,111,178),Size=Vector3.new(7.5,7.2,2.1),Loot={MushroomSpore=16,AncientShard=2},Fly=false,Sprite="spider",ProjectileCount=4,ProjectileSpread=0.35,ProjectileSpeed=25,ProjectileTexture="generic_0"},
-    VineStalker={Name="Vine Stalker",Health=690,Speed=11.4,Jump=50,Damage=24,Color=Color3.fromRGB(73,132,79),Size=Vector3.new(8,7.5,2.2),Loot={JungleFiber=14,RootBark=8},Fly=false,Sprite="spider",ProjectileCount=3,ProjectileSpread=0.3,ProjectileSpeed=28,ProjectileTexture="cherry_0"},
-    ToxicAlchemist={Name="Toxic Alchemist",Health=710,Speed=9.4,Jump=36,Damage=26,Color=Color3.fromRGB(126,171,89),Size=Vector3.new(6.8,7.4,2.0),Loot={ToxicSample=16,CinderShard=4},Fly=false,Sprite="witch",ProjectileCount=4,ProjectileSpread=0.4,ProjectileSpeed=27,ProjectileTexture="bubble"},
-    AshenGuardian={Name="Ashen Guardian",Health=790,Speed=10.2,Jump=48,Damage=29,Color=Color3.fromRGB(103,91,92),Size=Vector3.new(8.8,9.0,2.4),Loot={AncientShard=4,HollowCrystal=3},Fly=false,Sprite="stray",ProjectileCount=4,ProjectileSpread=0.32,ProjectileSpeed=34,ProjectileTexture="flame"},
+    FrostboundWarden={Name="Frostbound Warden",BossSprite="boss_frostbound_warden",Health=520,Speed=10.5,Jump=52,Damage=19,Color=Color3.fromRGB(127,196,226),Size=Vector3.new(8,9,2.2),Loot={AncientShard=2,IceBlock=12},Fly=false,Sprite="stray",ProjectileCount=3,ProjectileSpread=0.22,ProjectileSpeed=30,ProjectileTexture="generic_0"},
+    DuneBurrower={Name="Dune Burrower",BossSprite="boss_dune_burrower",Health=560,Speed=12.0,Jump=48,Damage=22,Color=Color3.fromRGB(214,157,86),Size=Vector3.new(9,5.5,2.1),Loot={AncientShard=2,GoldOre=10},Fly=false,Sprite="husk",ProjectileCount=3,ProjectileSpread=0.32,ProjectileSpeed=29,ProjectileTexture="generic_2"},
+    RootboundColossus={Name="Rootbound Colossus",BossSprite="boss_rootbound_colossus",Health=680,Speed=9.5,Jump=60,Damage=26,Color=Color3.fromRGB(82,137,78),Size=Vector3.new(9,10,2.4),Loot={AncientShard=3,RootBark=14},Fly=false,Sprite="warden",ProjectileCount=2,ProjectileSpread=0.12,ProjectileSpeed=26,ProjectileTexture="cherry_0"},
+    AerieSentinel={Name="Aerie Sentinel",BossSprite="boss_aerie_sentinel",Health=610,Speed=12.5,Jump=0,Damage=20,Color=Color3.fromRGB(144,194,225),Size=Vector3.new(6,7,1.6),Loot={TempleFragment=3,SkyBloom=16},Fly=true,Sprite="allay",ProjectileCount=5,ProjectileSpread=0.48,ProjectileSpeed=33,ProjectileTexture="glitter_0"},
+    CinderWyrm={Name="Cinder Wyrm",BossSprite="boss_cinder_wyrm",Health=760,Speed=13.0,Jump=58,Damage=28,Color=Color3.fromRGB(208,79,43),Size=Vector3.new(10,6,2.5),Loot={CinderShard=18,HollowCrystal=3},Fly=false,Sprite="slime",ProjectileCount=4,ProjectileSpread=0.36,ProjectileSpeed=37,ProjectileTexture="flame"},
+    PrismSeer={Name="Prism Seer",BossSprite="boss_prism_seer",Health=590,Speed=10.4,Jump=38,Damage=23,Color=Color3.fromRGB(147,131,222),Size=Vector3.new(6.6,6.8,2.0),Loot={HollowCrystal=8,AncientShard=2},Fly=false,Sprite="warden",ProjectileCount=4,ProjectileSpread=0.42,ProjectileSpeed=31,ProjectileTexture="enchanted_hit"},
+    ThornMatriarch={Name="Thorn Matriarch",BossSprite="boss_thorn_matriarch",Health=720,Speed=9.6,Jump=54,Damage=25,Color=Color3.fromRGB(83,143,82),Size=Vector3.new(8.5,8,2.3),Loot={RootBark=16,TempleFragment=2},Fly=false,Sprite="spider",ProjectileCount=3,ProjectileSpread=0.26,ProjectileSpeed=27,ProjectileTexture="cherry_0"},
+    MireOracle={Name="Mire Oracle",BossSprite="boss_mire_oracle",Health=650,Speed=9.2,Jump=30,Damage=21,Color=Color3.fromRGB(82,174,157),Size=Vector3.new(6.8,6.2,2.0),Loot={SkyBloom=12,TempleFragment=2},Fly=false,Sprite="axolotl_wild",ProjectileCount=3,ProjectileSpread=0.28,ProjectileSpeed=24,ProjectileTexture="bubble"},
+    SporeMatron={Name="Spore Matron",BossSprite="boss_spore_matron",Health=640,Speed=8.8,Jump=34,Damage=22,Color=Color3.fromRGB(157,111,178),Size=Vector3.new(7.5,7.2,2.1),Loot={MushroomSpore=16,AncientShard=2},Fly=false,Sprite="spider",ProjectileCount=4,ProjectileSpread=0.35,ProjectileSpeed=25,ProjectileTexture="generic_0"},
+    VineStalker={Name="Vine Stalker",BossSprite="boss_vine_stalker",Health=690,Speed=11.4,Jump=50,Damage=24,Color=Color3.fromRGB(73,132,79),Size=Vector3.new(8,7.5,2.2),Loot={JungleFiber=14,RootBark=8},Fly=false,Sprite="spider",ProjectileCount=3,ProjectileSpread=0.3,ProjectileSpeed=28,ProjectileTexture="cherry_0"},
+    ToxicAlchemist={Name="Toxic Alchemist",BossSprite="boss_toxic_alchemist",Health=710,Speed=9.4,Jump=36,Damage=26,Color=Color3.fromRGB(126,171,89),Size=Vector3.new(6.8,7.4,2.0),Loot={ToxicSample=16,CinderShard=4},Fly=false,Sprite="witch",ProjectileCount=4,ProjectileSpread=0.4,ProjectileSpeed=27,ProjectileTexture="bubble"},
+    AshenGuardian={Name="Ashen Guardian",BossSprite="boss_ashen_guardian",Health=790,Speed=10.2,Jump=48,Damage=29,Color=Color3.fromRGB(103,91,92),Size=Vector3.new(8.8,9.0,2.4),Loot={AncientShard=4,HollowCrystal=3},Fly=false,Sprite="stray",ProjectileCount=4,ProjectileSpread=0.32,ProjectileSpeed=34,ProjectileTexture="flame"},
 }
 
 local function addNameplate(root,text,isBoss)
@@ -142,7 +142,8 @@ function EnemyService:_spawn(kind,position,isBoss,bossOwner)
 
     local root=Instance.new("Part")
     root.Name="Root"
-    root.Shape=Enum.PartType.Ball
+    -- Bosses use a flat rectangular gameplay hitbox: the visible art is a 2D billboard sprite.
+    root.Shape=isBoss and Enum.PartType.Block or Enum.PartType.Ball
     root.Size=def.Size
     root.Position=position
     root.Color=def.Color
@@ -160,16 +161,23 @@ function EnemyService:_spawn(kind,position,isBoss,bossOwner)
     if not def.Fly then
         pcall(function() root:SetNetworkOwner(nil) end)
     end
-    local spriteTexture=def.Sprite and AssetResolver:GetEntityTexture(def.Sprite)
+    -- A dedicated generated boss sprite takes priority over the temporary mob-texture fallback.
+    -- Keep the physical root queryable: mouse picking and server-side CombatService damage use this
+    -- rectangular hitbox, not the non-physical BillboardGui image.
+    local bossSpriteTexture=isBoss and def.BossSprite and AssetResolver:GetEntityTexture(def.BossSprite) or nil
+    local spriteTexture=bossSpriteTexture or (def.Sprite and AssetResolver:GetEntityTexture(def.Sprite))
     if spriteTexture then
         root.Transparency=1 -- invisible physical controller; the imported Faithful sprite is the visible mob.
         local sprite=Instance.new("BillboardGui")
-        sprite.Name="FaithfulSprite"
+        sprite.Name=isBoss and "BossSprite2D" or "FaithfulSprite"
         sprite.Adornee=root
         sprite.AlwaysOnTop=false
         sprite.LightInfluence=0
         sprite.MaxDistance=420
-        sprite.Size=UDim2.fromOffset(math.max(72,def.Size.X*38),math.max(60,def.Size.Y*38))
+        sprite.Size=UDim2.fromOffset(
+            math.max(72,def.Size.X*(isBoss and 44 or 38)),
+            math.max(60,def.Size.Y*(isBoss and 44 or 38))
+        )
         sprite.StudsOffset=Vector3.new(0,0,0)
         sprite.Parent=root
         local image=Instance.new("ImageLabel")
@@ -177,8 +185,11 @@ function EnemyService:_spawn(kind,position,isBoss,bossOwner)
         image.BackgroundTransparency=1
         image.BorderSizePixel=0
         image.Image=spriteTexture
-        image.ImageColor3=def.Color or Color3.new(1,1,1)
+        -- Dedicated boss art is already fully coloured; only tint legacy placeholder mob sprites.
+        image.ImageColor3=bossSpriteTexture and Color3.new(1,1,1) or (def.Color or Color3.new(1,1,1))
         image.ScaleType=Enum.ScaleType.Fit
+        image.ResampleMode=Enum.ResamplerMode.Pixelated
+        image.ImageTransparency=0
         image.Size=UDim2.fromScale(1,1)
         image.Parent=sprite
     end

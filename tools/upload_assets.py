@@ -31,6 +31,7 @@ CATEGORY_DIRS = {
     "UI": ("Textures/UI", "UI"),
     "Particles": ("Textures/Particles", "Particles"),
     "Entities": ("Textures/Entities", "Entities"),
+    "Models": ("Textures/Models", "Models"),
 }
 
 
@@ -148,7 +149,7 @@ def extract_asset_archives() -> None:
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 with zf.open(info) as source, destination.open("wb") as output:
                     shutil.copyfileobj(source, output)
-        marker.write_text(digest + "\\n", encoding="utf-8")
+        marker.write_text(digest + "\n", encoding="utf-8")
         print(f"[archive] extracted {archive.relative_to(ROOT)} -> {target.relative_to(ROOT)}")
 
 
@@ -285,7 +286,7 @@ def lua_string(s:str)->str:
 def write_outputs(state:dict[str,Any], images:list[dict[str,Any]], models:list[dict[str,Any]]) -> None:
     JSON_OUT.parent.mkdir(parents=True,exist_ok=True)
     LUA_OUT.parent.mkdir(parents=True,exist_ok=True)
-    textures={"Blocks":{},"Items":{},"ItemIcons":{},"UI":{},"Particles":{},"Entities":{}}
+    textures={"Blocks":{},"Items":{},"ItemIcons":{},"UI":{},"Particles":{},"Entities":{},"Models":{}}
     models_table={"Nautilus":{}}
     for row in images:
         info=state["images_by_hash"].get(row["sha256"])
