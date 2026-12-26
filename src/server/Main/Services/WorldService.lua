@@ -517,34 +517,7 @@ function WorldService:_renderCell(parent,x,y,blockId)
         end)
     end
 
-    if blockDef.Door then
-        local anchor=Instance.new("Part")
-        anchor.Name="DoorInteraction"
-        anchor.Anchored=true
-        anchor.Size=Vector3.new(Config.TileSize*1.25,Config.TileSize*2.1,Config.ColliderDepth)
-        anchor.Position=Vector3.new(x*Config.TileSize,y*Config.TileSize+Config.TileSize*0.5,Config.PlayerZ)
-        anchor.Transparency=1
-        anchor.CanCollide=false; anchor.CanTouch=false; anchor.CanQuery=false
-        anchor.Parent=cell
-        local prompt=Instance.new("ProximityPrompt")
-        prompt.Name="OpenDoor"
-        local doorKey=tileKey(x,y)
-        local doorOpen=self.OpenDoors[doorKey]==true
-        cell:SetAttribute("DoorOpen",doorOpen)
-        prompt.ActionText=doorOpen and "Close door" or "Open door"
-        prompt.ObjectText=blockDef.Name or "Door"
-        prompt.KeyboardKeyCode=Enum.KeyCode.F
-        prompt.HoldDuration=0.05
-        prompt.MaxActivationDistance=Config.TileSize*3.5
-        prompt.RequiresLineOfSight=false
-        prompt.Parent=anchor
-        prompt.Triggered:Connect(function(player)
-            if self:GetTile(x,y)~=blockId then return end
-            if not self:CanInteract(player,x,y,Config.TileSize*4) then return end
-            self.OpenDoors[doorKey]=not (self.OpenDoors[doorKey]==true)
-            self:RefreshTile(x,y)
-        end)
-    end
+    -- Doors open and close automatically from player proximity; no key prompt is needed.
 
     if blockDef.Platform then
         local platform=Instance.new("Part")
@@ -706,10 +679,68 @@ function WorldService:UpdateChunksForPlayers()
     end
 end
 
+function WorldService:UpdateAutomaticDoors()
+    local tileSize=Config.TileSize
+    local openCandidates={}
+    local playerRoots={}
+
+    for _,player in ipairs(Players:GetPlayers()) do
+        local character=player.Character
+        local root=character and character:FindFirstChild("HumanoidRootPart")
+        local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+        if root and humanoid and humanoid.Health>0 then
+            table.insert(playerRoots,root)
+            local tx,ty=self:WorldToTile(root.Position)
+            for dx=-3,3 do
+                for dy=-2,2 do
+                    local x,y=tx+dx,ty+dy
+                    local id=self:GetTile(x,y)
+                    local def=id and Blocks[id]
+                    if def and def.Door then
+                        local doorPosition=Vector3.new(x*tileSize,y*tileSize+tileSize*0.5,root.Position.Z)
+                        local offset=root.Position-doorPosition
+                        if math.abs(offset.X)<=tileSize*1.7 and math.abs(offset.Y)<=tileSize*1.55 then
+                            openCandidates[tileKey(x,y)]={X=x,Y=y}
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    local function playerNear(x,y,distance)
+        local doorPosition=Vector3.new(x*tileSize,y*tileSize+tileSize*0.5,Config.PlayerZ)
+        for _,root in ipairs(playerRoots) do
+            local offset=root.Position-doorPosition
+            if math.abs(offset.X)<=distance and math.abs(offset.Y)<=distance then return true end
+        end
+        return false
+    end
+
+    for key,isOpen in pairs(self.OpenDoors) do
+        if isOpen and not openCandidates[key] then
+            local sx,sy=string.match(key,"^(-?%d+):(-?%d+)$")
+            local x,y=tonumber(sx),tonumber(sy)
+            if not x or not y or not playerNear(x,y,tileSize*2.35) then
+                self.OpenDoors[key]=nil
+                if x and y then self:RefreshTile(x,y) end
+            end
+        end
+    end
+
+    for key,door in pairs(openCandidates) do
+        if self.OpenDoors[key]~=true then
+            self.OpenDoors[key]=true
+            self:RefreshTile(door.X,door.Y)
+        end
+    end
+end
+
 function WorldService:StartChunkUpdater()
     task.spawn(function()
         while self.WorldFolder and self.WorldFolder.Parent do
             self:UpdateChunksForPlayers()
+            self:UpdateAutomaticDoors()
             self:StepFluids()
             task.wait(0.35)
         end
