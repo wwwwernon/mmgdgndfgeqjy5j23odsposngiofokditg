@@ -98,18 +98,29 @@ local function blockUsable(blockId)
     return false
 end
 
-local function biomeAt(x)
+local BIOME_BANDS = {
+    {"Frost",36,110},{"Rootwood",111,190},{"Mushroom",191,270},
+    {"Sunscar",271,350},{"Verdant",351,430},{"Jungle",431,510},
+    {"Glowfen",511,590},{"Toxic",591,670},{"Cinder",671,750},{"Ashlands",751,W-25},
+}
+
+local function biomeAt(x,seed)
     if x < 24 or x >= W - 24 then return "OceanEdge" end
-    if x >= 36 and x <= 110 then return "Frost" end
-    if x >= 111 and x <= 190 then return "Rootwood" end
-    if x >= 191 and x <= 270 then return "Mushroom" end
-    if x >= 271 and x <= 350 then return "Sunscar" end
-    if x >= 351 and x <= 430 then return "Verdant" end
-    if x >= 431 and x <= 510 then return "Jungle" end
-    if x >= 511 and x <= 590 then return "Glowfen" end
-    if x >= 591 and x <= 670 then return "Toxic" end
-    if x >= 671 and x <= 750 then return "Cinder" end
-    return "Ashlands"
+    local selected=BIOME_BANDS[#BIOME_BANDS][1]
+    for index,band in ipairs(BIOME_BANDS) do
+        if x>=band[2] and x<=band[3] then selected=band[1]; break end
+    end
+    -- A noisy 20-tile transition band blends neighboring biome columns without a hard seam.
+    for index=1,#BIOME_BANDS-1 do
+        local left,right=BIOME_BANDS[index],BIOME_BANDS[index+1]
+        local boundary=left[3]
+        if math.abs(x-boundary)<=10 then
+            local t=clamp((x-(boundary-10))/20,0,1)
+            local noise=(math.noise(x*0.13,(seed or 0)*0.001,index*2.7)+1)*0.5
+            return noise<t and right[1] or left[1]
+        end
+    end
+    return selected
 end
 
 local function makeGrid()
@@ -313,7 +324,7 @@ function WorldGenerator.Generate(seed)
         local n1 = math.noise(x * 0.012, seed * 0.001, 0)
         local n2 = math.noise(x * 0.036, seed * 0.002, 8)
         local n3 = math.noise(x * 0.083, seed * 0.003, 21)
-        local biome = biomeAt(x)
+        local biome = biomeAt(x, seed)
         local h = math.floor(Config.World.SurfaceBase + n1 * 10.5 + n2 * 5.2 + n3 * 2.4)
         if biome == "Frost" then h = h + 3
         elseif biome == "Sunscar" then h = h - 4
