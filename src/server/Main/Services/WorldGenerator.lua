@@ -241,6 +241,37 @@ function WorldGenerator.Generate(seed)
         end
     end
 
+    local function fillFloorPool(cx, cy, rx, ry, maxDepth)
+        rx, ry = math.max(1, rx), math.max(1, ry)
+        maxDepth = math.clamp(math.floor(maxDepth or 1), 1, 3)
+        for ox = -math.ceil(rx), math.ceil(rx) do
+            local nx = ox / rx
+            if math.abs(nx) <= 1 then
+                local x = math.floor(cx + ox)
+                local lowerContour = cy - ry * math.sqrt(math.max(0, 1 - nx * nx))
+                local supportY = math.floor(lowerContour)
+                local scan = 0
+                while inBounds(x, supportY) and get(x, supportY) == nil and scan < 5 do
+                    supportY -= 1
+                    scan += 1
+                end
+                local supportId = get(x, supportY)
+                local supportDef = supportId and Blocks[supportId]
+                if supportDef and supportDef.Solid and not supportDef.Liquid then
+                    local fillHeight = math.max(1, math.floor(maxDepth * (1 - math.abs(nx) * 0.65)))
+                    for dy = 1, fillHeight do
+                        local waterY = supportY + dy
+                        if inBounds(x, waterY) and get(x, waterY) == nil then
+                            set(x, waterY, "Water")
+                        else
+                            break
+                        end
+                    end
+                end
+            end
+        end
+    end
+
     local function carveEllipse(cx, cy, rx, ry, wallId, category)
         rx, ry = math.max(1, rx), math.max(1, ry)
         local nearId = wallId or "tuff"
@@ -308,9 +339,17 @@ function WorldGenerator.Generate(seed)
 
             if y <= h - 2 then
                 if y <= 58 then
-                    setWallLayers(x, y, DeepWallPalette[1], DeepWallPalette[2], DeepWallPalette[3])
+                    setWallLayers(x, y, DeepWallPalette[1], DeepWallPalette[1], DeepWallPalette[1])
                 else
-                    setWallLayers(x, y, nearPal, midPal, farPal)
+                    local depthBelowSurface = h - y
+                    local wallId
+                    if depthBelowSurface <= 12 then wallId = nearPal
+                    elseif depthBelowSurface <= 32 then wallId = "calcite"
+                    elseif depthBelowSurface <= 58 then wallId = "smooth_stone"
+                    elseif depthBelowSurface <= 92 then wallId = "stone"
+                    elseif depthBelowSurface <= 126 then wallId = "cobbled_deepslate"
+                    else wallId = "deepslate" end
+                    setWallLayers(x, y, wallId, wallId, wallId)
                 end
                 -- Only underground gets mine/cave category (above surface handled below)
                 if y > MINE_DEEP_Y then
@@ -320,8 +359,8 @@ function WorldGenerator.Generate(seed)
                 end
             end
         end
+        -- Open sky has no block wall. A biome image plane is rendered behind the world instead.
         for y = h + 1, H - 1 do
-            setWallLayers(x, y, "calcite", "smooth_stone", "stone")
             wallCategories[x + 1][y + 1] = "sky"
         end
     end
@@ -402,7 +441,7 @@ function WorldGenerator.Generate(seed)
     --==========================================================================
     -- PASS 4: random holes
     --==========================================================================
-    for i = 1, 85 do
+    for i = 1, 128 do
         local x = rng:NextInteger(28, W - 29)
         local h = surface[x + 1]
         local y = rng:NextInteger(42, math.max(44, h - 10))
@@ -435,7 +474,7 @@ function WorldGenerator.Generate(seed)
         end
     end
 
-    for i = 1, 42 do
+    for i = 1, 54 do
         local x = rng:NextInteger(30, W - 31)
         local h = surface[x + 1]
         local y = rng:NextInteger(44, math.max(46, h - 12))
@@ -443,7 +482,7 @@ function WorldGenerator.Generate(seed)
             carveWorm(x, y, rng:NextInteger(30, 90), rng:NextNumber(1.6, 2.6), 0.9, "tuff", "cave")
         end
     end
-    for i = 1, 18 do
+    for i = 1, 24 do
         local x = rng:NextInteger(32, W - 33)
         local h = surface[x + 1]
         local y = rng:NextInteger(46, math.max(48, h - 18))
@@ -472,13 +511,13 @@ function WorldGenerator.Generate(seed)
             end
         end
     end
-    carveNoiseCaves(28, W - 29, 52, 108, 0.58, 0.061, "cave")
-    carveNoiseCaves(28, W - 29, 14, 48, 0.55, 0.052, "cave")
+    carveNoiseCaves(28, W - 29, 50, 112, 0.55, 0.061, "cave")
+    carveNoiseCaves(28, W - 29, 12, 52, 0.52, 0.052, "cave")
 
     --==========================================================================
     -- PASS 7: shafts + horizontal tunnels
     --==========================================================================
-    for shaft = 1, 5 do
+    for shaft = 1, 6 do
         local x = rng:NextInteger(32, W - 33)
         local h = surface[x + 1]
         local bottom = rng:NextInteger(55, 105)
@@ -490,18 +529,26 @@ function WorldGenerator.Generate(seed)
             y -= 1.4
         end
     end
-    for tunnel = 1, 12 do
+    for tunnel = 1, 9 do
         local x = rng:NextInteger(30, W - 31)
         local h = surface[x + 1]
-        local y = rng:NextInteger(50, math.max(52, h - 20))
+        local y = rng:NextInteger(48, math.max(50, h - 24))
         if not isReserved(x, y) then
-            local len = rng:NextInteger(25, 70)
-            local dir = rng:NextNumber() < 0.5 and -1 or 1
-            for step = 1, len do
-                local yy = y + math.floor(math.noise(step * 0.12, tunnel) * 5)
-                if not isReserved(x, yy) then carveEllipse(x, yy, 2.0, 2.4, "tuff", "cave") end
-                x += dir
+            local length = rng:NextInteger(28, 62)
+            local direction = rng:NextNumber() < 0.5 and -1 or 1
+            local drift = rng:NextNumber(-0.25, 0.25)
+            local radius = rng:NextNumber(1.45, 2.15)
+            for step = 1, length do
+                drift = clamp(drift + rng:NextNumber(-0.38, 0.38), -0.95, 0.95)
+                y = clamp(y + drift + math.noise(step * 0.14, tunnel, seed * 0.001) * 1.25, 32, h - 8)
+                radius = clamp(radius + rng:NextNumber(-0.14, 0.14), 1.35, 2.55)
+                if not isReserved(x, math.floor(y)) then
+                    carveEllipse(x, math.floor(y), radius, radius * 0.9, "tuff", "cave")
+                end
+                x += direction
+                if rng:NextNumber() < 0.025 then direction = -direction end
                 if x < 28 or x > W - 29 then break end
+                h = surface[clamp(x + 1, 1, W)]
             end
         end
     end
@@ -686,7 +733,7 @@ function WorldGenerator.Generate(seed)
         if not isReserved(x, y) then
             local rx, ry = rng:NextNumber(4, 9), rng:NextNumber(2.5, 5)
             carveEllipse(x, y, rx, ry, "mossy_cobblestone", "cave")
-            if pocket % 2 == 0 then fillEllipse(x, y - 1, rx * 0.58, ry * 0.38, "Water", true) end
+            if pocket % 2 == 0 then fillFloorPool(x, y - 1, rx * 0.58, ry * 0.38, 1) end
             for ox = -4, 4 do
                 if rng:NextNumber() < 0.34 and get(x + ox, y - 3) == nil then
                     set(x + ox, y - 3, rng:NextNumber() < 0.45 and "RedMushroom" or "BrownMushroom")
@@ -699,7 +746,7 @@ function WorldGenerator.Generate(seed)
         local y = rng:NextInteger(48, 142)
         if not isReserved(x, y) then
             carveEllipse(x, y, rng:NextNumber(4, 8), rng:NextNumber(3, 5), "packed_ice", "cave")
-            fillEllipse(x, y - 1, 3, 1.4, "Water", true)
+            fillFloorPool(x, y - 1, 3, 1.4, 1)
             if get(x, y + 2) == nil then set(x, y + 2, "IceCrystal") end
         end
     end
@@ -726,7 +773,7 @@ function WorldGenerator.Generate(seed)
         local y = rng:NextInteger(45, 105)
         if not isReserved(x, y) then
             carveEllipse(x, y, rng:NextNumber(4, 8), rng:NextNumber(2, 4), "tuff", "cave")
-            fillEllipse(x, y - 1, rng:NextNumber(2.5, 4.5), 1.8, "Water", true)
+            fillFloorPool(x, y - 1, rng:NextNumber(2.5, 4.5), 1.8, 1)
         end
     end
 
@@ -874,14 +921,6 @@ function WorldGenerator.Generate(seed)
                         set(x + 1, y, "PoweredRail")
                     end
                 end
-                if (getWallNear(x, y) or get(x - 1, y) ~= nil or get(x + 1, y) ~= nil)
-                    and rng:NextNumber() < 0.0018 and blockUsable("Ladder") then
-                    set(x, y, "Ladder")
-                    markers.Decor[#markers.Decor + 1] = {
-                        BlockId = "Ladder", X = x, Y = y,
-                        Orientation = Vector3.new(0, -90, 0), Rule = "ladder",
-                    }
-                end
             end
         end
     end
@@ -931,9 +970,11 @@ function WorldGenerator.Generate(seed)
         end
 
         -- Two clear cells for a tall door sprite.
-        local doorX=centerX
+        local doorX = centerX < spec.X and x1 or x0
         set(doorX,y0,nil)
         set(doorX,y0+1,nil)
+        setWallLayers(doorX,y0,false,false,false)
+        setWallLayers(doorX,y0+1,false,false,false)
         if blockUsable(spec.Door) then set(doorX,y0,spec.Door) end
 
         local furniture=(kind=="tavern" and {"Barrel","Cake","Bookshelf","Lantern"})
@@ -1120,11 +1161,6 @@ function WorldGenerator.Generate(seed)
     local apexX=HUB_X-9
     local apexY=math.min(H-9,SKY_WALL_Y+22)
     buildFloatingIsland(apexX,apexY,11,4)
-    local routeStart=surface[apexX+1]+3
-    for step=0,math.max(1,apexY-routeStart-4),2 do
-        local lane=math.floor(math.sin(step*0.28)*2)
-        for dx=0,1 do set(apexX+lane+dx,routeStart+step,"Platform") end
-    end
     set(apexX,apexY+5,"Chest")
     markers.Stations[#markers.Stations+1]={Id="AerieCache",X=apexX,Y=apexY+5}
 
@@ -1155,15 +1191,16 @@ function WorldGenerator.Generate(seed)
             if y ~= y0 + 3 and y ~= y0 + 4 then set(div1, y, wall) end
             if y ~= y0 + math.floor(h * 0.57) then set(div2, y, wall) end
         end
-        local center = x0 + math.floor(w * 0.5)
-        for y = y0, y0 + 2 do set(center, y, nil) end
         local doorByWall = {
             AncientBrick = "IronDoor", RootwoodBrick = "OakDoor", Sandstone = "AcaciaDoor",
             CrystalBrick = "BirchDoor", JungleBrick = "JungleDoor", MossyBrick = "MangroveDoor",
             SkyBrick = "CherryDoor", CinderBrick = "DarkOakDoor",
         }
         local doorId = doorByWall[wall] or "OakDoor"
-        if blockUsable(doorId) then set(center, y0 + 1, doorId) end
+        local entryY = y0 + 3
+        set(x0, entryY, nil)
+        set(x0, entryY + 1, nil)
+        if blockUsable(doorId) then set(x0, entryY, doorId) end
         local bossX = x1 - 5
         local bossY = y0 + 3
         set(bossX, bossY, "Spawner")
@@ -1175,7 +1212,7 @@ function WorldGenerator.Generate(seed)
         markers.Bosses[#markers.Bosses + 1] = {Id = bossId, X = bossX, Y = bossY + 1, Room = id}
         markers.SpecialRooms[#markers.SpecialRooms + 1] = {Id = id, X = x0, Y = y0, Width = w, Height = h, Wall = wall}
         addReservedZone(x0, y0, x1, y1, "dungeon_" .. id)
-        return {Id = id, X = x0, Y = y0, Width = w, Height = h, Wall = wall}
+        return {Id = id, X = x0, Y = y0, Width = w, Height = h, Wall = wall, DoorId = doorId}
     end
 
     local function connectDungeon(room, surfaceX, surfaceY)
@@ -1196,12 +1233,14 @@ function WorldGenerator.Generate(seed)
             end
             set(room.X, y, nil)
         end
-        local index = 0
-        for y = low + 2, high - 1, 3 do
-            local side = (index % 2 == 0) and -1 or 1
-            set(shaftX + side, y, "Platform")
-            if index % 3 == 2 then set(shaftX - side, y, "Platform") end
-            index += 1
+        if blockUsable("Ladder") then
+            for y = low + 1, high - 1 do
+                set(shaftX, y, "Ladder")
+            end
+        end
+        if room.DoorId and blockUsable(room.DoorId) then
+            set(room.X, meetY - 1, room.DoorId)
+            set(room.X, meetY, nil)
         end
         markers.DungeonEntrances[#markers.DungeonEntrances + 1] = {Dungeon = room.Id, X = shaftX, Y = surfaceY}
     end
@@ -1264,8 +1303,11 @@ function WorldGenerator.Generate(seed)
         for x = x0, x1 do set(x, floorY, wallBlock) end
         for y = y0, y1 do set(x0, y, wallBlock); set(x1, y, wallBlock) end
         for x = x0, x1 do set(x, y1, roofBlock) end
-        set(hx, y0, nil); set(hx, y0 + 1, nil)
-        if blockUsable(doorId) then set(hx, y0, doorId) end
+        local doorX = hx < HUB_X and x1 or x0
+        set(doorX, y0, nil); set(doorX, y0 + 1, nil)
+        setWallLayers(doorX, y0, false, false, false)
+        setWallLayers(doorX, y0 + 1, false, false, false)
+        if blockUsable(doorId) then set(doorX, y0, doorId) end
         for x = x0 + 1, x1 - 1 do
             for y = y0, y1 - 1 do
                 if get(x, y) == nil then
