@@ -2,7 +2,7 @@
 
 - Status: #СГЕНЕРИРОВАНО
 - Image: production raster generated and displayed in ChatGPT chat on 2026-12-26.
-- Repository image file: `AI_WORLD_BIBLE_2D/кластеры/cluster_01_blocks_resources_01_03.webp` (full-size 1536×1024, high-quality WebP copy).
+- Repository image file: **pending upload**. A high-quality 1536×1024 WebP copy is available in the attached `vertical_frontier_clusters.zip` archive from this chat; the GitHub folder currently contains only its README.
 - Sheet layout: landscape, 3 biome bands, each band 7 columns × 3 rows. Index order is left-to-right, top-to-bottom within each biome band.
 - Style: 3D pixel-art / voxel-inspired low-poly; isometric, neutral ambient, isolated assets.
 - Resource-node exception: owner accepted surface/exposed resource nodes for biomes 01–03 in this first sheet. This is the only surface-node exception; from biome 04 onward, mineral ore is embedded in host rock Minecraft-style.
