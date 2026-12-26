@@ -44,18 +44,18 @@ return {
         -- Doors are deliberately rendered from the two original PNG halves.
         -- The GLB door exports are only one block tall, so they cannot be used as
         -- a complete two-block door without inventing a second mesh.
-        OakDoor = {name = "Oak Door", visual = {type = "sprite", texture = "oak_door_bottom", topTexture = "oak_door_top", align = "floor"}},
-        SpruceDoor = {name = "Spruce Door", visual = {type = "sprite", texture = "spruce_door_bottom", topTexture = "spruce_door_top", align = "floor"}},
-        BirchDoor = {name = "Birch Door", visual = {type = "sprite", texture = "birch_door_bottom", topTexture = "birch_door_top", align = "floor"}},
-        JungleDoor = {name = "Jungle Door", visual = {type = "sprite", texture = "jungle_door_bottom", topTexture = "jungle_door_top", align = "floor"}},
-        AcaciaDoor = {name = "Acacia Door", visual = {type = "sprite", texture = "acacia_door_bottom", topTexture = "acacia_door_top", align = "floor"}},
-        MangroveDoor = {name = "Mangrove Door", visual = {type = "sprite", texture = "mangrove_door_bottom", topTexture = "mangrove_door_top", align = "floor"}},
-        CherryDoor = {name = "Cherry Door", visual = {type = "sprite", texture = "cherry_door_bottom", topTexture = "cherry_door_top", align = "floor"}},
-        DarkOakDoor = {name = "Dark Oak Door", visual = {type = "sprite", texture = "dark_oak_door_bottom", topTexture = "dark_oak_door_top", align = "floor"}},
-        BambooDoor = {name = "Bamboo Door", visual = {type = "sprite", texture = "bamboo_door_bottom", topTexture = "bamboo_door_top", align = "floor"}},
-        WarpedDoor = {name = "Warped Door", visual = {type = "sprite", texture = "warped_door_bottom", topTexture = "warped_door_top", align = "floor"}},
-        CrimsonDoor = {name = "Crimson Door", visual = {type = "sprite", texture = "crimson_door_bottom", topTexture = "crimson_door_top", align = "floor"}},
-        IronDoor = {name = "Iron Door", visual = {type = "sprite", texture = "iron_door_bottom", topTexture = "iron_door_top", align = "floor"}},
+        OakDoor = {name = "Oak Door", visual = {type = "sprite", texture = "oak_door_bottom", topTexture = "oak_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        SpruceDoor = {name = "Spruce Door", visual = {type = "sprite", texture = "spruce_door_bottom", topTexture = "spruce_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        BirchDoor = {name = "Birch Door", visual = {type = "sprite", texture = "birch_door_bottom", topTexture = "birch_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        JungleDoor = {name = "Jungle Door", visual = {type = "sprite", texture = "jungle_door_bottom", topTexture = "jungle_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        AcaciaDoor = {name = "Acacia Door", visual = {type = "sprite", texture = "acacia_door_bottom", topTexture = "acacia_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        MangroveDoor = {name = "Mangrove Door", visual = {type = "sprite", texture = "mangrove_door_bottom", topTexture = "mangrove_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        CherryDoor = {name = "Cherry Door", visual = {type = "sprite", texture = "cherry_door_bottom", topTexture = "cherry_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        DarkOakDoor = {name = "Dark Oak Door", visual = {type = "sprite", texture = "dark_oak_door_bottom", topTexture = "dark_oak_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        BambooDoor = {name = "Bamboo Door", visual = {type = "sprite", texture = "bamboo_door_bottom", topTexture = "bamboo_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        WarpedDoor = {name = "Warped Door", visual = {type = "sprite", texture = "warped_door_bottom", topTexture = "warped_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        CrimsonDoor = {name = "Crimson Door", visual = {type = "sprite", texture = "crimson_door_bottom", topTexture = "crimson_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        IronDoor = {name = "Iron Door", visual = {type = "sprite", texture = "iron_door_bottom", topTexture = "iron_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
 
         -- Floor-aligned props: the GLB's bottom is placed on the cell's floor edge.
         BrownMushroom = {name = "Brown Mushroom", visual = {type = "model", id = "brown_mushroom", align = "floor", alpha = "transparency", castShadow = false}},
