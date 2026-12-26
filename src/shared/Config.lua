@@ -77,16 +77,16 @@ Config.Progression = {
     -- World is a 1:5 tile-scale layout of Terraria Small (4200 x 1200): 840 x 240,
     -- same 3.5:1 ratio. Surface ~184, sky cap 238, underworld bottom 0.
     DeepBands = {
-        {Name="Rootway", MinDepth=0, MaxDepth=34, PickPower=1, Defense=0},
-        {Name="Iron Galleries", MinDepth=35, MaxDepth=82, PickPower=2, Defense=3},
-        {Name="Cinder Fault", MinDepth=83, MaxDepth=132, PickPower=3, Defense=7},
-        {Name="The Hollow", MinDepth=133, MaxDepth=184, PickPower=4, Defense=11},
+        {Name="Rootway", MinDepth=0, MaxDepth=42, PickPower=1, Defense=0},
+        {Name="Iron Galleries", MinDepth=43, MaxDepth=95, PickPower=2, Defense=3},
+        {Name="Cinder Fault", MinDepth=96, MaxDepth=154, PickPower=3, Defense=7},
+        {Name="The Hollow", MinDepth=155, MaxDepth=219, PickPower=4, Defense=11},
     },
     HighBands = {
-        {Name="Lower Boughs", MinHeight=0, MaxHeight=17, Mobility="None"},
-        {Name="Crownwalk", MinHeight=18, MaxHeight=31, Mobility="GrappleRig"},
-        {Name="Wind Shelf", MinHeight=32, MaxHeight=44, Mobility="FeatherGlider"},
-        {Name="Cloud Reach", MinHeight=45, MaxHeight=54, Mobility="AetherWings"},
+        {Name="Lower Boughs", MinHeight=0, MaxHeight=24, Mobility="None"},
+        {Name="Crownwalk", MinHeight=25, MaxHeight=50, Mobility="GrappleRig"},
+        {Name="Wind Shelf", MinHeight=51, MaxHeight=76, Mobility="FeatherGlider"},
+        {Name="Cloud Reach", MinHeight=77, MaxHeight=98, Mobility="AetherWings"},
     },
 }
 
