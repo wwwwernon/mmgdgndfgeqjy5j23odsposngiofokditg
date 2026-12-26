@@ -7,13 +7,14 @@
 - No Roblox IDs are typed manually. The script generates UploadedAssetIds.lua.
 """
 from __future__ import annotations
-import argparse, concurrent.futures, hashlib, json, mimetypes, os, re, sys, threading, time
-from pathlib import Path
+import argparse, concurrent.futures, hashlib, json, mimetypes, os, re, sys, threading, time, zipfile, shutil
+from pathlib import Path, PurePosixPath
 from typing import Any
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "Assets"
+ARCHIVE_CACHE = ASSETS / ".archive_cache"
 STATE_DIR = ROOT / "data"
 STATE_PATH = STATE_DIR / "upload_state.json"
 JSON_OUT = STATE_DIR / "roblox_asset_ids.json"
@@ -113,13 +114,58 @@ def validate_glb(path: Path) -> None:
         raise RuntimeError(f"{path} has an invalid GLB 2.0 header or length")
 
 
+def extract_asset_archives() -> None:
+    """Safely extract every user-supplied ZIP under Assets into an ignored cache.
+
+    This supports GitHub uploads where a whole asset directory had to be wrapped
+    in one ZIP. Existing direct Assets/Textures and Assets/Models folders still
+    work; multiple later ZIPs are merged by scanning every extracted root.
+    """
+    if not ASSETS.exists():
+        return
+    ARCHIVE_CACHE.mkdir(parents=True, exist_ok=True)
+    for archive in sorted(ASSETS.rglob("*.zip")):
+        if ARCHIVE_CACHE in archive.parents:
+            continue
+        digest = sha256(archive)
+        target = ARCHIVE_CACHE / archive.stem
+        marker = target / ".archive.sha256"
+        if marker.exists() and marker.read_text(encoding="utf-8").strip() == digest:
+            continue
+        if target.exists():
+            shutil.rmtree(target)
+        target.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(archive) as zf:
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                relative = PurePosixPath(info.filename)
+                if relative.is_absolute() or ".." in relative.parts:
+                    raise RuntimeError(f"Unsafe path inside asset archive {archive.name}: {info.filename}")
+                if "__MACOSX" in relative.parts or not relative.parts:
+                    continue
+                destination = target.joinpath(*relative.parts)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(info) as source, destination.open("wb") as output:
+                    shutil.copyfileobj(source, output)
+        marker.write_text(digest + "\\n", encoding="utf-8")
+        print(f"[archive] extracted {archive.relative_to(ROOT)} -> {target.relative_to(ROOT)}")
+
+
 def discover_images() -> list[dict[str,Any]]:
     by_hash: dict[str,dict[str,Any]]={}
     alias_hash: dict[tuple[str,str],str]={}
-    for dir_name,(folder,table) in CATEGORY_DIRS.items():
-        base=ASSETS/folder
-        if not base.exists(): continue
-        for path in sorted(p for p in base.rglob("*") if p.is_file() and p.suffix.lower()==".png"):
+    for path in sorted(p for p in ASSETS.rglob("*") if p.is_file() and p.suffix.lower()==".png"):
+        relative="/"+path.relative_to(ASSETS).as_posix()+"/"
+        if "/.archive_cache/" in relative and "/Textures/" not in relative:
+            continue
+        group_match=None
+        for group,(folder,table) in CATEGORY_DIRS.items():
+            if f"/{folder}/" in relative:
+                group_match=(group,table)
+                break
+        if group_match:
+            _,table=group_match
             validate_png(path)
             digest=sha256(path)
             alias=(table,path.stem)
@@ -128,10 +174,8 @@ def discover_images() -> list[dict[str,Any]]:
                 raise RuntimeError(f"Two different images map to the same runtime key {table}.{path.stem}: hash conflict")
             alias_hash[alias]=digest
             row=by_hash.setdefault(digest,{"path":path,"sha256":digest,"aliases":[]})
-            row["aliases"].append(alias)
-    fonts=ASSETS/"Textures/Fonts"
-    if fonts.exists():
-        for path in sorted(p for p in fonts.rglob("*") if p.is_file() and p.suffix.lower()==".png"):
+            if alias not in row["aliases"]: row["aliases"].append(alias)
+    for path in sorted(p for p in ASSETS.rglob("*.png") if "/Textures/Fonts/" in ("/"+p.relative_to(ASSETS).as_posix()+"/")):
             validate_png(path)
             digest=sha256(path)
             row=by_hash.setdefault(digest,{"path":path,"sha256":digest,"aliases":[]})
@@ -148,9 +192,7 @@ def discover_images() -> list[dict[str,Any]]:
 
 def discover_models() -> list[dict[str,Any]]:
     by_hash: dict[str,dict[str,Any]]={}
-    base=ASSETS/"Models/Nautilus"
-    if base.exists():
-        for path in sorted(p for p in base.rglob("*") if p.is_file() and p.suffix.lower()==".glb"):
+    for path in sorted(p for p in ASSETS.rglob("*.glb") if "/Models/Nautilus/" in ("/"+p.relative_to(ASSETS).as_posix()+"/")):
             validate_glb(path)
             digest=sha256(path)
             row=by_hash.setdefault(digest,{"path":path,"sha256":digest,"model_ids":[]})
@@ -273,6 +315,7 @@ def main() -> int:
     parser.add_argument("--upload",action="store_true",help="Actually upload. Without this flag the tool only scans and prints a dry run.")
     parser.add_argument("--workers",type=int,default=None,help="Parallel uploads; default comes from UPLOAD_WORKERS (2).")
     args=parser.parse_args()
+    extract_asset_archives()
     images=discover_images(); models=discover_models()
     model_aliases=sum(len(row["model_ids"]) for row in models)
     print(f"Found {len(images)} unique PNG contents and {len(models)} unique Nautilus GLB contents ({model_aliases} model IDs).")
