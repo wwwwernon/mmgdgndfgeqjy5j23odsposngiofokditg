@@ -1006,16 +1006,8 @@ function WorldGenerator.Generate(seed)
                 for y=groundY+1,old do set(x,y,nil); clearWalls(x,y) end
             end
             surface[x+1]=groundY
-            for y=groundY+1,groundY+12 do
-                set(x,y,nil)
-                local wall= (spec.Biome=="Frost" and "packed_ice")
-                    or (spec.Biome=="Sunscar" and "sandstone")
-                    or (spec.Biome=="Glowfen" and "mossy_stone_bricks")
-                    or ((spec.Biome=="Cinder" or spec.Biome=="Ashlands") and "blackstone")
-                    or "oak_planks"
-                setWallLayers(x,y,wall,"stone_bricks","stone")
-                wallCategories[x+1][y+1]="structure"
-            end
+            -- Clear build volume only; interior wall cells are added per-house below.
+            for y=groundY+1,groundY+12 do set(x,y,nil) end
         end
 
         -- Main road and four building templates: two houses, tavern and forge.
@@ -1239,8 +1231,9 @@ function WorldGenerator.Generate(seed)
             end
         end
         if room.DoorId and blockUsable(room.DoorId) then
-            set(room.X, meetY - 1, room.DoorId)
-            set(room.X, meetY, nil)
+            -- Door occupies the corridor-side wall at the lower of its two vertical cells.
+            set(room.X, meetY, room.DoorId)
+            set(room.X, meetY + 1, nil)
         end
         markers.DungeonEntrances[#markers.DungeonEntrances + 1] = {Dungeon = room.Id, X = shaftX, Y = surfaceY}
     end
