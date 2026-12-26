@@ -12,3 +12,13 @@
 
 ## Обзор всех 24 оригинальных локаций
 Смотри [LOCATION_CONCEPT_ART_RU.md](LOCATION_CONCEPT_ART_RU.md). В нём заданы планы камеры, ключевые формы и географические якоря. Это наши оригинальные постановки, а не копии референсных сцен.
+
+
+## Дополнительные географические референсы
+![Made in Abyss — layered valley, giant natural formations and waterfalls](https://i0.wp.com/www.flixist.com/wp-content/uploads/2020/09/MadeinAbyssDawnoftheDeepSoul1.png?resize=1200%2C628&ssl=1)
+
+![Tower of God — monoliths above a cloud sea](https://miro.medium.com/v2/resize%3Afit:1200/1%2ACw5w_tgCJ6A8pJGOmMR5Vw.png)
+
+![Underwater coral ruin with paths and layered habitats](https://habbonox.com/uploads/img_69c14948e8e55_1774274888.png)
+
+Изучать разную геометрию места: вертикальные уступы и водопады, подвешенные пространства над облаками, подводные рифовые террасы и затонувшую архитектуру. Наши сцены оригинальные, а материалы и объёмность — из style anchors.

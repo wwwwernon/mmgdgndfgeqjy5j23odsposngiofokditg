@@ -13,3 +13,14 @@
 
 ## Авторский атлас
 Смотри [ORIGINAL_CREATURE_ATLAS_RU.md](ORIGINAL_CREATURE_ATLAS_RU.md): 96 оригинальных видов, по четыре на каждый из 24 регионов. Для каждого вида фиксируется форма тела, движение, экология и роль в бою.
+
+
+## Дополнительные creature references
+![Made in Abyss — sheet of different body plans](https://image.gcores.com/fa619a13-b630-4e5d-ac72-5dfc43ce0a6d.jpg?x-oss-process=image%2Fresize%2Climit_1%2Cm_mfit%2Cw_2625%2Fquality%2Cq_90%2Fformat%2Cwebp%2Fbright%2C-8)
+
+![Voxel creature group showcase](https://pbs.twimg.com/media/FnZ1KJQakAQkqAm.jpg)
+
+- [Разбор дизайна существ Made in Abyss](https://formeinfullbloom.wordpress.com/2017/08/07/in-defense-of-kou-yoshinaris-creatures-in-made-in-abyss/) — изучать, как поведение и экологическая роль читаются в анатомии.
+- [Принцип атмосферной экологии и опасной фауны](https://atmafunomena.wordpress.com/2017/09/04/made-in-abyss-accentuating-and-maintaining-atmospheric-expanse-dread/) — рассматривать связь фона, среды и существ.
+
+Первое изображение — анатомическое разнообразие; второе — объёмный voxel-рендер. Анатомические идеи брать из экологических референсов, геометрию, материалы и ракурс — из пользовательского creature anchor.

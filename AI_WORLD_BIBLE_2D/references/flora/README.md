@@ -19,3 +19,13 @@
 - какую пользу/опасность создаёт игроку.
 
 Разнообразить силуэты: колоссальные деревья, кувшины-ловушки, мицелиальные башни, плавающие торфяные кочки, коралловые веера, дымарные трубки, воздушные анемоны и нулевые нити.
+
+
+## Дополнительные объёмные растительные наборы
+![Voxel foliage asset sheet](https://img.itch.zone/aW1nLzU2MTA4NjcucG5n/original/EnIhrI.png)
+
+![Voxel plant and mushroom asset examples](https://img.itch.zone/aW1nLzU2MTMxOTcucG5n/original/jTKbWu.png)
+
+![Low-poly underwater coral ecosystem](https://assets.superhivemarket.com/store/productimage/472999/image/f70d427fffb8d3e432c290b26a6a3d9a.jpg)
+
+Первые два — для вариативности отдельных деревьев, кустов и растений на общем листе; третий — для формы коралловых колоний, губок и ярусности подводной флоры. Эти наборы местами слишком кубические или слишком low-poly — не копировать степень упрощения. Пропорции и материалы подчиняются двум пользовательским style anchors.
