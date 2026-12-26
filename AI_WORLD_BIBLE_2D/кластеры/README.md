@@ -1,8 +1,10 @@
 # Generated cluster raster sheets
 
-Эта папка предназначена для копий фактически сгенерированных raster cluster sheets, которые показаны в чате. Файлы и manifests учитываются только после проверки реального содержимого.
+Эта папка предназначена для оригинальных raster cluster sheets, которые были фактически сгенерированы и показаны в чате.
 
-- Cluster 01 (biomes 01–03): generated and shown in chat; repository binary copy pending.
-- Cluster 02 (biomes 04–06): generated and shown in chat; repository binary copy pending.
+## Фактическое состояние
 
-The source images remain available in the corresponding ChatGPT conversation. Do not mark the repository copy as uploaded until the binary file is present in this folder.
+- Cluster 01 (biomes 01–03): #СГЕНЕРИРОВАНО; 63 бюджетных ассета. Высококачественная WebP-копия 1536×1024 включена в приложенный к чату архив `vertical_frontier_clusters.zip`. Бинарный файл пока не закоммичен в репозиторий.
+- Cluster 02 (biomes 04–06): #СГЕНЕРИРОВАНО; 63 бюджетных ассета + 3 бонусных декоративных тайла вне бюджета. WebP-копия 1536×1024 включена в тот же архив. Бинарный файл пока не закоммичен в репозиторий.
+
+Не считать изображение загруженным в эту папку, пока соответствующий бинарный файл действительно не появится в GitHub tree. Manifests находятся в `../manifests/`.
