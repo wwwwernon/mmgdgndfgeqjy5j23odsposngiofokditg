@@ -35,7 +35,7 @@ return {
             Ashlands = "rbxassetid://77459996615707",
             Mushroom = "rbxassetid://113448382018111",
             Jungle = "rbxassetid://77459996615707",
-            Toxic = "rbxassetid://113448382018111",
+            Toxic = "rbxassetid://77459996615707",
             OceanEdge = "rbxassetid://77459996615707",
         },
     },

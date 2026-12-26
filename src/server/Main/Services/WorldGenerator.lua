@@ -1408,9 +1408,11 @@ function WorldGenerator.Generate(seed)
         buildDungeon("CinderForge",678,4,46,30,"CinderBrick","Obsidian","CinderWyrm","hexagon",{{8,7,"BlastFurnace"},{31,17,"SmithingTable"}}),
         buildDungeon("AshenPyramid",758,42,42,30,"AncientBrick","StoneBrick","AshenGuardian","triangle",{{8,7,"BarrelEpic"},{29,16,"Spawner"}}),
         buildDungeon("CloudSanctum",398,274,46,34,"SkyBrick","Cloudstone","AerieSentinel","inverted",{{8,7,"SoulLantern"},{32,18,"BarrelRare"}}),
+        buildDungeon("CloudObservatory",92,278,50,34,"SkyBrick","Cloudstone","AerieSentinel","diamond",{{9,7,"SoulLantern"},{36,20,"BarrelEpic"}}),
+        buildDungeon("HangingCitadel",650,276,52,36,"SkyBrick","Cloudstone","AerieSentinel","inverted",{{9,7,"SoulLantern"},{38,22,"BarrelRare"}}),
     }
     for _,room in ipairs(dungeonRooms) do
-        if room.Id~="CloudSanctum" then
+        if room.Y < SKY_WALL_Y then
             local surfaceX=room.EntryX-5
             connectDungeon(room,surfaceX,surface[clamp(surfaceX+1,1,W)])
         end
