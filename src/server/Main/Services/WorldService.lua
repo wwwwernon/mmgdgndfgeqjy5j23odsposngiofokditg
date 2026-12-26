@@ -189,7 +189,6 @@ function WorldService:_connectHazard(part,damage)
 end
 
 function WorldService:_renderCell(parent,x,y,blockId)
-    local wallId=getWallId(self.Data,x,y)
     local blockDef=blockId and Blocks[blockId] or nil
     if blockId and not blockDef then
         warn("[World] Unknown block ID in generator: "..tostring(blockId).."; using Stone cube")
@@ -410,7 +409,8 @@ function WorldService:_createChunkBackdrop(folder,cx,cy)
     elseif midTileY<averageSurface-24 then color=Color3.fromRGB(35,39,48)
     elseif midTileY<averageSurface then color=Color3.fromRGB(54,48,42)
     else color=Color3.fromRGB(91,121,133) end
-    local backdrop=makePart(folder,"CaveWallBackdrop",Vector3.new(size,size,Config.TileSize*0.2),Vector3.new(centerX,centerY,Config.World.BackgroundZ),color,Enum.Material.Slate,false)
+    -- This opaque tint panel must sit behind all three independently textured wall planes.
+    local backdrop=makePart(folder,"CaveWallBackdrop",Vector3.new(size,size,Config.TileSize*0.2),Vector3.new(centerX,centerY,Config.World.BackgroundZ-1.25),color,Enum.Material.Slate,false)
     backdrop.CanQuery=false
     backdrop.CastShadow=false
 end
