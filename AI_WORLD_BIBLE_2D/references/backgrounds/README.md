@@ -28,3 +28,15 @@
 - NEAR: несколько крупных ветвей, цепей, лиан, сталактитов или туманных форм; не закрывать игровую область.
 
 Не использовать одинаковый атриум для всех фонов. Каждый из 24 биомов имеет свою отдельную панораму, а три параллакс-плана делаются отдельно.
+
+
+## Дополнительные панорамные направления
+![Made in Abyss — vast layered valley](https://i0.wp.com/www.flixist.com/wp-content/uploads/2020/09/MadeinAbyssDawnoftheDeepSoul1.png?resize=1200%2C628&ssl=1)
+
+![Tower of God — floating monoliths over a sea of clouds](https://miro.medium.com/v2/resize%3Afit:1200/1%2ACw5w_tgCJ6A8pJGOmMR5Vw.png)
+
+![Pixel underwater cavern with luminous water and stepped rock](https://cdn.prod.website-files.com/6600e1eab90de089c2d9c9cd/670ef349441d1dcf58af6c36_66d7a135c8a19d38fda24f41_66a2c57af5cb699403bb8f2f_image_2390dee2_1720649183414_1024.jpeg)
+
+![Dark underwater bioluminescent chasm](https://forum.warspear-online.com/uploads/monthly_2019_06/842805912_.png.cb1ac2a2a8aeb83298260f95d5754546.png)
+
+Эти изображения нужны для географии и распределения планов, а не для копирования художественной техники. Внешний визуальный стиль остаётся 3D pixel-art/voxel diorama из пользовательских якорей. В панорамах не использовать чужих персонажей и узнаваемые архитектурные мотивы.
