@@ -2,9 +2,11 @@
 
 - Status: #СГЕНЕРИРОВАНО
 - Image: production raster generated and displayed in ChatGPT chat on 2026-12-26.
-- Repository image file: not uploaded. The connected GitHub actions in this workflow accepted UTF-8 text files only; no binary PNG upload was confirmed.
+- Repository image file: `AI_WORLD_BIBLE_2D/кластеры/cluster_01_blocks_resources_01_03.webp` (full-size 1536×1024, high-quality WebP copy).
 - Sheet layout: landscape, 3 biome bands, each band 7 columns × 3 rows. Index order is left-to-right, top-to-bottom within each biome band.
 - Style: 3D pixel-art / voxel-inspired low-poly; isometric, neutral ambient, isolated assets.
+- Resource-node exception: owner accepted surface/exposed resource nodes for biomes 01–03 in this first sheet. This is the only surface-node exception; from biome 04 onward, mineral ore is embedded in host rock Minecraft-style.
+- Block mechanics added by owner on 2026-12-26: mineable/placeable grid-aligned block units. This sheet's visual block forms are accepted as the first pass under the new rule; future sheets must keep strict voxel grid compatibility.
 
 ## 01. Вересковые Пределы / Heatherbound March
 
