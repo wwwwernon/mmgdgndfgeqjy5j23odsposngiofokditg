@@ -4,6 +4,13 @@
 
 ![Lush giant basin](https://img.komicolle.org/2020-09/16013235037119.jpg)
 
+<img width="900" height="900" alt="изображение" src="https://github.com/user-attachments/assets/9ae41747-f332-42fc-ba7c-c2db9741208d" />
+
+<img width="318" height="425" alt="изображение" src="https://github.com/user-attachments/assets/e8390f5a-a441-4753-a86b-f466054e2bd9" />
+
+<img width="1344" height="768" alt="изображение" src="https://github.com/user-attachments/assets/474ba865-f997-4155-9f8e-4703b0013f3c" />
+
+
 Растения должны определять геометрию и логику биома, а не быть декоративной россыпью. Для каждого вида определить:
 - как он получает воду и свет;
 - на чём закрепляется;
