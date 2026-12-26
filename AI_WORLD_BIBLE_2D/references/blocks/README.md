@@ -7,6 +7,8 @@
 
 <img width="1600" height="1067" alt="изображение" src="https://github.com/user-attachments/assets/5e3c601d-7886-4ffa-9742-448a825716b2" />
 
+<img width="1920" height="1280" alt="изображение" src="https://github.com/user-attachments/assets/9cad950b-7543-4303-becf-a9f6ecc471ff" />
+
 
 
 ## Terraria — игровая роль
