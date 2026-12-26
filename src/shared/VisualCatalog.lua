@@ -40,6 +40,13 @@ return {
         },
     },
 
+    -- GenerationAliases changes the block ID written by WorldGenerator:set().
+    -- Use only blocks with compatible collision/liquid behavior, e.g. Stone = "Basalt".
+    -- For a texture/model-only swap, edit Blocks.<BlockId>.visual below instead.
+    GenerationAliases = {
+        -- Stone = "Basalt",
+    },
+
     Blocks = {
         -- Doors are deliberately rendered from the two original PNG halves.
         -- The GLB door exports are only one block tall, so they cannot be used as

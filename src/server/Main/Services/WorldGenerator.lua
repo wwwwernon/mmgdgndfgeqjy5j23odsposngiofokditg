@@ -13,6 +13,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Blocks = require(ReplicatedStorage.Shared.BlockCatalog)
+local VisualCatalog = require(ReplicatedStorage.Shared.VisualCatalog)
 local okPools, WorldAssetPools = pcall(require, ReplicatedStorage.Shared.WorldAssetPools)
 if not okPools or type(WorldAssetPools) ~= "table" then WorldAssetPools = {} end
 local WorldGenerator = {}
@@ -184,7 +185,13 @@ function WorldGenerator.Generate(seed)
         return tiles[x + 1][y + 1]
     end
     local function set(x, y, id)
-        if inBounds(x, y) then tiles[x + 1][y + 1] = id; return true end
+        if inBounds(x, y) then
+            if type(id)=="string" then
+                id=(VisualCatalog.GenerationAliases and VisualCatalog.GenerationAliases[id]) or id
+            end
+            tiles[x + 1][y + 1] = id
+            return true
+        end
         return false
     end
 
