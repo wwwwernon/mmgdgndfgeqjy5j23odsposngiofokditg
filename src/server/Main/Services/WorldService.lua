@@ -4,6 +4,7 @@ local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Config=require(ReplicatedStorage.Shared.Config)
 local Blocks=require(ReplicatedStorage.Shared.BlockCatalog)
 local Uploaded=require(ReplicatedStorage.Shared.UploadedAssetIds)
+local VisualCatalog=require(ReplicatedStorage.Shared.VisualCatalog)
 local Generator=require(script.Parent.WorldGenerator)
 local AssetResolver=require(script.Parent.AssetResolver)
 
@@ -60,6 +61,7 @@ function WorldService.new(context)
     self.TileDamage={}
     self.HazardTouchAt={}
     self.OpenedChests={}
+    self.OpenDoors={}
     self.WorldFolder=Workspace:FindFirstChild("GeneratedWorld")
     if self.WorldFolder then self.WorldFolder:Destroy() end
     self.WorldFolder=Instance.new("Folder")
@@ -74,6 +76,12 @@ function WorldService.new(context)
     self.MarkerFolder=Instance.new("Folder")
     self.MarkerFolder.Name="Markers"
     self.MarkerFolder.Parent=self.WorldFolder
+    self.BackgroundFolder=Instance.new("Folder")
+    self.BackgroundFolder.Name="BiomeBackgrounds"
+    self.BackgroundFolder.Parent=self.WorldFolder
+
+    self:CreateHubSpawn()
+    self:BuildBackgroundImages()
 
     -- The spawn hub is generated as normal tiles; no gallery/lobby shells are created.
     local hub=self.Data.Markers.Hub
@@ -159,6 +167,92 @@ function WorldService:GetSpawnPosition()
     return Vector3.new(hub.X*Config.TileSize,hub.Y*Config.TileSize+Config.TileSize*0.72,Config.PlayerZ)
 end
 
+function WorldService:CreateHubSpawn()
+    local old=Workspace:FindFirstChild("VF_HubSpawn")
+    if old then old:Destroy() end
+
+    -- Disable template SpawnLocations so Roblox cannot select a random Studio pad.
+    for _,obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("SpawnLocation") then
+            pcall(function() obj.Enabled=false end)
+        end
+    end
+
+    local hub=self.Data.Markers.Hub
+    local spawn=Instance.new("SpawnLocation")
+    spawn.Name="VF_HubSpawn"
+    spawn.Anchored=true
+    spawn.Size=Vector3.new(Config.TileSize*2,1,Config.TileSize*2)
+    spawn.Position=Vector3.new(hub.X*Config.TileSize,(hub.Surface+0.5)*Config.TileSize+0.5,Config.PlayerZ)
+    spawn.Transparency=1
+    spawn.CanCollide=false
+    spawn.CanTouch=false
+    spawn.CanQuery=false
+    spawn.Neutral=true
+    spawn.Duration=0
+    spawn.Enabled=true
+    spawn.Parent=Workspace
+    self.SpawnLocation=spawn
+    return spawn
+end
+
+function WorldService:BuildBackgroundImages()
+    if not self.BackgroundFolder then return end
+    self.BackgroundFolder:ClearAllChildren()
+
+    local byBiome=VisualCatalog.Backgrounds and VisualCatalog.Backgrounds.ByBiome or {}
+    local fallback=(VisualCatalog.Backgrounds and VisualCatalog.Backgrounds.Fallback) or nil
+    local x=0
+    while x<Config.World.Width do
+        local biome=self.Data.Biomes[x+1] or "Rootwood"
+        local x0=x
+        while x+1<Config.World.Width and self.Data.Biomes[x+2]==biome do x+=1 end
+        local x1=x
+        local image=byBiome[biome] or fallback
+        if image then
+            local surfaceTotal=0
+            for column=x0,x1 do surfaceTotal+=self.Data.Surface[column+1] or Config.World.SurfaceBase end
+            local averageSurface=math.floor(surfaceTotal/(x1-x0+1))
+            local bottomY=math.clamp(averageSurface+2,0,Config.World.Height-1)
+            local topY=Config.World.Height-1
+            local width=(x1-x0+1)*Config.TileSize
+            local height=(topY-bottomY+1)*Config.TileSize
+            local panel=Instance.new("Part")
+            panel.Name="BiomeBackdrop_"..biome.."_"..x0
+            panel.Anchored=true
+            panel.Size=Vector3.new(width,height,0.06)
+            panel.Position=Vector3.new((x0+x1)*0.5*Config.TileSize,(bottomY+topY)*0.5*Config.TileSize,Config.World.BackgroundZ-0.42)
+            panel.Transparency=1
+            panel.CanCollide=false
+            panel.CanTouch=false
+            panel.CanQuery=false
+            panel.CastShadow=false
+            panel.Parent=self.BackgroundFolder
+
+            local surfaceGui=Instance.new("SurfaceGui")
+            surfaceGui.Name="BiomeBackdropGui"
+            surfaceGui.Face=Enum.NormalId.Back
+            surfaceGui.SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud
+            surfaceGui.PixelsPerStud=4
+            surfaceGui.LightInfluence=0
+            surfaceGui.AlwaysOnTop=false
+            surfaceGui.Parent=panel
+
+            local picture=Instance.new("ImageLabel")
+            picture.Name="BiomeBackdropImage"
+            picture.BackgroundTransparency=1
+            picture.BorderSizePixel=0
+            picture.Size=UDim2.fromScale(1,1)
+            picture.Image=image
+            picture.ImageColor3=Color3.new(1,1,1)
+            picture.ScaleType=Enum.ScaleType.Crop
+            picture.ResampleMode=Enum.ResamplerMode.Pixelated
+            picture.Parent=surfaceGui
+        end
+        x=x1+1
+    end
+end
+
 function WorldService:TileToWorld(x,y,z)
     return Vector3.new(x*Config.TileSize,y*Config.TileSize,z or Config.VisualZ)
 end
@@ -206,14 +300,10 @@ function WorldService:_renderCell(parent,x,y,blockId)
     if (not blockDef or not blockDef.Solid or blockDef.Liquid) then
         local wallLayers=getWallLayers(self.Data,x,y)
         local category=getWallCategory(self.Data,x,y)
-        if wallLayers then
-            for layer=1,3 do
-                local id=wallLayers[layer]
-                if id and id~=false then
-                    local z=Config.World.BackgroundZ+Config.TileSize*0.12-(layer-1)*0.28
-                    AssetResolver:CreateWall(cell,id,x,y,Config.TileSize,z,category,layer)
-                end
-            end
+        if wallLayers and wallLayers[1] and wallLayers[1]~=false then
+            local surfaceY=self:GetSurfaceY(x)
+            local depthFactor=math.clamp((surfaceY-y)/math.max(1,surfaceY-14),0,1)
+            AssetResolver:CreateWall(cell,wallLayers[1],x,y,Config.TileSize,Config.World.BackgroundZ,category,depthFactor)
         end
     end
     if not blockId or not blockDef then return cell end
@@ -322,7 +412,10 @@ function WorldService:_renderCell(parent,x,y,blockId)
         anchor.Parent=cell
         local prompt=Instance.new("ProximityPrompt")
         prompt.Name="OpenDoor"
-        prompt.ActionText="Open / close"
+        local doorKey=tileKey(x,y)
+        local doorOpen=self.OpenDoors[doorKey]==true
+        cell:SetAttribute("DoorOpen",doorOpen)
+        prompt.ActionText=doorOpen and "Close door" or "Open door"
         prompt.ObjectText=blockDef.Name or "Door"
         prompt.KeyboardKeyCode=Enum.KeyCode.F
         prompt.HoldDuration=0.05
@@ -332,7 +425,8 @@ function WorldService:_renderCell(parent,x,y,blockId)
         prompt.Triggered:Connect(function(player)
             if self:GetTile(x,y)~=blockId then return end
             if not self:CanInteract(player,x,y,Config.TileSize*4) then return end
-            self:SetTile(x,y,nil)
+            self.OpenDoors[doorKey]=not (self.OpenDoors[doorKey]==true)
+            self:RefreshTile(x,y)
         end)
     end
 
@@ -347,7 +441,8 @@ function WorldService:_renderCell(parent,x,y,blockId)
         platform:SetAttribute("GridX",x); platform:SetAttribute("GridY",y); platform:SetAttribute("BlockId",blockId)
         platform.Parent=cell
         if (blockDef.Hazard or 0)>0 then self:_connectHazard(platform,blockDef.Hazard) end
-    elseif blockDef.Solid and not blockDef.Liquid then
+    elseif blockDef.Solid and not blockDef.Liquid
+        and not (blockDef.Door and self.OpenDoors[tileKey(x,y)]==true) then
         local collider=Instance.new("Part")
         collider.Name="Collision"
         collider.Anchored=true
@@ -396,25 +491,6 @@ function WorldService:_renderCell(parent,x,y,blockId)
     return cell
 end
 
-function WorldService:_createChunkBackdrop(folder,cx,cy)
-    local size=Config.TileSize*Config.World.ChunkSize
-    local x0=cx*Config.World.ChunkSize
-    local y0=cy*Config.World.ChunkSize
-    local centerX=(x0+Config.World.ChunkSize/2-0.5)*Config.TileSize
-    local centerY=(y0+Config.World.ChunkSize/2-0.5)*Config.TileSize
-    local midTileY=math.clamp(y0+math.floor(Config.World.ChunkSize/2),0,Config.World.Height-1)
-    local averageSurface=self:GetSurfaceY(math.clamp(x0+8,0,Config.World.Width-1))
-    local color
-    if midTileY<18 then color=Color3.fromRGB(39,31,43)
-    elseif midTileY<averageSurface-24 then color=Color3.fromRGB(35,39,48)
-    elseif midTileY<averageSurface then color=Color3.fromRGB(54,48,42)
-    else color=Color3.fromRGB(91,121,133) end
-    -- This opaque tint panel must sit behind all three independently textured wall planes.
-    local backdrop=makePart(folder,"CaveWallBackdrop",Vector3.new(size,size,Config.TileSize*0.2),Vector3.new(centerX,centerY,Config.World.BackgroundZ-1.25),color,Enum.Material.Slate,false)
-    backdrop.CanQuery=false
-    backdrop.CastShadow=false
-end
-
 function WorldService:LoadChunk(cx,cy)
     local key=chunkKey(cx,cy)
     if self.LoadedChunks[key] then return self.LoadedChunks[key] end
@@ -427,7 +503,6 @@ function WorldService:LoadChunk(cx,cy)
     folder:SetAttribute("ChunkY",cy)
     folder.Parent=self.ChunkFolder
     self.LoadedChunks[key]=folder
-    self:_createChunkBackdrop(folder,cx,cy)
     for x=math.max(0,x0),math.min(Config.World.Width-1,x0+Config.World.ChunkSize-1) do
         for y=math.max(0,y0),math.min(Config.World.Height-1,y0+Config.World.ChunkSize-1) do
             local blockId=self:GetTile(x,y)
