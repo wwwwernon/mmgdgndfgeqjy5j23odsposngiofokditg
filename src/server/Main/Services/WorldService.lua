@@ -103,6 +103,8 @@ end
 
 function WorldService:SetTile(x,y,id)
     if x<0 or x>=Config.World.Width or y<0 or y>=Config.World.Height then return false end
+    local previous=self.Data.Tiles[x+1][y+1]
+    if previous~=id then self.OpenDoors[tileKey(x,y)]=nil end
     self.Data.Tiles[x+1][y+1]=id
     self:RefreshTile(x,y)
     return true
@@ -164,7 +166,8 @@ end
 
 function WorldService:GetSpawnPosition()
     local hub=self.Data.Markers.Hub
-    return Vector3.new(hub.X*Config.TileSize,hub.Y*Config.TileSize+Config.TileSize*0.72,Config.PlayerZ)
+    -- Return the exact top face of the hub's ground tile; character hip height is added by init.server.lua.
+    return Vector3.new(hub.X*Config.TileSize,(hub.Surface+0.5)*Config.TileSize,Config.PlayerZ)
 end
 
 function WorldService:CreateHubSpawn()
@@ -183,7 +186,7 @@ function WorldService:CreateHubSpawn()
     spawn.Name="VF_HubSpawn"
     spawn.Anchored=true
     spawn.Size=Vector3.new(Config.TileSize*2,1,Config.TileSize*2)
-    spawn.Position=Vector3.new(hub.X*Config.TileSize,(hub.Surface+0.5)*Config.TileSize+0.5,Config.PlayerZ)
+    spawn.Position=Vector3.new(hub.X*Config.TileSize,(hub.Surface+0.5)*Config.TileSize-0.5,Config.PlayerZ)
     spawn.Transparency=1
     spawn.CanCollide=false
     spawn.CanTouch=false
