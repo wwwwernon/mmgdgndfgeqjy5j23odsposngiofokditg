@@ -3,6 +3,9 @@
 ## Анатомическое разнообразие Made in Abyss
 ![Creature ecosystem reference](https://vignette.wikia.nocookie.net/madeinabyss/images/4/42/Various_Creature_Informations_1_Anime.png/revision/latest?cb=20200314013746)
 
+<img width="720" height="405" alt="изображение" src="https://github.com/user-attachments/assets/e2865a2b-bed7-4c7c-8a08-8577fb32789c" />
+
+
 Изучать различия в размерах, способах защиты, ползании, полёте, засадной охоте и стадиях роста. Не копировать конкретные виды или их узнаваемые комбинации.
 
 ## Принцип проектирования
