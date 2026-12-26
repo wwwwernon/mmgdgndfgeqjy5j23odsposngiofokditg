@@ -25,3 +25,5 @@ Manifests: `../manifests/`. Рудная спецификация: `../BIOME_ORE
 - Cluster 08 v2 (biomes 22–24): #СГЕНЕРИРОВАНО, replaces previous v1; 57 accepted budget assets (16 base modules + 3 ore blocks per biome), with 2 base slots missing per biome. Manifest: `../manifests/cluster_08_blocks_resources_22_24_v2.md`. Raster image shown in chat; binary PNG is not committed to GitHub.
 
 - Cluster 09 (flora biomes 01–06): #СГЕНЕРИРОВАНО; 24 plants, four distinct plants per biome. Raster shown in chat. Manifest: `../manifests/cluster_09_flora_01_06.md`.
+
+- Cluster 10 (flora biomes 07–12): #СГЕНЕРИРОВАНО; 24 plants, four distinct plants per biome. Raster shown in chat. Manifest: `../manifests/cluster_10_flora_07_12.md`.
