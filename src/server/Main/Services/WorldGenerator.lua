@@ -327,7 +327,7 @@ function WorldGenerator.Generate(seed)
     end
 
     --==========================================================================
-    -- PASS 2: reserve hub + galleries (flatten + protect from carvers)
+    -- PASS 2: reserve the hub and biome villages before carvers
     --==========================================================================
     -- Hub
     for x = hubLeft, hubRight do
@@ -1239,7 +1239,7 @@ function WorldGenerator.Generate(seed)
     connectDungeon(cinderRoom, 755, surface[755 + 1])
 
     --==========================================================================
-    -- PASS 17: fixed hub village + showcase galleries
+    -- PASS 17: fixed hub village
     --==========================================================================
     local hubFloorY = HUB_SURFACE_TARGET + 1
     local hubLeftX = HUB_X - HUB_HALF_WIDTH + 2
