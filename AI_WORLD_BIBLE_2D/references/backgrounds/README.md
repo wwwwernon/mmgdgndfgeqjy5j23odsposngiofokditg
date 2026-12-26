@@ -10,6 +10,17 @@
 
 <img width="433" height="650" alt="изображение" src="https://github.com/user-attachments/assets/92377a07-2c5f-4b60-a63d-b1b4d637d1da" />
 
+ <img width="1438" height="810" alt="изображение" src="https://github.com/user-attachments/assets/3d8559ff-8f03-4b35-98d8-a5a1be7b35b0" />
+
+<img width="1280" height="720" alt="изображение" src="https://github.com/user-attachments/assets/0dc83699-3926-4eaa-9a7a-0e3ce84475e8" />
+
+<img width="1954" height="1032" alt="изображение" src="https://github.com/user-attachments/assets/5234b166-a53e-470b-bf4c-a79e9d023167" />
+
+ 
+ <img width="1200" height="628" alt="изображение" src="https://github.com/user-attachments/assets/cae41f60-5645-4120-bdcc-a62a6ff3cb34" />
+
+ <img width="1280" height="720" alt="изображение" src="https://github.com/user-attachments/assets/66c89d68-26af-4758-9480-7463138ae220" />
+
 
 Отсюда брать только ощущение масштаба, воздушную перспективу и смену географических зон. Для Свода:
 - FAR: внутренняя стена, огромные пролёты, горы, облака, дальние водопады.
