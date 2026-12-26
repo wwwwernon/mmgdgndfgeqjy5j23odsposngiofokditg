@@ -1,6 +1,10 @@
-# Manifest — cluster 08: BLOCKS + RESOURCE NODES, biomes 22–24
+# SUPERSEDED — cluster 08 v1
 
-- Status: #СГЕНЕРИРОВАНО — partial acceptance.
+> This manifest belongs to the first generated version of cluster 08. It was explicitly replaced by cluster 08 v2 on 2026-12-26 and must not be used for current asset counts. Current version: `cluster_08_blocks_resources_22_24_v2.md`.
+
+# Manifest — cluster 08 v1: BLOCKS + RESOURCE NODES, biomes 22–24
+
+- Status: #ЗАМЕНЕНО — superseded by v2; do not count these assets.
 - Image: one production raster sheet generated and displayed in chat on 2026-12-26.
 - Generation: one image-generation call, one image output (n=1).
 - Planned budget: 18 base BLOCKS/WALLS + 3 ore blocks per biome = 63 assets.
