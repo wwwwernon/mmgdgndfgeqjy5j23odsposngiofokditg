@@ -1301,7 +1301,7 @@ function WorldGenerator.Generate(seed)
             end
         end
 
-        local floors={y0+1,y0+10,y0+19}
+        local floors={y0+5,y0+14,y0+23}
         for floorIndex,floorY in ipairs(floors) do
             for x=x0+1,x1-1 do
                 if inside(x,floorY) then set(x,floorY,floor) end
@@ -1310,16 +1310,16 @@ function WorldGenerator.Generate(seed)
 
         -- Two complete, walkable stair flights connect the three floors.
         for step=1,8 do
-            local xA=x0+3+step
+            local xA=math.floor(cx-3+step)
             local yA=floors[1]+step
             if inside(xA,yA) then set(xA,yA,floor) end
-            local xB=x1-3-step
+            local xB=math.floor(cx+3-step)
             local yB=floors[2]+step
             if inside(xB,yB) then set(xB,yB,floor) end
         end
 
         -- Front/side entrance on the first floor; upper door tile is kept clear.
-        local entryY=y0+2
+        local entryY=y0+6
         local entryX=nil
         for x=x0,x1 do
             if inside(x,entryY) and not inside(x-1,entryY) then entryX=x; break end
@@ -1339,7 +1339,7 @@ function WorldGenerator.Generate(seed)
 
         local barrelByFloor={"BarrelCommon","BarrelUncommon","BarrelRare"}
         for floorIndex,floorY in ipairs(floors) do
-            local barrelX=floorIndex==2 and x1-7 or x0+7
+            local barrelX=math.floor(cx+(floorIndex==2 and 5 or -5))
             local barrelId=barrelByFloor[floorIndex]
             if inside(barrelX,floorY+1) and blockUsable(barrelId) then
                 set(barrelX,floorY+1,barrelId)
@@ -1348,15 +1348,15 @@ function WorldGenerator.Generate(seed)
                     Dungeon=id,Floor=floorIndex,
                 }
             end
-            if floorIndex==2 and inside(x0+5,floorY+1) then set(x0+5,floorY+1,"Chest") end
+            if floorIndex==2 and inside(math.floor(cx+5),floorY+1) then set(math.floor(cx+5),floorY+1,"Chest") end
             if blockUsable("Lantern") then
                 local lx=math.floor((x0+x1)*0.5)
                 if inside(lx,floorY+2) then set(lx,floorY+2,"Lantern") end
             end
         end
 
-        local bossX=x1-6
         local bossY=floors[3]+1
+        local bossX=inside(x1-6,bossY) and (x1-6) or math.floor(cx)
         if inside(bossX,bossY) then set(bossX,bossY,"Spawner") end
         for _,entry in ipairs(decor or {}) do
             local dx,dy,id2=x0+entry[1],y0+entry[2],entry[3]
