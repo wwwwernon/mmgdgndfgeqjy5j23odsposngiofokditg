@@ -311,6 +311,9 @@ function WorldService:_renderCell(parent,x,y,blockId)
     end
     if not blockId or not blockDef then return cell end
 
+    if blockDef and blockDef.Door then
+        cell:SetAttribute("DoorOpen",self.OpenDoors[tileKey(x,y)]==true)
+    end
     local visual=AssetResolver:CreateVisual(cell,blockId,x,y,Config.TileSize,blockDef,Config.VisualZ)
     if visual then
         visual:SetAttribute("GridX",x)
@@ -401,6 +404,33 @@ function WorldService:_renderCell(parent,x,y,blockId)
             for itemId,amount in pairs(grants) do self.Context.ProfileService:AddItem(player,itemId,amount) end
             self.Context.ProfileService:Notify(player,"Cache opened: supplies recovered.","Success")
             self.Context.ProfileService:Send(player)
+        end)
+    end
+
+    if blockId=="BarrelCommon" or blockId=="BarrelUncommon" or blockId=="BarrelRare" or blockId=="BarrelEpic" then
+        local anchor=Instance.new("Part")
+        anchor.Name="BarrelInteraction"
+        anchor.Anchored=true
+        anchor.Size=Vector3.new(Config.TileSize*1.1,Config.TileSize*1.1,Config.ColliderDepth)
+        anchor.Position=Vector3.new(x*Config.TileSize,y*Config.TileSize,Config.PlayerZ)
+        anchor.Transparency=1
+        anchor.CanCollide=false; anchor.CanTouch=false; anchor.CanQuery=false
+        anchor.Parent=cell
+        local prompt=Instance.new("ProximityPrompt")
+        prompt.Name="OpenDungeonBarrel"
+        prompt.ActionText="Search barrel"
+        prompt.ObjectText=blockDef.Name or "Dungeon barrel"
+        prompt.KeyboardKeyCode=Enum.KeyCode.F
+        prompt.HoldDuration=0.25
+        prompt.MaxActivationDistance=Config.TileSize*4
+        prompt.RequiresLineOfSight=false
+        prompt.Parent=anchor
+        prompt.Triggered:Connect(function(player)
+            if self:GetTile(x,y)~=blockId or not self:CanInteract(player,x,y,Config.TileSize*4.5) then return end
+            if self.Context.LootService then
+                self.Context.LootService:OpenDungeonBarrel(player,x,y,blockId,self:GetBiome(x),math.max(0,self:GetSurfaceY(x)-y),self.Seed)
+            end
+            self:SetTile(x,y,nil)
         end)
     end
 

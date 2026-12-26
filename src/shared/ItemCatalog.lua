@@ -42,6 +42,9 @@ local Items = {
     BakedPotato={Name="Baked Potato",Type="Consumable",Heal=16},
     Wheat={Name="Wheat",Type="Material"},
     Dynamite={Name="Dynamite",Type="Consumable",UseEffect="Dynamite",Radius=5,WallPower=3},
+    MushroomSpore={Name="Mushroom Spore",Type="Material"},
+    ToxicSample={Name="Toxic Sample",Type="Material"},
+    JungleFiber={Name="Jungle Fiber",Type="Material"},
 }
 
 local Recipes = {

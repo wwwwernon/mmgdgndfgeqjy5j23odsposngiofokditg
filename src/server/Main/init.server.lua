@@ -1,5 +1,6 @@
 -- Server bootstrap: single shared world, server-authoritative digging/combat, persistent player progression.
 local Players=game:GetService("Players")
+Players.CharacterAutoLoads=false
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local RunService=game:GetService("RunService")
 local Lighting=game:GetService("Lighting")
@@ -7,6 +8,7 @@ local Lighting=game:GetService("Lighting")
 local Config=require(ReplicatedStorage.Shared.Config)
 local ItemCatalog=require(ReplicatedStorage.Shared.ItemCatalog)
 local ProfileServiceClass=require(script:WaitForChild("Services"):WaitForChild("ProfileService"))
+local LootServiceClass=require(script:WaitForChild("Services"):WaitForChild("LootService"))
 local QuestServiceClass=require(script:WaitForChild("Services"):WaitForChild("QuestService"))
 local WorldServiceClass=require(script:WaitForChild("Services"):WaitForChild("WorldService"))
 local MiningServiceClass=require(script:WaitForChild("Services"):WaitForChild("MiningService"))
@@ -33,6 +35,7 @@ local context={ActionRemote=actionRemote,StateRemote=stateRemote,NotifyRemote=no
 
 context.ProfileService=ProfileServiceClass.new(context)
 context.QuestService=QuestServiceClass.new(context)
+context.LootService=LootServiceClass.new(context)
 context.WorldService=WorldServiceClass.new(context)
 context.MiningService=MiningServiceClass.new(context)
 context.CraftingService=CraftingServiceClass.new(context)
@@ -132,6 +135,16 @@ local function configureCharacter(player,character)
     end
     player:SetAttribute("InExpedition",true)
     player:SetAttribute("WorldSeed",context.WorldService.Seed)
+    humanoid.Died:Connect(function()
+        if player:GetAttribute("VF_RespawnQueued") then return end
+        player:SetAttribute("VF_RespawnQueued",true)
+        task.delay(Players.RespawnTime, function()
+            if player.Parent then
+                player.RespawnLocation=context.WorldService.SpawnLocation
+                player:LoadCharacter()
+            end
+        end)
+    end)
 end
 
 local function onPlayerAdded(player)
@@ -149,9 +162,11 @@ local function onPlayerAdded(player)
         player:SetAttribute("BestDepth",profile.BestDepth or 0)
         player:SetAttribute("BestHeight",profile.BestHeight or 0)
         player:SetAttribute("ProfileReady",true)
+        player.RespawnLocation=context.WorldService.SpawnLocation
         context.ProfileService:Send(player)
         notifyRemote:FireClient(player,{Message="Fresh expedition seed generated. The hub and the full dig world are one continuous map.",Kind="Info"})
-        if player.Character then task.spawn(configureCharacter,player,player.Character) end
+        if player.Character then task.spawn(configureCharacter,player,player.Character)
+        else player:LoadCharacter() end
     end)
 end
 
