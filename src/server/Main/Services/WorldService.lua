@@ -62,6 +62,17 @@ function WorldService.new(context)
     self.HazardTouchAt={}
     self.OpenedChests={}
     self.OpenDoors={}
+    self.FluidQueue={}
+    self.FluidQueued={}
+    self.FluidHead=1
+    for x=0,Config.World.Width-1 do
+        for y=0,Config.World.Height-1 do
+            local fluid=self.Data.Tiles[x+1][y+1]
+            if fluid=="Water" or fluid=="Lava" then
+                self:QueueFluid(x,y,fluid,0)
+            end
+        end
+    end
     self.WorldFolder=Workspace:FindFirstChild("GeneratedWorld")
     if self.WorldFolder then self.WorldFolder:Destroy() end
     self.WorldFolder=Instance.new("Folder")
@@ -106,6 +117,7 @@ function WorldService:SetTile(x,y,id)
     local previous=self.Data.Tiles[x+1][y+1]
     if previous~=id then self.OpenDoors[tileKey(x,y)]=nil end
     self.Data.Tiles[x+1][y+1]=id
+    if id=="Water" or id=="Lava" then self:QueueFluid(x,y,id,0) end
     self:RefreshTile(x,y)
     return true
 end
@@ -265,6 +277,74 @@ function WorldService:WorldToTile(position)
     return math.floor(position.X/size+0.5),math.floor(position.Y/size+0.5)
 end
 
+function WorldService:QueueFluid(x,y,fluid,sideDistance)
+    if fluid~="Water" and fluid~="Lava" then return end
+    if x<0 or x>=Config.World.Width or y<0 or y>=Config.World.Height then return end
+    local key=tileKey(x,y)
+    if self.FluidQueued[key] then return end
+    self.FluidQueued[key]=true
+    self.FluidQueue[#self.FluidQueue+1]={X=x,Y=y,Id=fluid,SideDistance=sideDistance or 0}
+end
+
+function WorldService:StepFluids()
+    local budget=48
+    local processed=0
+    while processed<budget and self.FluidHead<=#self.FluidQueue do
+        local node=self.FluidQueue[self.FluidHead]
+        self.FluidQueue[self.FluidHead]=nil
+        self.FluidHead+=1
+        processed+=1
+        local x,y,id=node.X,node.Y,node.Id
+        self.FluidQueued[tileKey(x,y)]=nil
+        if self:GetTile(x,y)==id then
+            local belowY=y-1
+            if belowY>=1 and self:GetTile(x,belowY)==nil then
+                self:SetTile(x,belowY,id)
+                self:QueueFluid(x,belowY,id,node.SideDistance)
+            elseif (node.SideDistance or 0)<2 then
+                local first=((x+y)%2==0) and -1 or 1
+                for _,direction in ipairs({first,-first}) do
+                    local nx=x+direction
+                    local supportId=self:GetTile(nx,y-1)
+                    local support=supportId and Blocks[supportId]
+                    if nx>=0 and nx<Config.World.Width and self:GetTile(nx,y)==nil
+                        and ((support and support.Solid and not support.Liquid) or supportId==id) then
+                        self:SetTile(nx,y,id)
+                        self:QueueFluid(nx,y,id,(node.SideDistance or 0)+1)
+                    end
+                end
+            end
+        end
+    end
+    if self.FluidHead>#self.FluidQueue then
+        self.FluidQueue={}
+        self.FluidHead=1
+    elseif self.FluidHead>128 then
+        local remaining={}
+        for i=self.FluidHead,#self.FluidQueue do remaining[#remaining+1]=self.FluidQueue[i] end
+        self.FluidQueue=remaining
+        self.FluidHead=1
+    end
+
+    for _,player in ipairs(Players:GetPlayers()) do
+        local character=player.Character
+        local root=character and character:FindFirstChild("HumanoidRootPart")
+        local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+        if root and humanoid and humanoid.Health>0 then
+            local tx,ty=self:WorldToTile(root.Position)
+            local inWater=self:GetTile(tx,ty)=="Water" or self:GetTile(tx,ty-1)=="Water"
+            if inWater then
+                humanoid:ChangeState(Enum.HumanoidStateType.Swimming)
+                local velocity=root.AssemblyLinearVelocity
+                local vertical=humanoid.Jump and 5.5 or math.max(velocity.Y,-2.0)
+                root.AssemblyLinearVelocity=Vector3.new(velocity.X,vertical,0)
+            elseif humanoid:GetState()==Enum.HumanoidStateType.Swimming then
+                humanoid:ChangeState(Enum.HumanoidStateType.Running)
+            end
+        end
+    end
+end
+
 function WorldService:_getChunkFolder(cx,cy)
     return self.LoadedChunks[chunkKey(cx,cy)]
 end
@@ -314,7 +394,8 @@ function WorldService:_renderCell(parent,x,y,blockId)
     if blockDef and blockDef.Door then
         cell:SetAttribute("DoorOpen",self.OpenDoors[tileKey(x,y)]==true)
     end
-    local visual=AssetResolver:CreateVisual(cell,blockId,x,y,Config.TileSize,blockDef,Config.VisualZ)
+    local visualZ=(blockDef and blockDef.Decorative and Config.DecorZ) or Config.VisualZ
+    local visual=AssetResolver:CreateVisual(cell,blockId,x,y,Config.TileSize,blockDef,visualZ)
     if visual then
         visual:SetAttribute("GridX",x)
         visual:SetAttribute("GridY",y)
@@ -627,7 +708,8 @@ function WorldService:StartChunkUpdater()
     task.spawn(function()
         while self.WorldFolder and self.WorldFolder.Parent do
             self:UpdateChunksForPlayers()
-            task.wait(0.45)
+            self:StepFluids()
+            task.wait(0.35)
         end
     end)
 end

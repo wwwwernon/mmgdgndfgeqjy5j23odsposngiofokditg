@@ -144,6 +144,10 @@ local function decorateModel(model,attributes,visualRule)
                 pcall(function() part.DoubleSided=true end)
             end
         end
+        if visualRule and visualRule.tint then
+            local tint=visualRule.tint
+            if type(tint)=="table" and #tint>=3 then part.Color=Color3.new(tint[1],tint[2],tint[3]) end
+        end
         for key,value in pairs(attributes or {}) do part:SetAttribute(key,value) end
     end
 end

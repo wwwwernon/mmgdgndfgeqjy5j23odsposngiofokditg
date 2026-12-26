@@ -32,6 +32,7 @@ local function def(name, texture, hardness, minPick, drop, opts)
         Sprite = opts.Sprite or false,
         SpriteTopTexture = opts.SpriteTopTexture,
         Door = opts.Door or false,
+        Decorative = opts.Decorative or false,
     }
 end
 
@@ -112,7 +113,7 @@ local Blocks = {
     BeeNest = def("Bee Nest", "oak_log", 3, 1, "CanopyFiber", {AssetModel="bee_nest"}),
     Barrel = def("Supply Barrel", "oak_planks", 2, 0, "Wood", {AssetModel="barrel"}),
     Lectern = def("Old Lectern", "oak_planks", 2, 0, "Wood", {Solid=false,AssetModel="lectern"}),
-    HayBlock = def("Hay Bale", "hay_block_side", 1, 0, "Fiber", {AssetModel="hay_block", Solid=false, Placeable=false}),
+    HayBlock = def("Hay Bale", "hay_block_side", 1, 0, "Fiber", {AssetModel="hay_block", Solid=false, Placeable=false, Decorative=true}),
     Jukebox = def("Resonance Box", "oak_planks", 3, 1, "Wood", {AssetModel="jukebox"}),
     LilyPad = def("Lily Pad", "moss_block", 1, 0, "Fiber", {Solid=false,AssetModel="lily_pad",Sprite=true}),
     JackOLantern = def("Wayfinder Lantern", "jack_o_lantern", 2, 0, "Torch", {Solid=true,AssetModel="jack_o_lantern"}),
