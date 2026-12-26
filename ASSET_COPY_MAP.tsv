@@ -1,0 +1,9 @@
+SOURCE (previous ZIP)	DESTINATION (this project)
+assets/import/nautilus_glb	Assets/Models/Nautilus
+assets/import/faithful_textures	Assets/Textures/Blocks
+assets/import/faithful_items	Assets/Textures/Items
+assets/import/item_icons	Assets/Textures/ItemIcons
+assets/import/ui	Assets/Textures/UI
+assets/import/font_atlases	Assets/Textures/Fonts
+assets/import/particles	Assets/Textures/Particles
+assets/import/entities	Assets/Textures/Entities
