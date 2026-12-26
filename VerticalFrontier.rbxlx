@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <roblox version="4">
 <External>null</External><External>nil</External>
-<Item class="Workspace" referent="RBX_000035"><Properties><string name="Name">Workspace</string><float name="Gravity">196.199996948242</float><bool name="FilteringEnabled">true</bool><bool name="StreamingEnabled">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBX_000036"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX_000018"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="RBX_000011"><Properties><string name="Name">AssetManifest</string><ProtectedString name="Source"><![CDATA[-- Upload matching image assets and set StringValue.Value in ReplicatedStorage.AssetLibrary.
+<Item class="Workspace" referent="RBX_000037"><Properties><string name="Name">Workspace</string><float name="Gravity">196.199996948242</float><bool name="FilteringEnabled">true</bool><bool name="StreamingEnabled">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBX_000038"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX_000019"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="RBX_000011"><Properties><string name="Name">AssetManifest</string><ProtectedString name="Source"><![CDATA[-- Upload matching image assets and set StringValue.Value in ReplicatedStorage.AssetLibrary.
 
 local Manifest = {}
 
@@ -4261,6 +4261,7 @@ local function def(name, texture, hardness, minPick, drop, opts)
         Sprite = opts.Sprite or false,
         SpriteTopTexture = opts.SpriteTopTexture,
         Door = opts.Door or false,
+        Decorative = opts.Decorative or false,
     }
 end
 
@@ -4309,7 +4310,14 @@ local Blocks = {
     OakPlanks = def("Oak Planks", "oak_planks", 1, 0, "WoodBlock"),
     Rootwood = def("Rootwood", "oak_log", 2, 0, "Wood", {AssetModel=nil}),
     Platform = def("Wood Platform", "oak_planks", 1, 0, "WoodBlock", {Solid=true,Platform=true}),
-    Cinderstone = def("Cinderstone", "netherrack", 5, 3, "CinderShard"),
+    Cinderstone = def("Cinderstone", "basalt_side", 5, 3, "CinderShard"),
+    Hellstone = def("Hellstone", "netherrack", 7, 3, "CinderShard"),
+    Basalt = def("Basalt", "basalt_side", 4, 2, "StoneBlock"),
+    Mycelium = def("Mycelium", "mycelium_side", 1, 0, "DirtBlock", {TopTexture="mycelium_top", SideTexture="mycelium_side"}),
+    MushroomStem = def("Mushroom Stem", "mushroom_stem", 2, 0, "Wood", {TopTexture="mushroom_block_inside", SideTexture="mushroom_stem"}),
+    MushroomBlock = def("Mushroom Cap", "red_mushroom_block", 2, 0, "Fiber"),
+    ToxicMud = def("Toxic Mud", "mud", 2, 1, "ClayBlock"),
+    JungleGrass = def("Jungle Grass", "moss_block", 1, 0, "DirtBlock"),
     RootwoodBrick = def("Rootwood Brick", "oak_planks", 5, 2, "WoodBlock"),
     CrystalBrick = def("Glassheart Brick", "calcite", 6, 3, "Cloudstone"),
     CrystalNode = def("Glassheart Crystal", "amethyst_block", 7, 3, "HollowCrystal", {Solid=true}),
@@ -4334,7 +4342,7 @@ local Blocks = {
     BeeNest = def("Bee Nest", "oak_log", 3, 1, "CanopyFiber", {AssetModel="bee_nest"}),
     Barrel = def("Supply Barrel", "oak_planks", 2, 0, "Wood", {AssetModel="barrel"}),
     Lectern = def("Old Lectern", "oak_planks", 2, 0, "Wood", {Solid=false,AssetModel="lectern"}),
-    HayBlock = def("Hay Bale", "grass_block_side", 1, 0, "Fiber", {AssetModel="hay_block"}),
+    HayBlock = def("Hay Bale", "hay_block_side", 1, 0, "Fiber", {AssetModel="hay_block", Solid=false, Placeable=false, Decorative=true}),
     Jukebox = def("Resonance Box", "oak_planks", 3, 1, "Wood", {AssetModel="jukebox"}),
     LilyPad = def("Lily Pad", "moss_block", 1, 0, "Fiber", {Solid=false,AssetModel="lily_pad",Sprite=true}),
     JackOLantern = def("Wayfinder Lantern", "jack_o_lantern", 2, 0, "Torch", {Solid=true,AssetModel="jack_o_lantern"}),
@@ -4460,6 +4468,10 @@ local Blocks = {
     BambooDoor = def("Bamboo Door", "bamboo_door_bottom", 2, 0, "Wood", {AssetModel="bamboo_door",Door=true}),
     CrimsonDoor = def("Crimson Door", "crimson_door_bottom", 2, 0, "Wood", {TopTexture="crimson_door_top",Door=true,Sprite=true}),
     WarpedDoor = def("Warped Door", "warped_door_bottom", 2, 0, "Wood", {AssetModel="warped_door",Door=true}),
+    BarrelCommon = def("Common Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false}),
+    BarrelUncommon = def("Uncommon Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false}),
+    BarrelRare = def("Rare Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false}),
+    BarrelEpic = def("Epic Dungeon Barrel", "barrel_side", 2, 0, nil, {AssetModel="barrel", Solid=false, Placeable=false}),
 }
 
 return Blocks
@@ -4471,14 +4483,15 @@ Config.GameName = "Vertical Frontier"
 -- 3.1-stud tile brings a standard Roblox avatar to roughly 1.75-2 tiles tall.
 -- All X/Y world coordinates derive from this scale, preserving the Terraria-like world aspect.
 Config.TileSize = 3.1
-Config.PlayerZ = 2.325
-Config.VisualZ = -1.1625
-Config.VisualDepth = 2.7125
-Config.ColliderZ = 2.325
-Config.ColliderDepth = 15.5
+Config.PlayerZ = 0.9
+Config.VisualZ = -0.15
+Config.VisualDepth = 2.0
+Config.ColliderZ = 0.9
+Config.ColliderDepth = 2.2
+Config.DecorZ = -0.55
 Config.World = {
     Width = 840,             -- 1:5 tile scale of Terraria Small (4200 x 1200); same 3.5:1 aspect.
-    Height = 240,
+    Height = 320,
     ChunkSize = 16,
     RenderRadiusX = 2,
     RenderRadiusY = 1,
@@ -4486,12 +4499,14 @@ Config.World = {
     UnloadRadiusY = 2,
     SpawnX = 420,
     SeaLevelOffset = 8,
-    SurfaceBase = 184,
+    SurfaceBase = 220,
     MinUnderworldY = 3,
     WorldBottomY = 0,
-    SkyStartY = 207,
-    SkyMaxY = 238,
-    BackgroundZ = -6.975,
+    SkyStartY = 252,
+    SkyMaxY = 318,
+    HellTopY = 34,
+    -- Wall plane touches the rear face of foreground visuals; image plane sits behind it.
+    BackgroundZ = -1.25,
     LobbyWidth = 17,
     LobbyHeight = 8,
 }
@@ -4539,16 +4554,16 @@ Config.Progression = {
     -- World is a 1:5 tile-scale layout of Terraria Small (4200 x 1200): 840 x 240,
     -- same 3.5:1 ratio. Surface ~184, sky cap 238, underworld bottom 0.
     DeepBands = {
-        {Name="Rootway", MinDepth=0, MaxDepth=34, PickPower=1, Defense=0},
-        {Name="Iron Galleries", MinDepth=35, MaxDepth=82, PickPower=2, Defense=3},
-        {Name="Cinder Fault", MinDepth=83, MaxDepth=132, PickPower=3, Defense=7},
-        {Name="The Hollow", MinDepth=133, MaxDepth=184, PickPower=4, Defense=11},
+        {Name="Rootway", MinDepth=0, MaxDepth=42, PickPower=1, Defense=0},
+        {Name="Iron Galleries", MinDepth=43, MaxDepth=95, PickPower=2, Defense=3},
+        {Name="Cinder Fault", MinDepth=96, MaxDepth=154, PickPower=3, Defense=7},
+        {Name="The Hollow", MinDepth=155, MaxDepth=219, PickPower=4, Defense=11},
     },
     HighBands = {
-        {Name="Lower Boughs", MinHeight=0, MaxHeight=17, Mobility="None"},
-        {Name="Crownwalk", MinHeight=18, MaxHeight=31, Mobility="GrappleRig"},
-        {Name="Wind Shelf", MinHeight=32, MaxHeight=44, Mobility="FeatherGlider"},
-        {Name="Cloud Reach", MinHeight=45, MaxHeight=54, Mobility="AetherWings"},
+        {Name="Lower Boughs", MinHeight=0, MaxHeight=24, Mobility="None"},
+        {Name="Crownwalk", MinHeight=25, MaxHeight=50, Mobility="GrappleRig"},
+        {Name="Wind Shelf", MinHeight=51, MaxHeight=76, Mobility="FeatherGlider"},
+        {Name="Cloud Reach", MinHeight=77, MaxHeight=98, Mobility="AetherWings"},
     },
 }
 
@@ -4604,6 +4619,10 @@ return Config
     Carrot={Name="Carrot",Type="Consumable",Heal=9},
     BakedPotato={Name="Baked Potato",Type="Consumable",Heal=16},
     Wheat={Name="Wheat",Type="Material"},
+    Dynamite={Name="Dynamite",Type="Consumable",UseEffect="Dynamite",Radius=5,WallPower=3},
+    MushroomSpore={Name="Mushroom Spore",Type="Material"},
+    ToxicSample={Name="Toxic Sample",Type="Material"},
+    JungleFiber={Name="Jungle Fiber",Type="Material"},
 }
 
 local Recipes = {
@@ -4623,6 +4642,7 @@ local Recipes = {
     AetherWings={NeedsStation="Workbench",Requires={SkyBloom=16,Cloudstone=10,TempleFragment=3},Gives=1},
     AerieMail={NeedsStation="Workbench",Requires={SkyBloom=12,Cloudstone=18,GoldIngot=8},Gives=1},
     AerieLance={NeedsStation="Workbench",Requires={AetherWings=1,Cloudstone=10,SkyBloom=8},Gives=1},
+    Dynamite={NeedsStation="Workbench",Requires={Coal=3,StoneBlock=1},Gives=2},
 }
 
 return {Items=Items,Recipes=Recipes}
@@ -6519,7 +6539,110 @@ return {
         },
     },
 }
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000017"><Properties><string name="Name">WorldAssetPools</string><ProtectedString name="Source"><![CDATA[-- Generated by tools/sync_asset_registry.py. Only Approved assets are exposed to runtime.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000017"><Properties><string name="Name">VisualCatalog</string><ProtectedString name="Source"><![CDATA[--[[
+    Vertical Frontier visual declarations.
+    Edit this file to swap a model, PNG texture, orientation or attachment rule
+    without changing world-generation or interaction code.
+
+    Entry format:
+    Blocks.<BlockId> = {
+        name = "Readable name",
+        visual = {
+            type = "model" | "sprite" | "cube",
+            id = "Nautilus model name",       -- model type
+            texture = "texture key or rbxassetid://...",
+            topTexture = "upper sprite texture", -- two-cell sprite (e.g. doors)
+            align = "center" | "floor" | "ceiling",
+            yaw = 0,                         -- degrees around Y
+            alpha = "transparency",         -- honour PNG alpha in GLB
+            castShadow = false,
+        },
+    }
+
+    Backgrounds.ByBiome maps biome names to the uploaded sky/backdrop image IDs.
+    Fallback is used for biomes without an explicit image.
+]]
+
+return {
+    Backgrounds = {
+        Fallback = "rbxassetid://77459996615707", -- valley
+        ByBiome = {
+            Frost = "rbxassetid://77459996615707",
+            Rootwood = "rbxassetid://77459996615707",
+            Sunscar = "rbxassetid://81715556597013", -- sand_biom
+            Verdant = "rbxassetid://77459996615707",
+            Glowfen = "rbxassetid://113448382018111", -- mushroom_biom
+            Cinder = "rbxassetid://77459996615707",
+            Ashlands = "rbxassetid://77459996615707",
+            Mushroom = "rbxassetid://113448382018111",
+            Jungle = "rbxassetid://77459996615707",
+            Toxic = "rbxassetid://77459996615707",
+            OceanEdge = "rbxassetid://77459996615707",
+        },
+    },
+
+    -- GenerationAliases changes the block ID written by WorldGenerator:set().
+    -- Use only blocks with compatible collision/liquid behavior, e.g. Stone = "Basalt".
+    -- For a texture/model-only swap, edit Blocks.<BlockId>.visual below instead.
+    GenerationAliases = {
+        -- Stone = "Basalt",
+    },
+
+    Blocks = {
+        -- Doors are deliberately rendered from the two original PNG halves.
+        -- The GLB door exports are only one block tall, so they cannot be used as
+        -- a complete two-block door without inventing a second mesh.
+        OakDoor = {name = "Oak Door", visual = {type = "sprite", texture = "oak_door_bottom", topTexture = "oak_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        SpruceDoor = {name = "Spruce Door", visual = {type = "sprite", texture = "spruce_door_bottom", topTexture = "spruce_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        BirchDoor = {name = "Birch Door", visual = {type = "sprite", texture = "birch_door_bottom", topTexture = "birch_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        JungleDoor = {name = "Jungle Door", visual = {type = "sprite", texture = "jungle_door_bottom", topTexture = "jungle_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        AcaciaDoor = {name = "Acacia Door", visual = {type = "sprite", texture = "acacia_door_bottom", topTexture = "acacia_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        MangroveDoor = {name = "Mangrove Door", visual = {type = "sprite", texture = "mangrove_door_bottom", topTexture = "mangrove_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        CherryDoor = {name = "Cherry Door", visual = {type = "sprite", texture = "cherry_door_bottom", topTexture = "cherry_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        DarkOakDoor = {name = "Dark Oak Door", visual = {type = "sprite", texture = "dark_oak_door_bottom", topTexture = "dark_oak_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        BambooDoor = {name = "Bamboo Door", visual = {type = "sprite", texture = "bamboo_door_bottom", topTexture = "bamboo_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        WarpedDoor = {name = "Warped Door", visual = {type = "sprite", texture = "warped_door_bottom", topTexture = "warped_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        CrimsonDoor = {name = "Crimson Door", visual = {type = "sprite", texture = "crimson_door_bottom", topTexture = "crimson_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+        IronDoor = {name = "Iron Door", visual = {type = "sprite", texture = "iron_door_bottom", topTexture = "iron_door_top", align = "floor", widthTiles = 1, heightTiles = 1.04}},
+
+        -- Floor-aligned props: the GLB's bottom is placed on the cell's floor edge.
+        BrownMushroom = {name = "Brown Mushroom", visual = {type = "model", id = "brown_mushroom", align = "floor", alpha = "transparency", castShadow = false}},
+        RedMushroom = {name = "Red Mushroom", visual = {type = "model", id = "red_mushroom", align = "floor", alpha = "transparency", castShadow = false}},
+        MushroomStem = {name = "Mushroom Stem", visual = {type = "cube", texture = "mushroom_stem"}},
+        MushroomBlock = {name = "Mushroom Cap", visual = {type = "cube", texture = "red_mushroom_block"}},
+        BarrelCommon = {name = "Common Barrel", visual = {type = "model", id = "barrel", align = "floor", tint = {1,1,1}}},
+        BarrelUncommon = {name = "Uncommon Barrel", visual = {type = "model", id = "barrel", align = "floor", tint = {0.82,1,0.82}}},
+        BarrelRare = {name = "Rare Barrel", visual = {type = "model", id = "barrel", align = "floor", tint = {0.72,0.82,1}}},
+        BarrelEpic = {name = "Epic Barrel", visual = {type = "model", id = "barrel", align = "floor", tint = {1,0.76,0.48}}},
+        RedMushroom = {name = "Red Mushroom", visual = {type = "model", id = "red_mushroom", align = "floor", alpha = "transparency", castShadow = false}},
+        PottedBrownMushroom = {name = "Potted Brown Mushroom", visual = {type = "model", id = "potted_brown_mushroom", align = "floor", alpha = "transparency", castShadow = false}},
+        OakLeaves = {name = "Oak Leaves", visual = {type = "model", id = "oak_leaves", align = "center", alpha = "transparency", castShadow = false}},
+        BirchLeaves = {name = "Birch Leaves", visual = {type = "model", id = "birch_leaves", align = "center", alpha = "transparency", castShadow = false}},
+        SpruceLeaves = {name = "Spruce Leaves", visual = {type = "model", id = "spruce_leaves", align = "center", alpha = "transparency", castShadow = false}},
+        JungleLeaves = {name = "Jungle Leaves", visual = {type = "model", id = "jungle_leaves", align = "center", alpha = "transparency", castShadow = false}},
+        AcaciaLeaves = {name = "Acacia Leaves", visual = {type = "model", id = "acacia_leaves", align = "center", alpha = "transparency", castShadow = false}},
+        DarkOakLeaves = {name = "Dark Oak Leaves", visual = {type = "model", id = "dark_oak_leaves", align = "center", alpha = "transparency", castShadow = false}},
+        CherryLeaves = {name = "Cherry Leaves", visual = {type = "model", id = "cherry_leaves", align = "center", alpha = "transparency", castShadow = false}},
+        MangroveLeaves = {name = "Mangrove Leaves", visual = {type = "model", id = "mangrove_leaves", align = "center", alpha = "transparency", castShadow = false}},
+        FloweringShrub = {name = "Flowering Shrub", visual = {type = "model", id = "flowering_azalea_leaves", align = "floor", alpha = "transparency", castShadow = false}},
+        DeadBush = {name = "Dead Bush", visual = {type = "model", id = "dead_bush", align = "floor", alpha = "transparency", castShadow = false}},
+        Cactus = {name = "Cactus", visual = {type = "model", id = "cactus", align = "floor"}},
+
+        -- Mine fixtures are aligned to the supporting floor and turned toward the camera.
+        Ladder = {name = "Mine Ladder", visual = {type = "model", id = "ladder", align = "center", yaw = -90}},
+        Rail = {name = "Mine Rail", visual = {type = "model", id = "rail", align = "floor", yaw = 0}},
+        PoweredRail = {name = "Powered Mine Rail", visual = {type = "model", id = "powered_rail", align = "floor", yaw = 0}},
+
+        -- Ceiling attachments live in the cell directly below the ceiling tile.
+        HangingRoots = {name = "Hanging Roots", visual = {type = "sprite", texture = "hanging_roots", align = "ceiling"}},
+        CaveVines = {name = "Cave Vines", visual = {type = "sprite", texture = "cave_vines", align = "ceiling"}},
+        WeepingVines = {name = "Weeping Vines", visual = {type = "sprite", texture = "weeping_vines", align = "ceiling"}},
+        TwistingVines = {name = "Twisting Vines", visual = {type = "sprite", texture = "twisting_vines", align = "ceiling"}},
+        Vine = {name = "Vine", visual = {type = "sprite", texture = "vine", align = "ceiling"}},
+        SporeBlossom = {name = "Spore Blossom", visual = {type = "sprite", texture = "spore_blossom", align = "ceiling"}},
+    },
+}
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000018"><Properties><string name="Name">WorldAssetPools</string><ProtectedString name="Source"><![CDATA[-- Generated by tools/sync_asset_registry.py. Only Approved assets are exposed to runtime.
 return {
     Generated = true,
     AquaticModels = {
@@ -9505,8 +9628,9 @@ return {
         ["widgets"] = true,
     },
 }
-]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBX_000010"><Properties><string name="Name">AssetLibrary</string></Properties><Item class="Folder" referent="RBX_000002"><Properties><string name="Name">Models</string></Properties><Item class="Folder" referent="RBX_000001"><Properties><string name="Name">Nautilus</string></Properties></Item></Item><Item class="Folder" referent="RBX_000004"><Properties><string name="Name">Textures</string></Properties><Item class="Folder" referent="RBX_000003"><Properties><string name="Name">Faithful</string></Properties></Item></Item><Item class="Folder" referent="RBX_000005"><Properties><string name="Name">ItemTextures</string></Properties></Item><Item class="Folder" referent="RBX_000006"><Properties><string name="Name">ItemIcons</string></Properties></Item><Item class="Folder" referent="RBX_000007"><Properties><string name="Name">UI</string></Properties></Item><Item class="Folder" referent="RBX_000008"><Properties><string name="Name">Effects</string></Properties></Item><Item class="Folder" referent="RBX_000009"><Properties><string name="Name">Entities</string></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX_000031"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX_000030"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Server bootstrap: single shared world, server-authoritative digging/combat, persistent player progression.
+]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBX_000010"><Properties><string name="Name">AssetLibrary</string></Properties><Item class="Folder" referent="RBX_000002"><Properties><string name="Name">Models</string></Properties><Item class="Folder" referent="RBX_000001"><Properties><string name="Name">Nautilus</string></Properties></Item></Item><Item class="Folder" referent="RBX_000004"><Properties><string name="Name">Textures</string></Properties><Item class="Folder" referent="RBX_000003"><Properties><string name="Name">Faithful</string></Properties></Item></Item><Item class="Folder" referent="RBX_000005"><Properties><string name="Name">ItemTextures</string></Properties></Item><Item class="Folder" referent="RBX_000006"><Properties><string name="Name">ItemIcons</string></Properties></Item><Item class="Folder" referent="RBX_000007"><Properties><string name="Name">UI</string></Properties></Item><Item class="Folder" referent="RBX_000008"><Properties><string name="Name">Effects</string></Properties></Item><Item class="Folder" referent="RBX_000009"><Properties><string name="Name">Entities</string></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX_000033"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX_000032"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Server bootstrap: single shared world, server-authoritative digging/combat, persistent player progression.
 local Players=game:GetService("Players")
+Players.CharacterAutoLoads=false
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local RunService=game:GetService("RunService")
 local Lighting=game:GetService("Lighting")
@@ -9514,6 +9638,7 @@ local Lighting=game:GetService("Lighting")
 local Config=require(ReplicatedStorage.Shared.Config)
 local ItemCatalog=require(ReplicatedStorage.Shared.ItemCatalog)
 local ProfileServiceClass=require(script:WaitForChild("Services"):WaitForChild("ProfileService"))
+local LootServiceClass=require(script:WaitForChild("Services"):WaitForChild("LootService"))
 local QuestServiceClass=require(script:WaitForChild("Services"):WaitForChild("QuestService"))
 local WorldServiceClass=require(script:WaitForChild("Services"):WaitForChild("WorldService"))
 local MiningServiceClass=require(script:WaitForChild("Services"):WaitForChild("MiningService"))
@@ -9540,6 +9665,7 @@ local context={ActionRemote=actionRemote,StateRemote=stateRemote,NotifyRemote=no
 
 context.ProfileService=ProfileServiceClass.new(context)
 context.QuestService=QuestServiceClass.new(context)
+context.LootService=LootServiceClass.new(context)
 context.WorldService=WorldServiceClass.new(context)
 context.MiningService=MiningServiceClass.new(context)
 context.CraftingService=CraftingServiceClass.new(context)
@@ -9608,6 +9734,7 @@ local function configureCharacter(player,character)
     local waitStart=os.clock()
     while player.Parent and player:GetAttribute("ProfileReady")~=true and os.clock()-waitStart<20 do task.wait(0.1) end
     if not player.Parent then return end
+    player:SetAttribute("VF_RespawnQueued",false)
 
     humanoid.WalkSpeed=Config.Movement.WalkSpeed
     humanoid.UseJumpPower=true
@@ -9619,20 +9746,42 @@ local function configureCharacter(player,character)
     humanoid:SetStateEnabled(Enum.HumanoidStateType.Climbing,false)
     humanoid:SetStateEnabled(Enum.HumanoidStateType.Swimming,true)
 
-    -- Load the spawn chunk before releasing the root. The character never starts above an unloaded/empty map.
-    local spawn=context.WorldService:GetSpawnPosition()
-    context.WorldService:LoadAroundTile(Config.World.SpawnX,context.WorldService.Data.Markers.Hub.Y)
+    -- Pin Roblox's respawn service to the same fixed hub SpawnLocation on every life.
+    player.RespawnLocation=context.WorldService.SpawnLocation
+
+    -- Load the real hub chunk, then override any initial/default character placement before release.
+    local hub=context.WorldService.Data.Markers.Hub
+    local ground=context.WorldService:GetSpawnPosition()
+    local standingHeight=humanoid.HipHeight+root.Size.Y*0.5+0.08
+    local spawn=Vector3.new(ground.X,ground.Y+standingHeight,ground.Z)
+    context.WorldService:LoadAroundTile(hub.X,hub.Y)
     root.Anchored=true
     root.CFrame=CFrame.new(spawn)
     root.AssemblyLinearVelocity=Vector3.zero
-    task.wait(0.12)
-    if root.Parent then root.Anchored=false end
+    task.wait(0.18)
+    if root.Parent then
+        root.CFrame=CFrame.new(spawn)
+        root.AssemblyLinearVelocity=Vector3.zero
+        root.Anchored=false
+    end
     player:SetAttribute("InExpedition",true)
     player:SetAttribute("WorldSeed",context.WorldService.Seed)
+    humanoid.Died:Connect(function()
+        if player:GetAttribute("VF_RespawnQueued") then return end
+        player:SetAttribute("VF_RespawnQueued",true)
+        task.delay(Players.RespawnTime, function()
+            if player.Parent then
+                player.RespawnLocation=context.WorldService.SpawnLocation
+                player:LoadCharacter()
+            end
+        end)
+    end)
 end
 
 local function onPlayerAdded(player)
     player:SetAttribute("ProfileReady",false)
+    -- Set before the first CharacterAdded; keep it assigned for every automatic respawn.
+    player.RespawnLocation=context.WorldService.SpawnLocation
     player.CharacterAdded:Connect(function(character)
         task.spawn(configureCharacter,player,character)
     end)
@@ -9644,9 +9793,11 @@ local function onPlayerAdded(player)
         player:SetAttribute("BestDepth",profile.BestDepth or 0)
         player:SetAttribute("BestHeight",profile.BestHeight or 0)
         player:SetAttribute("ProfileReady",true)
+        player.RespawnLocation=context.WorldService.SpawnLocation
         context.ProfileService:Send(player)
         notifyRemote:FireClient(player,{Message="Fresh expedition seed generated. The hub and the full dig world are one continuous map.",Kind="Info"})
-        if player.Character then task.spawn(configureCharacter,player,player.Character) end
+        if player.Character then task.spawn(configureCharacter,player,player.Character)
+        else player:LoadCharacter() end
     end)
 end
 
@@ -9760,10 +9911,11 @@ game:BindToClose(function()
 end)
 
 print("[VerticalFrontier] Generated one continuous world. Seed="..tostring(context.WorldService.Seed))
-]]></ProtectedString></Properties><Item class="Folder" referent="RBX_000029"><Properties><string name="Name">Services</string></Properties><Item class="ModuleScript" referent="RBX_000019"><Properties><string name="Name">AssetResolver</string><ProtectedString name="Source"><![CDATA[local ReplicatedStorage = game:GetService("ReplicatedStorage")
+]]></ProtectedString></Properties><Item class="Folder" referent="RBX_000031"><Properties><string name="Name">Services</string></Properties><Item class="ModuleScript" referent="RBX_000020"><Properties><string name="Name">AssetResolver</string><ProtectedString name="Source"><![CDATA[local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Manifest = require(ReplicatedStorage.Shared.AssetManifest)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Uploaded = require(ReplicatedStorage.Shared.UploadedAssetIds)
+local VisualCatalog = require(ReplicatedStorage.Shared.VisualCatalog)
 local AssetService = game:GetService("AssetService")
 
 local AssetResolver = {}
@@ -9818,6 +9970,10 @@ end)
 
 function AssetResolver:GetFaithfulTexture(textureName)
     if not textureName then return nil end
+    if type(textureName)=="string" then
+        if string.match(textureName, "^%d+$") then return "rbxassetid://" .. textureName end
+        if string.match(textureName, "^rbxassetid://%d+$") then return textureName end
+    end
     -- The ID registry is generated from roblox_asset_ids.json and filtered by
     -- upload_state.json. Prefer it over the source manifest's placeholder IDs.
     local resolved=Manifest.TextureFallback[textureName] or textureName
@@ -9869,7 +10025,7 @@ function AssetResolver:GetNautilusModel(modelId)
     return loaded
 end
 
-local function decorateModel(model,attributes)
+local function decorateModel(model,attributes,visualRule)
     if model:IsA("Model") then
         for key,value in pairs(attributes or {}) do model:SetAttribute(key,value) end
     end
@@ -9883,16 +10039,27 @@ local function decorateModel(model,attributes)
         part.CanCollide=false
         part.CanTouch=false
         part.CanQuery=false
-        part.CastShadow=true
+        part.CastShadow=not (visualRule and visualRule.castShadow==false)
         part.Massless=true
-        -- Nautilus GLBs may contain alpha-cutout foliage/grass textures.
-        -- PNG alpha is carried inside the image; SurfaceAppearance must interpret it as transparency.
         if part:IsA("MeshPart") then
             local surface=part:FindFirstChildOfClass("SurfaceAppearance")
+            local textureId=part.TextureID
+            -- Imported GLBs often declare OPAQUE even when their embedded PNG is RGBA.
+            -- Honour the alpha channel on all model materials; opaque textures remain opaque.
+            if not surface and validAssetId(textureId) then
+                surface=Instance.new("SurfaceAppearance")
+                pcall(function() surface.ColorMap=textureId end)
+                surface.Parent=part
+            end
             if surface then
                 pcall(function() surface.AlphaMode=Enum.AlphaMode.Transparency end)
                 pcall(function() surface.ResampleMode=Enum.ResamplerMode.Pixelated end)
+                pcall(function() part.DoubleSided=true end)
             end
+        end
+        if visualRule and visualRule.tint then
+            local tint=visualRule.tint
+            if type(tint)=="table" and #tint>=3 then part.Color=Color3.new(tint[1],tint[2],tint[3]) end
         end
         for key,value in pairs(attributes or {}) do part:SetAttribute(key,value) end
     end
@@ -9956,28 +10123,52 @@ function AssetResolver:CreateCube(parent,blockId,x,y,tileSize,blockDef,visualZ)
     return part
 end
 
-function AssetResolver:CreateWall(parent,wallId,x,y,tileSize,backgroundZ)
-    local textureName=({
-        CaveWall="stone_bricks",StoneWall="stone",DirtWall="dirt",
-        SandstoneWall="sandstone",MossWall="moss_block",DungeonWall="gilded_blackstone",
-        AncientBrickWall="gilded_blackstone",RootwoodBrickWall="mossy_stone_bricks",
-        CrystalBrickWall="calcite",JungleBrickWall="mossy_stone_bricks",MossyBrickWall="mossy_stone_bricks",
-        SkyBrickWall="calcite",CinderBrickWall="blackstone",IceWall="packed_ice",CinderWall="blackstone",
-    })[wallId] or "stone_bricks"
+function AssetResolver:CreateWall(parent,wallId,x,y,tileSize,backgroundZ,category,depthFactor)
+    if type(wallId)=="table" then wallId=wallId[1] end
+    if wallId==nil or wallId==false or category=="sky" then return nil end
+    depthFactor=math.clamp(tonumber(depthFactor) or 0,0,1)
+
+    local oldMap={
+        CaveWall="stone_bricks", StoneWall="stone", DirtWall="dirt",
+        SandstoneWall="sandstone", MossWall="moss_block",
+        DungeonWall="gilded_blackstone", AncientBrickWall="gilded_blackstone",
+        RootwoodBrickWall="mossy_stone_bricks", CrystalBrickWall="calcite",
+        JungleBrickWall="mossy_stone_bricks", MossyBrickWall="mossy_stone_bricks",
+        SkyBrickWall="calcite", CinderBrickWall="blackstone",
+        IceWall="packed_ice", CinderWall="blackstone",
+    }
+    local textureName=oldMap[wallId] or wallId
+    local generic={stone=true,tuff=true,stone_bricks=true}
+    if generic[textureName] and (category=="mine" or category=="cave") then
+        if depthFactor<0.12 then textureName="calcite"
+        elseif depthFactor<0.28 then textureName="smooth_stone"
+        elseif depthFactor<0.52 then textureName="stone"
+        elseif depthFactor<0.76 then textureName="cobbled_deepslate"
+        else textureName="deepslate" end
+    end
+
     local part=Instance.new("Part")
     part.Name="Wall_"..tostring(wallId)
     part.Anchored=true
-    part.Size=Vector3.new(tileSize,tileSize,0.3)
+    part.Size=Vector3.new(tileSize,tileSize,0.12)
     part.Position=Vector3.new(x*tileSize,y*tileSize,backgroundZ)
     part.Material=Enum.Material.Slate
-    part.Color=Color3.fromRGB(66,66,72)
-    part.CanCollide=false; part.CanTouch=false; part.CanQuery=false; part.CastShadow=false
+    local light=Color3.fromRGB(237,235,228)
+    local dark=Color3.fromRGB(65,70,78)
+    local tint=light:Lerp(dark,math.clamp(depthFactor*0.9,0,0.9))
+    if category=="cave" then tint=tint:Lerp(Color3.fromRGB(92,99,108),0.12) end
+    part.Color=tint
+    part.CanCollide=false
+    part.CanTouch=false
+    part.CanQuery=false
+    part.CastShadow=false
     local asset=self:GetFaithfulTexture(textureName)
     if asset then
         local decal=Instance.new("Decal")
-        decal.Name="FaithfulWall"
+        decal.Name="DepthGradientWall"
         decal.Face=Enum.NormalId.Back
         decal.Texture=asset
+        decal.Color3=tint
         pcall(function() decal.ResampleMode=Enum.ResamplerMode.Pixelated end)
         decal.Parent=part
     end
@@ -9985,9 +10176,9 @@ function AssetResolver:CreateWall(parent,wallId,x,y,tileSize,backgroundZ)
     return part
 end
 
-
-function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ)
-    -- Use a world-space BillboardGui on an invisible anchor instead of a Decal on a solid Part.
+function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ,visualRule)
+    visualRule=visualRule or {}
+    -- Use a 	-space BillboardGui on an invisible anchor instead of a Decal on a solid Part.
     -- This is important for RGBA / palette-tRNS sprites: transparent pixels must reveal the world,
     -- not the white/colored rectangular face of a backing Part.
     local function makePanel(name,textureName,cellY)
@@ -9995,6 +10186,7 @@ function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ
         anchor.Name=name
         anchor.Anchored=true
         anchor.Size=Vector3.new(0.05,0.05,0.05)
+        -- A sprite in the air cell below a ceiling naturally touches the ceiling at its top edge.
         anchor.Position=Vector3.new(x*tileSize,cellY*tileSize,visualZ)
         anchor.Transparency=1
         anchor.Material=Enum.Material.SmoothPlastic
@@ -10015,7 +10207,7 @@ function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ
             billboard.AlwaysOnTop=false
             billboard.LightInfluence=0.85
             billboard.MaxDistance=0
-            billboard.Size=UDim2.fromScale(tileSize*0.92,tileSize*0.96)
+            billboard.Size=UDim2.fromScale(tileSize*(visualRule.widthTiles or 0.92),tileSize*(visualRule.heightTiles or 0.96))
             billboard.StudsOffsetWorldSpace=Vector3.zero
             billboard.Parent=anchor
 
@@ -10028,6 +10220,7 @@ function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ
             image.Image=asset
             image.ImageColor3=Color3.new(1,1,1)
             image.ImageTransparency=0
+            if blockDef.Door and parent:GetAttribute("DoorOpen")==true then image.Rotation=90 end
             image.ScaleType=Enum.ScaleType.Stretch
             image.ResampleMode=Enum.ResamplerMode.Pixelated
             image.Parent=billboard
@@ -10035,9 +10228,9 @@ function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ
         return anchor
     end
 
-    local bottom=makePanel("Sprite_"..tostring(blockId),blockDef.Texture,y)
-    -- Multi-tile doors and tall plants use a separate upper alpha sprite.
-    local topSprite=blockDef.SpriteTopTexture or (blockDef.Door and blockDef.TopTexture)
+    local bottom=makePanel("Sprite_"..tostring(blockId),visualRule.texture or blockDef.Texture,y)
+    -- A two-block door is assembled from original bottom/top PNG sprites.
+    local topSprite=visualRule.topTexture or blockDef.SpriteTopTexture or (blockDef.Door and blockDef.TopTexture)
     if topSprite then
         makePanel("Sprite_"..tostring(blockId).."_Top",topSprite,y+1)
     end
@@ -10045,33 +10238,69 @@ function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ
 end
 
 function AssetResolver:CreateVisual(parent,blockId,x,y,tileSize,blockDef,visualZ)
-    local modelId=blockDef.AssetModel
-    if not modelId and blockDef.Texture and Manifest.NautilusModels[blockDef.Texture] then
-        modelId=blockDef.Texture
+    local catalogEntry=VisualCatalog.Blocks and VisualCatalog.Blocks[blockId]
+    local visualRule=catalogEntry and catalogEntry.visual or {}
+    local resolved=table.clone(blockDef)
+
+    if visualRule.id then resolved.AssetModel=visualRule.id end
+    if visualRule.texture then resolved.Texture=visualRule.texture end
+    if visualRule.topTexture then resolved.SpriteTopTexture=visualRule.topTexture end
+    if resolved.Sprite and visualRule.alpha==nil then
+        visualRule=table.clone(visualRule)
+        visualRule.alpha="transparency"
+        visualRule.castShadow=false
+    end
+    if visualRule.type=="sprite" then
+        resolved.Sprite=true
+        return self:CreateSprite(parent,blockId,x,y,tileSize,resolved,visualZ,visualRule),false
+    elseif visualRule.type=="cube" then
+        return self:CreateCube(parent,blockId,x,y,tileSize,resolved,visualZ),false
+    end
+
+    local modelId=resolved.AssetModel
+    if not modelId and resolved.Texture and Manifest.NautilusModels[resolved.Texture] then
+        modelId=resolved.Texture
     end
     local template=self:GetNautilusModel(modelId)
     if template then
         local clone=template:Clone()
         clone.Name="Visual_"..blockId
         clone.Parent=parent
-        decorateModel(clone,{GridX=x,GridY=y,BlockId=blockId,AssetModel=modelId})
+        decorateModel(clone,{GridX=x,GridY=y,BlockId=blockId,AssetModel=modelId},visualRule)
         local target=Vector3.new(x*tileSize,y*tileSize,visualZ)
+        local yaw=visualRule.yaw or resolved.SideViewYaw or (blockId=="Ladder" and -90) or 0
+        local facing=CFrame.Angles(0,math.rad(yaw),0)
+
         if clone:IsA("Model") then
-            -- Nautilus GLBs were exported at 6 studs per Minecraft block. Resize to this game's current tile scale.
             pcall(function() clone:ScaleTo(tileSize/6) end)
             local pivot=clone:GetPivot()
-            local bounds=clone:GetBoundingBox()
-            clone:PivotTo(pivot+(target-bounds.Position))
+            local rotation=pivot-pivot.Position
+            clone:PivotTo(CFrame.new(target)*facing*rotation)
+            local bounds,boundsSize=clone:GetBoundingBox()
+            local targetY=target.Y
+            if visualRule.align=="floor" then
+                targetY=target.Y-tileSize*0.5+boundsSize.Y*0.5
+            elseif visualRule.align=="ceiling" then
+                targetY=target.Y+tileSize*0.5-boundsSize.Y*0.5
+            end
+            clone:PivotTo(clone:GetPivot()+Vector3.new(0,targetY-bounds.Position.Y,0))
         else
             clone.Size=clone.Size*(tileSize/6)
-            clone.CFrame=CFrame.new(target)*clone.CFrame.Rotation
+            clone.CFrame=CFrame.new(target)*facing*clone.CFrame.Rotation
+            local targetY=target.Y
+            if visualRule.align=="floor" then
+                targetY=target.Y-tileSize*0.5+clone.Size.Y*0.5
+            elseif visualRule.align=="ceiling" then
+                targetY=target.Y+tileSize*0.5-clone.Size.Y*0.5
+            end
+            clone.Position=Vector3.new(clone.Position.X,targetY,clone.Position.Z)
         end
         return clone,true
     end
-    if blockDef.Sprite then
-        return self:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ),false
+    if resolved.Sprite then
+        return self:CreateSprite(parent,blockId,x,y,tileSize,resolved,visualZ,visualRule),false
     end
-    return self:CreateCube(parent,blockId,x,y,tileSize,blockDef,visualZ),false
+    return self:CreateCube(parent,blockId,x,y,tileSize,resolved,visualZ),false
 end
 
 function AssetResolver:ApplyFaithfulOverride(model,modelId)
@@ -10151,7 +10380,7 @@ function AssetResolver:GetEntityTexture(name)
 end
 
 return AssetResolver
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000020"><Properties><string name="Name">CombatService</string><ProtectedString name="Source"><![CDATA[local ReplicatedStorage=game:GetService("ReplicatedStorage")
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000021"><Properties><string name="Name">CombatService</string><ProtectedString name="Source"><![CDATA[local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Config=require(ReplicatedStorage.Shared.Config)
 local Items=require(ReplicatedStorage.Shared.ItemCatalog).Items
 local CombatService={}
@@ -10181,7 +10410,7 @@ function CombatService:Attack(player,enemyId)
 end
 
 return CombatService
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000021"><Properties><string name="Name">CraftingService</string><ProtectedString name="Source"><![CDATA[local ReplicatedStorage=game:GetService("ReplicatedStorage")
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000022"><Properties><string name="Name">CraftingService</string><ProtectedString name="Source"><![CDATA[local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Catalog=require(ReplicatedStorage.Shared.ItemCatalog)
 local CraftingService={}
 CraftingService.__index=CraftingService
@@ -10211,7 +10440,7 @@ function CraftingService:Craft(player,itemId)
 end
 
 return CraftingService
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000022"><Properties><string name="Name">EnemyService</string><ProtectedString name="Source"><![CDATA[local Players=game:GetService("Players")
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000023"><Properties><string name="Name">EnemyService</string><ProtectedString name="Source"><![CDATA[local Players=game:GetService("Players")
 local Workspace=game:GetService("Workspace")
 local RunService=game:GetService("RunService")
 local Debris=game:GetService("Debris")
@@ -10244,6 +10473,10 @@ local BossDefs={
     PrismSeer={Name="Prism Seer",Health=590,Speed=10.4,Jump=38,Damage=23,Color=Color3.fromRGB(147,131,222),Size=Vector3.new(6.6,6.8,2.0),Loot={HollowCrystal=8,AncientShard=2},Fly=false,Sprite="warden",ProjectileCount=4,ProjectileSpread=0.42,ProjectileSpeed=31,ProjectileTexture="enchanted_hit"},
     ThornMatriarch={Name="Thorn Matriarch",Health=720,Speed=9.6,Jump=54,Damage=25,Color=Color3.fromRGB(83,143,82),Size=Vector3.new(8.5,8,2.3),Loot={RootBark=16,TempleFragment=2},Fly=false,Sprite="spider",ProjectileCount=3,ProjectileSpread=0.26,ProjectileSpeed=27,ProjectileTexture="cherry_0"},
     MireOracle={Name="Mire Oracle",Health=650,Speed=9.2,Jump=30,Damage=21,Color=Color3.fromRGB(82,174,157),Size=Vector3.new(6.8,6.2,2.0),Loot={SkyBloom=12,TempleFragment=2},Fly=false,Sprite="axolotl_wild",ProjectileCount=3,ProjectileSpread=0.28,ProjectileSpeed=24,ProjectileTexture="bubble"},
+    SporeMatron={Name="Spore Matron",Health=640,Speed=8.8,Jump=34,Damage=22,Color=Color3.fromRGB(157,111,178),Size=Vector3.new(7.5,7.2,2.1),Loot={MushroomSpore=16,AncientShard=2},Fly=false,Sprite="spider",ProjectileCount=4,ProjectileSpread=0.35,ProjectileSpeed=25,ProjectileTexture="generic_0"},
+    VineStalker={Name="Vine Stalker",Health=690,Speed=11.4,Jump=50,Damage=24,Color=Color3.fromRGB(73,132,79),Size=Vector3.new(8,7.5,2.2),Loot={JungleFiber=14,RootBark=8},Fly=false,Sprite="spider",ProjectileCount=3,ProjectileSpread=0.3,ProjectileSpeed=28,ProjectileTexture="cherry_0"},
+    ToxicAlchemist={Name="Toxic Alchemist",Health=710,Speed=9.4,Jump=36,Damage=26,Color=Color3.fromRGB(126,171,89),Size=Vector3.new(6.8,7.4,2.0),Loot={ToxicSample=16,CinderShard=4},Fly=false,Sprite="witch",ProjectileCount=4,ProjectileSpread=0.4,ProjectileSpeed=27,ProjectileTexture="bubble"},
+    AshenGuardian={Name="Ashen Guardian",Health=790,Speed=10.2,Jump=48,Damage=29,Color=Color3.fromRGB(103,91,92),Size=Vector3.new(8.8,9.0,2.4),Loot={AncientShard=4,HollowCrystal=3},Fly=false,Sprite="stray",ProjectileCount=4,ProjectileSpread=0.32,ProjectileSpeed=34,ProjectileTexture="flame"},
 }
 
 local function addNameplate(root,text,isBoss)
@@ -10711,7 +10944,66 @@ function EnemyService:RemovePlayer(player)
 end
 
 return EnemyService
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000023"><Properties><string name="Name">MiningService</string><ProtectedString name="Source"><![CDATA[local ReplicatedStorage=game:GetService("ReplicatedStorage")
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000024"><Properties><string name="Name">LootService</string><ProtectedString name="Source"><![CDATA[-- Dungeon container loot is separated from world generation and barrel visuals.
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local Items=require(ReplicatedStorage.Shared.ItemCatalog).Items
+
+local LootService={}
+LootService.__index=LootService
+
+local RARITY={
+    BarrelCommon={Rolls={2,3},RareBonus=0.00,Multiplier=1.0},
+    BarrelUncommon={Rolls={3,4},RareBonus=0.06,Multiplier=1.1},
+    BarrelRare={Rolls={4,5},RareBonus=0.14,Multiplier=1.25},
+    BarrelEpic={Rolls={5,6},RareBonus=0.26,Multiplier=1.5},
+}
+
+local BASE_POOL={"Coal","CopperOre","Wood","Fiber","SlimeGel"}
+local MID_POOL={"IronOre","Coal","CopperOre","RootBark","CanopyFiber"}
+local DEEP_POOL={"GoldOre","IronOre","CinderShard","AncientShard","RootBark"}
+local HELL_POOL={"CinderShard","HollowCrystal","AncientShard","GoldOre","Coal"}
+local SKY_POOL={"Cloudstone","SkyBloom","TempleFragment","CanopyFiber","HollowCrystal"}
+
+local function choose(rng,pool)
+    return pool[rng:NextInteger(1,#pool)]
+end
+
+function LootService.new(context)
+    return setmetatable({Context=context},LootService)
+end
+
+function LootService:OpenDungeonBarrel(player,x,y,barrelId,biome,depth,worldSeed)
+    local rarity=RARITY[barrelId] or RARITY.BarrelCommon
+    local rng=Random.new((worldSeed or 1)+x*7919+y*104729+(player.UserId%65521))
+    local pool
+    if depth>=175 then pool=HELL_POOL
+    elseif depth>=125 then pool=DEEP_POOL
+    elseif depth>=70 then pool=MID_POOL
+    else pool=BASE_POOL end
+    if biome=="Mushroom" and depth<130 then pool={"MushroomSpore","Fiber","RootBark","Coal"} end
+    if biome=="Toxic" and depth>=60 then pool={"ToxicSample","IronOre","CinderShard","Coal","HollowCrystal"} end
+    if biome=="Jungle" then pool={"JungleFiber","CanopyFiber","RootBark","IronOre","SlimeGel"} end
+    if depth<35 and rng:NextNumber()<0.18 then pool={"Apple","Bread","SweetBerries","Carrot","Wheat"} end
+    if rng:NextNumber()<rarity.RareBonus then pool={"GoldOre","CinderShard","AncientShard","HollowCrystal","TempleFragment","Cloudstone"} end
+
+    local rolls=rng:NextInteger(rarity.Rolls[1],rarity.Rolls[2])
+    local grants={}
+    for _=1,rolls do
+        local itemId=choose(rng,pool)
+        if Items[itemId] then
+            local amount=(itemId=="AncientShard" or itemId=="HollowCrystal" or itemId=="TempleFragment" or itemId=="Cloudstone") and 1
+                or math.max(1,math.floor(rng:NextInteger(1,3)*rarity.Multiplier))
+            grants[itemId]=(grants[itemId] or 0)+amount
+        end
+    end
+    for itemId,amount in pairs(grants) do self.Context.ProfileService:AddItem(player,itemId,amount) end
+    self.Context.ProfileService:Notify(player,"Dungeon barrel searched: "..barrelId:gsub("Barrel",""):lower().." cache.", "Success")
+    self.Context.ProfileService:Send(player)
+    return grants
+end
+
+return LootService
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000025"><Properties><string name="Name">MiningService</string><ProtectedString name="Source"><![CDATA[local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Config=require(ReplicatedStorage.Shared.Config)
 local Blocks=require(ReplicatedStorage.Shared.BlockCatalog)
 local Items=require(ReplicatedStorage.Shared.ItemCatalog).Items
@@ -10747,7 +11039,7 @@ function MiningService:Mine(player,x,y)
     local blockId=world:GetTile(x,y)
     if not blockId then return false end
     local def=Blocks[blockId]
-    if not def or blockId=="Bedrock" or def.Liquid then return false end
+    if not def or blockId=="Bedrock" or def.Liquid or def.Decorative then return false end
     local power=self:GetPickPower(player)
     if power<(def.MinPick or 0) then
         self.Context.ProfileService:Notify(player,"Your pickaxe is not strong enough for "..def.Name,"Warning")
@@ -10802,7 +11094,7 @@ function MiningService:RemovePlayer(player)
 end
 
 return MiningService
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000024"><Properties><string name="Name">MobilityService</string><ProtectedString name="Source"><![CDATA[local Players=game:GetService("Players")
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000026"><Properties><string name="Name">MobilityService</string><ProtectedString name="Source"><![CDATA[local Players=game:GetService("Players")
 local Workspace=game:GetService("Workspace")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Config=require(ReplicatedStorage.Shared.Config)
@@ -10904,7 +11196,7 @@ function MobilityService:RemovePlayer(player)
 end
 
 return MobilityService
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000025"><Properties><string name="Name">ProfileService</string><ProtectedString name="Source"><![CDATA[local DataStoreService=game:GetService("DataStoreService")
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000027"><Properties><string name="Name">ProfileService</string><ProtectedString name="Source"><![CDATA[local DataStoreService=game:GetService("DataStoreService")
 local Players=game:GetService("Players")
 local ProfileService={}
 ProfileService.__index=ProfileService
@@ -11013,6 +11305,26 @@ function ProfileService:UseItem(player,itemId)
     local Items=require(game:GetService("ReplicatedStorage").Shared.ItemCatalog).Items
     local def=Items[itemId]
     if not def or def.Type~="Consumable" then return false end
+
+    if def.UseEffect=="Dynamite" then
+        local character=player.Character
+        local root=character and character:FindFirstChild("HumanoidRootPart")
+        local world=self.Context.WorldService
+        if not root or not world then return false end
+        local x,y=world:WorldToTile(root.Position)
+        y=math.max(1,y-1)
+        local removed=world:ExplodeAt(x,y,def.Radius or 5,def.WallPower or 3)
+        if removed<=0 then
+            self:Notify(player,"There is nothing breakable in the blast area.","Info")
+            return false
+        end
+        profile.Inventory[itemId]-=1
+        if profile.Inventory[itemId]<=0 then profile.Inventory[itemId]=nil end
+        self:Notify(player,"Dynamite cleared foreground blocks and background walls.","Success")
+        self:Send(player)
+        return true
+    end
+
     local character=player.Character
     local humanoid=character and character:FindFirstChildOfClass("Humanoid")
     if not humanoid or humanoid.Health<=0 or humanoid.Health>=humanoid.MaxHealth then
@@ -11064,7 +11376,7 @@ function ProfileService:Remove(player)
 end
 
 return ProfileService
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000026"><Properties><string name="Name">QuestService</string><ProtectedString name="Source"><![CDATA[local Config=require(game:GetService("ReplicatedStorage").Shared.Config)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000028"><Properties><string name="Name">QuestService</string><ProtectedString name="Source"><![CDATA[local Config=require(game:GetService("ReplicatedStorage").Shared.Config)
 local QuestService={}
 QuestService.__index=QuestService
 
@@ -11176,18 +11488,82 @@ function QuestService:GetSnapshot(player)
 end
 
 return QuestService
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000027"><Properties><string name="Name">WorldGenerator</string><ProtectedString name="Source"><![CDATA[-- Procedural vertical sandbox generation. Original multi-pass algorithm inspired by
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000029"><Properties><string name="Name">WorldGenerator</string><ProtectedString name="Source"><![CDATA[-- Procedural vertical sandbox generation. Original multi-pass algorithm inspired by
 -- the broad strata/biome/cave/ore/sky-island structure of side-view sandbox worlds.
 -- X = horizontal tiles, Y = vertical tiles, tile origin is the centre of a cell.
+--
+-- This revision adds:
+--   * 3-layer background walls: Walls[x][y] = { near, mid, far }
+--   * WallCategories[x][y] = "sky" | "mine" | "cave" | "structure"
+--   * Fixed hub village at Config.World.SpawnX (HUB_X)
+--   * No procedural lobby/gallery footprint; hub is part of the generated world
+--   * Cave variety: random holes, small/large worms, 3D noise caves, shafts, crypts
+--   * Sky islands above SKY_WALL_Y with TerrariaFlyingIslands-style shape
+
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Blocks = require(ReplicatedStorage.Shared.BlockCatalog)
+local VisualCatalog = require(ReplicatedStorage.Shared.VisualCatalog)
 local okPools, WorldAssetPools = pcall(require, ReplicatedStorage.Shared.WorldAssetPools)
 if not okPools or type(WorldAssetPools) ~= "table" then WorldAssetPools = {} end
 local WorldGenerator = {}
 local W, H = Config.World.Width, Config.World.Height
 
+--==========================================================================
+-- CONSTANTS
+--==========================================================================
+local WALL_LAYERS = 3
+local WALL_NONE = false
+
+local HUB_X = Config.World.SpawnX or math.clamp(math.floor(W * 0.22), 60, W - 60)
+local HUB_HALF_WIDTH = 20
+local HUB_SURFACE_TARGET = 228
+
+local SKY_WALL_Y = 246
+local MINE_DEEP_Y = 72
+
+--==========================================================================
+-- WALL PALETTES (near, mid, far)
+--==========================================================================
+local BiomeWallPalette = {
+    OceanEdge = {"cobblestone", "stone",             "tuff"},
+    Frost     = {"packed_ice",  "ice",               "stone"},
+    Rootwood  = {"dirt",        "rooted_dirt",       "stone"},
+    Sunscar   = {"sandstone",   "cut_sandstone",     "red_sandstone"},
+    Verdant   = {"moss_block",  "mossy_cobblestone", "stone"},
+    Glowfen   = {"mossy_stone_bricks", "mossy_cobblestone", "tuff"},
+    Mushroom  = {"mycelium_side", "mushroom_stem", "mossy_stone_bricks"},
+    Jungle    = {"moss_block", "jungle_planks", "rooted_dirt"},
+    Toxic     = {"mud", "mossy_stone_bricks", "deepslate"},
+    Cinder    = {"basalt_side", "blackstone", "deepslate"},
+    Ashlands  = {"blackstone",  "tuff",              "deepslate"},
+}
+local DeepWallPalette = {"deepslate", "cobbled_deepslate", "deepslate"}
+
+WorldGenerator.WallAliases = {
+    StoneWall     = "stone",
+    DirtWall      = "dirt",
+    CaveWall      = "tuff",
+    SandstoneWall = "sandstone",
+    MossWall      = "moss_block",
+    IceWall       = "packed_ice",
+    CinderWall    = "netherrack",
+}
+
+--==========================================================================
+-- UTILITIES
+--==========================================================================
 local function clamp(v, lo, hi) return math.max(lo, math.min(hi, v)) end
+
+local function wallTextureApproved(wallId)
+    if WorldAssetPools.Generated ~= true then return true end
+    if WorldAssetPools.WallTextures and WorldAssetPools.WallTextures[wallId] == true then return true end
+    if WorldAssetPools.BlockTextures then
+        local alias = WorldGenerator.WallAliases[wallId] or wallId
+        return WorldAssetPools.BlockTextures[alias] == true
+    end
+    return true
+end
 
 local function textureApproved(textureName)
     if WorldAssetPools.Generated ~= true then return true end
@@ -11202,30 +11578,39 @@ end
 local function blockUsable(blockId)
     local def = Blocks[blockId]
     if not def then return false end
-    -- Models are often keyed by their vanilla block ID, while a few game blocks
-    -- explicitly set AssetModel. Check both forms so a valid GLB can be used even
-    -- if its associated flat texture is pending moderation.
-    local modelId=def.AssetModel or def.Texture
+    local modelId = def.AssetModel or def.Texture
     if modelApproved(modelId) then return true end
     if def.Texture == nil then return true end
-    -- Multi-face blocks are usable when at least one approved face texture exists;
-    -- missing faces fall back to their base face/color and cannot suppress the block.
-    local textureKeys={def.Texture,def.TopTexture,def.SideTexture,def.FrontTexture,def.BottomTexture}
-    for _,textureKey in ipairs(textureKeys) do
-        if textureKey and textureApproved(textureKey) then return true end
+    local keys = {def.Texture, def.TopTexture, def.SideTexture, def.FrontTexture, def.BottomTexture}
+    for _, k in ipairs(keys) do
+        if k and textureApproved(k) then return true end
     end
     return false
 end
 
-local function biomeAt(x)
+local BIOME_BANDS = {
+    {"Frost",36,110},{"Rootwood",111,190},{"Mushroom",191,270},
+    {"Sunscar",271,350},{"Verdant",351,430},{"Jungle",431,510},
+    {"Glowfen",511,590},{"Toxic",591,670},{"Cinder",671,750},{"Ashlands",751,W-25},
+}
+
+local function biomeAt(x,seed)
     if x < 24 or x >= W - 24 then return "OceanEdge" end
-    if x >= 36 and x <= 137 then return "Frost" end
-    if x >= 138 and x <= 289 then return "Rootwood" end
-    if x >= 290 and x <= 405 then return "Sunscar" end
-    if x >= 406 and x <= 559 then return "Verdant" end
-    if x >= 560 and x <= 697 then return "Glowfen" end
-    if x >= 698 and x <= 780 then return "Cinder" end
-    return "Ashlands"
+    local selected=BIOME_BANDS[#BIOME_BANDS][1]
+    for index,band in ipairs(BIOME_BANDS) do
+        if x>=band[2] and x<=band[3] then selected=band[1]; break end
+    end
+    -- A noisy 20-tile transition band blends neighboring biome columns without a hard seam.
+    for index=1,#BIOME_BANDS-1 do
+        local left,right=BIOME_BANDS[index],BIOME_BANDS[index+1]
+        local boundary=left[3]
+        if math.abs(x-boundary)<=10 then
+            local t=clamp((x-(boundary-10))/20,0,1)
+            local noise=(math.noise(x*0.13,(seed or 0)*0.001,index*2.7)+1)*0.5
+            return noise<t and right[1] or left[1]
+        end
+    end
+    return selected
 end
 
 local function makeGrid()
@@ -11234,668 +11619,1409 @@ local function makeGrid()
     return grid
 end
 
+local function makeWallGrid()
+    local grid = table.create(W)
+    for x = 1, W do
+        local col = table.create(H)
+        for y = 1, H do col[y] = {WALL_NONE, WALL_NONE, WALL_NONE} end
+        grid[x] = col
+    end
+    return grid
+end
+
+--==========================================================================
+-- EXPORTED DYNAMITE API
+--==========================================================================
+function WorldGenerator.CarveBackground(world, x, y, strength)
+    if not world or not world.Walls then return 0 end
+    if x < 0 or x >= W or y < 0 or y >= H then return 0 end
+    local w = world.Walls[x + 1][y + 1]
+    if not w or type(w) ~= "table" then return 0 end
+    strength = math.clamp(strength or 1, 1, WALL_LAYERS)
+    local carved = 0
+    for i = 1, strength do
+        if w[i] then w[i] = WALL_NONE; carved += 1 end
+    end
+    return carved
+end
+
+function WorldGenerator.GetWallDepth(world, x, y)
+    if not world or not world.Walls then return 0 end
+    if x < 0 or x >= W or y < 0 or y >= H then return 0 end
+    local w = world.Walls[x + 1][y + 1]
+    if not w or type(w) ~= "table" then return w and 1 or 0 end
+    local n = 0
+    for i = 1, WALL_LAYERS do if w[i] then n += 1 end end
+    return n
+end
+
+--==========================================================================
+-- MAIN GENERATOR
+--==========================================================================
 function WorldGenerator.Generate(seed)
     local rng = Random.new(seed)
-    local tiles, walls = makeGrid(), makeGrid()
+    local tiles = makeGrid()
+    local walls = makeWallGrid()
+    local wallCategories = makeGrid()
     local surface, biomes = table.create(W), table.create(W)
-    local markers = {Bosses={}, Stations={}, Galleries={}, SpecialRooms={}, DungeonEntrances={}, SurfaceSettlements={}}
-    local meta = {Seed=seed, Width=W, Height=H, TileSize=Config.TileSize, TerrariaSmallScale=0.2}
+    local markers = {
+        Bosses = {}, Stations = {}, SpecialRooms = {},
+        DungeonEntrances = {}, SurfaceSettlements = {}, Crypts = {},
+        VillageHouses = {}, Villages = {}, LootContainers = {}, FluidSources = {}, Decor = {}, ReservedZones = {},
+    }
 
-    local function inBounds(x,y) return x >= 0 and x < W and y >= 0 and y < H end
-    local function get(x,y)
-        if not inBounds(x,y) then return nil end
-        return tiles[x+1][y+1]
+    local hubLeft = HUB_X - HUB_HALF_WIDTH
+    local hubRight = HUB_X + HUB_HALF_WIDTH
+
+    local meta = {
+        Seed = seed, Width = W, Height = H, TileSize = Config.TileSize,
+        TerrariaSmallScale = 0.2, WallLayers = WALL_LAYERS,
+        HubX = HUB_X, HubSurface = HUB_SURFACE_TARGET,
+        SkyWallY = SKY_WALL_Y, MineDeepY = MINE_DEEP_Y,
+    }
+
+    local function inBounds(x, y) return x >= 0 and x < W and y >= 0 and y < H end
+    local function get(x, y)
+        if not inBounds(x, y) then return nil end
+        return tiles[x + 1][y + 1]
     end
-    local function set(x,y,id)
-        if inBounds(x,y) then tiles[x+1][y+1] = id; return true end
+    local function set(x, y, id)
+        if inBounds(x, y) then
+            if type(id)=="string" then
+                id=(VisualCatalog.GenerationAliases and VisualCatalog.GenerationAliases[id]) or id
+            end
+            tiles[x + 1][y + 1] = id
+            return true
+        end
         return false
     end
-    local function setWall(x,y,id)
-        if inBounds(x,y) then walls[x+1][y+1] = id end
+
+    local function setWallLayers(x, y, near, mid, far)
+        if not inBounds(x, y) then return end
+        local w = walls[x + 1][y + 1]
+        if near ~= nil then w[1] = near end
+        if mid ~= nil then w[2] = mid end
+        if far ~= nil then w[3] = far end
     end
-    local function chooseUsable(list, fallback)
-        local available={}
-        for _,id in ipairs(list or {}) do
-            if blockUsable(id) then table.insert(available,id) end
+    local function setWallNear(x, y, id)
+        if not inBounds(x, y) then return end
+        walls[x + 1][y + 1][1] = id
+    end
+    local function clearWalls(x, y)
+        if not inBounds(x, y) then return end
+        local w = walls[x + 1][y + 1]
+        w[1] = WALL_NONE; w[2] = WALL_NONE; w[3] = WALL_NONE
+    end
+    local function getWallNear(x, y)
+        if not inBounds(x, y) then return WALL_NONE end
+        return walls[x + 1][y + 1][1] or WALL_NONE
+    end
+
+    local function addReservedZone(x0, y0, x1, y1, label)
+        markers.ReservedZones[#markers.ReservedZones + 1] = {
+            X0 = math.min(x0, x1), Y0 = math.min(y0, y1),
+            X1 = math.max(x0, x1), Y1 = math.max(y0, y1),
+            Label = label or "zone",
+        }
+    end
+    local function isReserved(x, y)
+        for _, z in ipairs(markers.ReservedZones) do
+            if x >= z.X0 and x <= z.X1 and y >= z.Y0 and y <= z.Y1 then return true end
         end
-        if #available>0 then return available[rng:NextInteger(1,#available)] end
+        return false
+    end
+    local function inHubZone(x)
+        return math.abs(x - HUB_X) <= HUB_HALF_WIDTH
+    end
+
+    local function chooseUsable(list, fallback)
+        local available = {}
+        for _, id in ipairs(list or {}) do
+            if blockUsable(id) then table.insert(available, id) end
+        end
+        if #available > 0 then return available[rng:NextInteger(1, #available)] end
         if fallback and blockUsable(fallback) then return fallback end
         return nil
     end
 
-    local function fillEllipse(cx,cy,rx,ry,id,replaceOnlyAir)
-        rx, ry = math.max(1,rx), math.max(1,ry)
-        for x=math.floor(cx-rx),math.ceil(cx+rx) do
-            for y=math.floor(cy-ry),math.ceil(cy+ry) do
-                if inBounds(x,y) and ((x-cx)^2/(rx*rx) + (y-cy)^2/(ry*ry) <= 1) then
-                    if not replaceOnlyAir or get(x,y) == nil then set(x,y,id) end
+    local function fillEllipse(cx, cy, rx, ry, id, replaceOnlyAir)
+        rx, ry = math.max(1, rx), math.max(1, ry)
+        for x = math.floor(cx - rx), math.ceil(cx + rx) do
+            for y = math.floor(cy - ry), math.ceil(cy + ry) do
+                if inBounds(x, y) and ((x - cx) ^ 2 / (rx * rx) + (y - cy) ^ 2 / (ry * ry) <= 1) then
+                    if not replaceOnlyAir or get(x, y) == nil then set(x, y, id) end
                 end
             end
         end
     end
-    local function carveEllipse(cx,cy,rx,ry,wallId)
-        rx, ry = math.max(1,rx), math.max(1,ry)
-        for x=math.floor(cx-rx),math.ceil(cx+rx) do
-            for y=math.floor(cy-ry),math.ceil(cy+ry) do
-                if inBounds(x,y) and y > Config.World.MinUnderworldY + 2 then
-                    local dx, dy = (x-cx)/rx, (y-cy)/ry
-                    if dx*dx + dy*dy <= 1 and get(x,y) ~= "Bedrock" then
-                        set(x,y,nil)
-                        setWall(x,y,wallId or "CaveWall")
+
+    local function fillFloorPool(cx, cy, rx, ry, maxDepth, fluidId)
+        rx, ry = math.max(1, rx), math.max(1, ry)
+        maxDepth = math.clamp(math.floor(maxDepth or 1), 1, 3)
+        fluidId = fluidId or "Water"
+        local source = nil
+        for ox = -math.ceil(rx), math.ceil(rx) do
+            local nx = ox / rx
+            if math.abs(nx) <= 1 then
+                local x = math.floor(cx + ox)
+                local lowerContour = cy - ry * math.sqrt(math.max(0, 1 - nx * nx))
+                local supportY = math.floor(lowerContour)
+                local scan = 0
+                while inBounds(x, supportY) and get(x, supportY) == nil and scan < 5 do
+                    supportY -= 1
+                    scan += 1
+                end
+                local supportId = get(x, supportY)
+                local supportDef = supportId and Blocks[supportId]
+                if supportDef and supportDef.Solid and not supportDef.Liquid then
+                    local fillHeight = math.max(1, math.floor(maxDepth * (1 - math.abs(nx) * 0.65)))
+                    for dy = 1, fillHeight do
+                        local fluidY = supportY + dy
+                        if inBounds(x, fluidY) and get(x, fluidY) == nil then
+                            set(x, fluidY, fluidId)
+                            if not source then source = {X=x,Y=fluidY,Id=fluidId} end
+                        else
+                            break
+                        end
+                    end
+                end
+            end
+        end
+        if source then markers.FluidSources[#markers.FluidSources+1]=source end
+    end
+
+    local function carveEllipse(cx, cy, rx, ry, wallId, category)
+        rx, ry = math.max(1, rx), math.max(1, ry)
+        local nearId = wallId or "tuff"
+        for x = math.floor(cx - rx), math.ceil(cx + rx) do
+            for y = math.floor(cy - ry), math.ceil(cy + ry) do
+                if inBounds(x, y) and y > Config.World.MinUnderworldY + 2 then
+                    local dx, dy = (x - cx) / rx, (y - cy) / ry
+                    if dx * dx + dy * dy <= 1 and get(x, y) ~= "Bedrock" and not isReserved(x, y) then
+                        set(x, y, nil)
+                        setWallNear(x, y, nearId)
+                        if category then wallCategories[x + 1][y + 1] = category end
                     end
                 end
             end
         end
     end
 
-    -- Pass 1: full vertical strata and biome-dependent surface profile.
-    for x=0,W-1 do
-        local n1=math.noise(x*0.012, seed*0.001, 0)
-        local n2=math.noise(x*0.036, seed*0.002, 8)
-        local n3=math.noise(x*0.083, seed*0.003, 21)
-        local biome=biomeAt(x)
-        local h=math.floor(Config.World.SurfaceBase + n1*10.5 + n2*5.2 + n3*2.4)
-        if biome=="Frost" then h=h+3
-        elseif biome=="Sunscar" then h=h-4
-        elseif biome=="Glowfen" then h=h-2
-        elseif biome=="Cinder" then h=h-7
-        elseif biome=="Ashlands" then h=h-4 end
-        h=clamp(h,166,204)
-        surface[x+1], biomes[x+1] = h, biome
-        for y=0,h do
+    --==========================================================================
+    -- PASS 1: strata + surface + 3-layer walls
+    --==========================================================================
+    for x = 0, W - 1 do
+        local n1 = math.noise(x * 0.012, seed * 0.001, 0)
+        local n2 = math.noise(x * 0.036, seed * 0.002, 8)
+        local n3 = math.noise(x * 0.083, seed * 0.003, 21)
+        local biome = biomeAt(x, seed)
+        local h = math.floor(Config.World.SurfaceBase + n1 * 10.5 + n2 * 5.2 + n3 * 2.4)
+        if biome == "Frost" then h = h + 3
+        elseif biome == "Sunscar" then h = h - 4
+        elseif biome == "Glowfen" or biome == "Mushroom" then h = h - 2
+        elseif biome == "Toxic" then h = h - 5
+        elseif biome == "Cinder" then h = h - 7
+        elseif biome == "Ashlands" then h = h - 4 end
+        h = clamp(h, 202, 244)
+        surface[x + 1], biomes[x + 1] = h, biome
+
+        local pal = BiomeWallPalette[biome] or BiomeWallPalette.OceanEdge
+        local nearPal, midPal, farPal = pal[1], pal[2], pal[3]
+
+        for y = 0, h do
             local id
-            if y==0 then id="Bedrock"
-            elseif y<=7 then id=(biome=="Cinder" or biome=="Ashlands") and "Obsidian" or "Cinderstone"
-            elseif y<=24 then id=(biome=="Cinder" or biome=="Ashlands") and "Cinderstone" or "Stone"
-            elseif y<=58 then id="DeepStone"
-            elseif y<=h-78 then id="Stone"
-            elseif y<=h-16 then
-                if biome=="Sunscar" then id="Sandstone"
-                elseif biome=="Frost" then id="Snow"
-                elseif biome=="Glowfen" then id="MossStone"
-                elseif biome=="Cinder" or biome=="Ashlands" then id="Cinderstone"
-                else id="Dirt" end
-            elseif y<h then
-                if biome=="Sunscar" then id="Sand"
-                elseif biome=="Frost" then id="Snow"
-                elseif biome=="Glowfen" then id="MossStone"
-                elseif biome=="Cinder" or biome=="Ashlands" then id="Cinderstone"
-                else id="Dirt" end
+            if y == 0 then id = "Bedrock"
+            elseif y <= (Config.World.HellTopY or 34) then id = "Hellstone"
+            elseif y <= 58 then id = "DeepStone"
+            elseif y <= h - 78 then id = "Stone"
+            elseif y <= h - 16 then
+                if biome == "Sunscar" then id = "Sandstone"
+                elseif biome == "Frost" then id = "Snow"
+                elseif biome == "Glowfen" then id = "MossStone"
+                elseif biome == "Mushroom" then id = "Mycelium"
+                elseif biome == "Toxic" then id = "ToxicMud"
+                elseif biome == "Jungle" then id = "JungleGrass"
+                elseif biome == "Cinder" or biome == "Ashlands" then id = "Cinderstone"
+                else id = "Dirt" end
+            elseif y < h then
+                if biome == "Sunscar" then id = "Sand"
+                elseif biome == "Frost" then id = "Snow"
+                elseif biome == "Glowfen" then id = "MossStone"
+                elseif biome == "Mushroom" then id = "Mycelium"
+                elseif biome == "Toxic" then id = "ToxicMud"
+                elseif biome == "Jungle" then id = "JungleGrass"
+                elseif biome == "Cinder" or biome == "Ashlands" then id = "Cinderstone"
+                else id = "Dirt" end
             else
-                if biome=="Sunscar" then id="Sand"
-                elseif biome=="Frost" then id="SnowGrass"
-                elseif biome=="Glowfen" then id="MossStone"
-                elseif biome=="Cinder" or biome=="Ashlands" then id="Cinderstone"
-                else id="Grass" end
+                if biome == "Sunscar" then id = "Sand"
+                elseif biome == "Frost" then id = "SnowGrass"
+                elseif biome == "Glowfen" then id = "MossStone"
+                elseif biome == "Mushroom" then id = "Mycelium"
+                elseif biome == "Toxic" then id = "ToxicMud"
+                elseif biome == "Jungle" then id = "JungleGrass"
+                elseif biome == "Cinder" or biome == "Ashlands" then id = "Cinderstone"
+                else id = "Grass" end
             end
-            set(x,y,id)
-            if y<=h-2 then
-                local wallId="StoneWall"
-                if y>h-22 then wallId="DirtWall" end
-                if biome=="Sunscar" then wallId="SandstoneWall"
-                elseif biome=="Glowfen" then wallId="MossWall"
-                elseif biome=="Frost" then wallId="IceWall"
-                elseif biome=="Cinder" or biome=="Ashlands" then wallId="CinderWall" end
-                setWall(x,y,wallId)
+            set(x, y, id)
+
+            if y <= h - 2 then
+                if y <= 58 then
+                    setWallLayers(x, y, DeepWallPalette[1], DeepWallPalette[1], DeepWallPalette[1])
+                else
+                    local depthBelowSurface = h - y
+                    local wallId
+                    if depthBelowSurface <= 12 then wallId = nearPal
+                    elseif depthBelowSurface <= 32 then wallId = "calcite"
+                    elseif depthBelowSurface <= 58 then wallId = "smooth_stone"
+                    elseif depthBelowSurface <= 92 then wallId = "stone"
+                    elseif depthBelowSurface <= 126 then wallId = "cobbled_deepslate"
+                    else wallId = "deepslate" end
+                    setWallLayers(x, y, wallId, wallId, wallId)
+                end
+                -- Only underground gets mine/cave category (above surface handled below)
+                if y > MINE_DEEP_Y then
+                    wallCategories[x + 1][y + 1] = "mine"
+                else
+                    wallCategories[x + 1][y + 1] = "cave"
+                end
             end
+        end
+        -- Open sky has no block wall. A biome image plane is rendered behind the world instead.
+        for y = h + 1, H - 1 do
+            wallCategories[x + 1][y + 1] = "sky"
         end
     end
 
-    -- Reserve a gentle low ridge/valley close to the hub so the guaranteed sky route
-    -- always reaches the Cloud Reach height threshold regardless of the random seed.
-    local ascentX=Config.World.SpawnX-9
-    for dx=-4,4 do
-        local x=ascentX+dx
-        local oldSurface=surface[x+1]
-        local targetSurface=190+math.abs(dx)*2
-        if oldSurface>targetSurface then
-            for y=targetSurface+1,oldSurface do
-                set(x,y,nil)
-                setWall(x,y,nil)
+    --==========================================================================
+    -- PASS 2: reserve the hub and biome villages before carvers
+    --==========================================================================
+    -- Hub
+    for x = hubLeft, hubRight do
+        if x >= 0 and x < W then
+            local oldH = surface[x + 1]
+            local biome = biomes[x + 1]
+            local pal = BiomeWallPalette[biome] or BiomeWallPalette.OceanEdge
+            if oldH > HUB_SURFACE_TARGET then
+                for y = HUB_SURFACE_TARGET + 1, oldH do
+                    set(x, y, nil)
+                    clearWalls(x, y)
+                end
+            elseif oldH < HUB_SURFACE_TARGET then
+                for y = oldH + 1, HUB_SURFACE_TARGET do
+                    set(x, y, "Dirt")
+                    setWallLayers(x, y, pal[1], pal[2], pal[3])
+                end
             end
-            local biome=biomes[x+1]
-            local top=(biome=="Sunscar" and "Sand") or (biome=="Frost" and "SnowGrass")
-                or (biome=="Glowfen" and "MossStone") or ((biome=="Cinder" or biome=="Ashlands") and "Cinderstone") or "Grass"
-            set(x,targetSurface,top)
-            surface[x+1]=targetSurface
+            surface[x + 1] = HUB_SURFACE_TARGET
+            for y = 1, HUB_SURFACE_TARGET do
+                if walls[x + 1][y + 1][1] == WALL_NONE then
+                    setWallLayers(x, y, pal[1], pal[2], pal[3])
+                end
+            end
+            local topBlock = (biome == "Sunscar" and "Sand") or (biome == "Frost" and "SnowGrass")
+                or (biome == "Glowfen" and "MossStone") or (biome == "Mushroom" and "Mycelium")
+                or (biome == "Toxic" and "ToxicMud") or (biome == "Jungle" and "JungleGrass")
+                or ((biome == "Cinder" or biome == "Ashlands") and "Cinderstone") or "Grass"
+            set(x, HUB_SURFACE_TARGET, topBlock)
         end
     end
+    addReservedZone(hubLeft, math.max(1, HUB_SURFACE_TARGET - 24), hubRight, HUB_SURFACE_TARGET + 14, "hub")
+    markers.Hub = {X = HUB_X, Y = HUB_SURFACE_TARGET + 2, Surface = HUB_SURFACE_TARGET}
 
-    -- Pass 2: two oceans, beaches, shallow shelves and seabed-rooted aquatic life.
-    -- Decorative plants occupy the first water cell above sand, never arbitrary floating water cells.
+    -- Biome towns are protected before cave carving and ore placement.
+    local villageCenters = {72, 150, 230, 310, 375, 470, 550, 630, 710, 790}
+    for _, center in ipairs(villageCenters) do
+        local x0, x1 = center - 19, center + 19
+        local highSurface = 0
+        for x = x0, x1 do highSurface = math.max(highSurface, surface[clamp(x + 1, 1, W)]) end
+        addReservedZone(x0, math.max(1, highSurface - 22), x1, highSurface + 14, "village_" .. string.lower(biomes[center + 1]))
+    end
+
+    --==========================================================================
+    -- PASS 3: oceans
+    --==========================================================================
     local function decorateOceanColumn(x)
-        local h=surface[x+1]
-        for y=0,h do if y>=h-7 then set(x,y,"Sand") end end
-        for y=h+1,math.min(H-1,h+8) do set(x,y,"Water") end
-        if rng:NextNumber()<0.58 then
-            local aquatic=chooseUsable({"BrainCoral","TubeCoral","FireCoral","BubbleCoral","HornCoral","Kelp","Seagrass","TallSeagrass","SeaPickle"},"Seagrass")
+        local h = surface[x + 1]
+        for y = 0, h do if y >= h - 7 then set(x, y, "Sand") end end
+        for y = h + 1, math.min(H - 1, h + 8) do set(x, y, "Water") end
+        if rng:NextNumber() < 0.58 then
+            local aquatic = chooseUsable({
+                "BrainCoral", "TubeCoral", "FireCoral", "BubbleCoral", "HornCoral",
+                "Kelp", "Seagrass", "TallSeagrass", "SeaPickle",
+            }, "Seagrass")
             if aquatic then
-                set(x,h+1,aquatic)
-                if aquatic=="Kelp" or aquatic=="TallSeagrass" then
-                    local height=rng:NextInteger(2,4)
-                    for dy=2,height do
-                        if get(x,h+dy)=="Water" then set(x,h+dy,aquatic) else break end
+                set(x, h + 1, aquatic)
+                if aquatic == "Kelp" or aquatic == "TallSeagrass" then
+                    local height = rng:NextInteger(2, 4)
+                    for dy = 2, height do
+                        if get(x, h + dy) == "Water" then set(x, h + dy, aquatic) else break end
                     end
                 end
             end
         end
-        -- Lily pads sit on the water surface, not on dry ground or inside submerged columns.
-        if get(x,h+8)=="Water" and rng:NextNumber()<0.055 and blockUsable("LilyPad") then
-            set(x,h+9,"LilyPad")
+        if get(x, h + 8) == "Water" and rng:NextNumber() < 0.055 and blockUsable("LilyPad") then
+            set(x, h + 9, "LilyPad")
         end
     end
-    for x=0,23 do decorateOceanColumn(x) end
-    for x=W-24,W-1 do decorateOceanColumn(x) end
+    for x = 0, 23 do decorateOceanColumn(x) end
+    for x = W - 24, W - 1 do decorateOceanColumn(x) end
 
-    -- Pass 3: long cave worms. These only enter underground rock; the surface cap remains intact.
-    for tunnel=1,142 do
-        local x=rng:NextInteger(28,W-29)
-        local h=surface[x+1]
-        local y=rng:NextInteger(42,math.max(44,h-8))
-        local dx=rng:NextNumber(-1,1)
-        local dy=rng:NextNumber(-0.2,0.2)
-        local steps=rng:NextInteger(58,176)
-        local radius=rng:NextNumber(2.0,4.6)
-        for step=1,steps do
-            carveEllipse(x,y,radius,radius*0.78)
-            dx=clamp(dx+rng:NextNumber(-0.4,0.4),-1.35,1.35)
-            dy=clamp(dy+rng:NextNumber(-0.18,0.18),-0.7,0.7)
-            x+=dx; y+=dy
-            radius=clamp(radius+rng:NextNumber(-0.18,0.18),1.6,5.0)
-            if x<26 or x>W-27 then break end
-            local localSurface=surface[clamp(math.floor(x)+1,1,W)]
-            if y<34 or y>localSurface-4 then dy=math.abs(dy) end
-            y=clamp(y,34,localSurface-4)
+    --==========================================================================
+    -- PASS 4: random holes
+    --==========================================================================
+    for i = 1, 150 do
+        local x = rng:NextInteger(28, W - 29)
+        local h = surface[x + 1]
+        local y = rng:NextInteger(42, math.max(44, h - 10))
+        if not isReserved(x, y) then
+            local r = rng:NextNumber(1.2, 2.8)
+            carveEllipse(x, y, r, r * rng:NextNumber(0.7, 1.1), "tuff", "cave")
         end
     end
 
-    -- Pass 4: large chambers, vertical shafts and branching side pockets.
-    for chamber=1,30 do
-        local x=rng:NextInteger(35,W-36)
-        local h=surface[x+1]
-        local y=rng:NextInteger(42,math.max(45,h-18))
-        local rx=rng:NextNumber(7,18)
-        local ry=rng:NextNumber(4,10)
-        carveEllipse(x,y,rx,ry)
-        if chamber%3==0 then
-            carveEllipse(x+rng:NextInteger(-18,18),y+rng:NextInteger(-10,10),rng:NextNumber(4,8),rng:NextNumber(3,5))
-        end
-    end
-    for shaft=1,11 do
-        local x=rng:NextInteger(30,W-31)
-        local h=surface[x+1]
-        local bottom=rng:NextInteger(55,105)
-        local y=h-5
-        while y>bottom do
-            carveEllipse(x+math.floor(math.noise(y*0.03,shaft)*3),y,2.2,2.8)
-            y-=1.4
+    --==========================================================================
+    -- PASS 5: worms (small & large) with noise-modulated width
+    --==========================================================================
+    local function carveWorm(x0, y0, steps, baseRadius, radiusVariation, wallId, category)
+        local x, y = x0, y0
+        local dx = rng:NextNumber(-1, 1)
+        local dy = rng:NextNumber(-0.35, 0.35)
+        local radius = baseRadius
+        for step = 1, steps do
+            local noiseW = math.noise(x * 0.08, y * 0.07, step * 0.03 + seed * 0.001)
+            local r = clamp(radius + noiseW * radiusVariation, 1.2, baseRadius + radiusVariation)
+            carveEllipse(x, y, r, r * 0.82, wallId, category)
+            dx = clamp(dx + rng:NextNumber(-0.55, 0.55), -1.45, 1.45)
+            dy = clamp(dy + rng:NextNumber(-0.28, 0.28), -0.9, 0.9)
+            x += dx; y += dy
+            radius = clamp(radius + rng:NextNumber(-0.22, 0.22), baseRadius * 0.65, baseRadius * 1.35)
+            if x < 26 or x > W - 27 then break end
+            local localSurface = surface[clamp(math.floor(x) + 1, 1, W)]
+            if y < 34 or y > localSurface - 5 then dy = -dy * 0.6 end
+            y = clamp(y, 34, localSurface - 5)
         end
     end
 
-    -- Pass 5: wandering ore veins distributed across all strata, with better tiers deeper down.
-    local function oreVeins(id,count,yMin,yMax,radius)
-        for n=1,count do
-            local x=rng:NextInteger(24,W-25)
-            local y=rng:NextInteger(yMin,yMax)
-            local steps=rng:NextInteger(9,25)
-            local width=rng:NextNumber(radius*0.65,radius*1.5)
-            for i=1,steps do
-                for ox=-math.ceil(width),math.ceil(width) do
-                    for oy=-math.ceil(width),math.ceil(width) do
-                        if ox*ox+oy*oy<=width*width and inBounds(x+ox,y+oy) then
-                            local tile=get(x+ox,y+oy)
-                            if tile=="Stone" or tile=="DeepStone" or tile=="Dirt" or tile=="Cinderstone" or tile=="MossStone" then
-                                set(x+ox,y+oy,id)
+    for i = 1, 62 do
+        local x = rng:NextInteger(30, W - 31)
+        local h = surface[x + 1]
+        local y = rng:NextInteger(44, math.max(46, h - 12))
+        if not isReserved(x, y) then
+            carveWorm(x, y, rng:NextInteger(30, 90), rng:NextNumber(1.6, 2.6), 0.9, "tuff", "cave")
+        end
+    end
+    for i = 1, 28 do
+        local x = rng:NextInteger(32, W - 33)
+        local h = surface[x + 1]
+        local y = rng:NextInteger(46, math.max(48, h - 18))
+        if not isReserved(x, y) then
+            carveWorm(x, y, rng:NextInteger(45, 130), rng:NextNumber(3.2, 5.2), 2.2, "tuff", "cave")
+        end
+    end
+
+    --==========================================================================
+    -- PASS 6: 3D noise caves
+    --==========================================================================
+    local function carveNoiseCaves(x0, x1, yMin, yMax, threshold, scale, category)
+        for x = x0, x1 do
+            for y = yMin, yMax do
+                if inBounds(x, y) and not isReserved(x, y) then
+                    local n = math.noise(x * scale, y * scale, seed * 0.002)
+                    local edge = math.noise(x * scale * 2.15 + 19, y * scale * 2.15 - 11, seed * 0.003)
+                    local n2 = math.noise(x * scale * 0.4, y * scale * 0.4, 7.3)
+                    local localThreshold = threshold + n2 * 0.07 + math.abs(edge) * 0.025
+                    if n + edge * 0.18 > localThreshold and get(x, y) ~= "Bedrock" then
+                        set(x, y, nil)
+                        setWallNear(x, y, "tuff")
+                        wallCategories[x + 1][y + 1] = category or "cave"
+                    end
+                end
+            end
+        end
+    end
+    carveNoiseCaves(28, W - 29, 52, 142, 0.53, 0.061, "cave")
+    carveNoiseCaves(28, W - 29, 14, 58, 0.50, 0.052, "cave")
+
+    --==========================================================================
+    -- PASS 7: shafts + horizontal tunnels
+    --==========================================================================
+    for shaft = 1, 8 do
+        local x = rng:NextInteger(32, W - 33)
+        local h = surface[x + 1]
+        local bottom = rng:NextInteger(55, 105)
+        local y = h - 6
+        while y > bottom do
+            if not isReserved(x, y) then
+                carveEllipse(x + math.floor(math.noise(y * 0.03, shaft) * 3), y, 2.2, 2.8, "tuff", "cave")
+            end
+            y -= 1.4
+        end
+    end
+    for tunnel = 1, 12 do
+        local x = rng:NextInteger(30, W - 31)
+        local h = surface[x + 1]
+        local y = rng:NextInteger(48, math.max(50, h - 24))
+        if not isReserved(x, y) then
+            local length = rng:NextInteger(28, 62)
+            local direction = rng:NextNumber() < 0.5 and -1 or 1
+            local drift = rng:NextNumber(-0.25, 0.25)
+            local radius = rng:NextNumber(1.45, 2.15)
+            for step = 1, length do
+                drift = clamp(drift + rng:NextNumber(-0.38, 0.38), -0.95, 0.95)
+                y = clamp(y + drift + math.noise(step * 0.14, tunnel, seed * 0.001) * 1.25, 32, h - 8)
+                radius = clamp(radius + rng:NextNumber(-0.14, 0.14), 1.35, 2.55)
+                if not isReserved(x, math.floor(y)) then
+                    carveEllipse(x, math.floor(y), radius, radius * 0.9, "tuff", "cave")
+                end
+                x += direction
+                if rng:NextNumber() < 0.025 then direction = -direction end
+                if x < 28 or x > W - 29 then break end
+                h = surface[clamp(x + 1, 1, W)]
+            end
+        end
+    end
+
+    --==========================================================================
+    -- PASS 8: crypts connected to the natural cave network
+    --==========================================================================
+    local cryptPalette = {
+        Frost = {Block = "StoneBrick", Texture = "stone_bricks", Door = "SpruceDoor"},
+        Rootwood = {Block = "StoneBrick", Texture = "stone_bricks", Door = "OakDoor"},
+        Sunscar = {Block = "Sandstone", Texture = "sandstone", Door = "AcaciaDoor"},
+        Verdant = {Block = "MossyBrick", Texture = "mossy_stone_bricks", Door = "BambooDoor"},
+        Glowfen = {Block = "MossyBrick", Texture = "mossy_stone_bricks", Door = "MangroveDoor"},
+        Cinder = {Block = "CinderBrick", Texture = "blackstone", Door = "WarpedDoor"},
+        Ashlands = {Block = "CinderBrick", Texture = "deepslate_bricks", Door = "CherryDoor"},
+    }
+
+    local function cryptFootprintClear(x0, y0, x1, y1)
+        for x = x0 - 3, x1 + 3 do
+            for y = y0 - 2, y1 + 2 do
+                if not inBounds(x, y) or isReserved(x, y) then return false end
+            end
+        end
+        return true
+    end
+
+    local function nearestCave(exitX, exitY, direction)
+        local bestX, bestY, bestScore = nil, nil, math.huge
+        for distance = 8, 42 do
+            local tx = exitX + direction * distance
+            if tx > 1 and tx < W - 2 then
+                for offset = -18, 18 do
+                    local ty = exitY + offset
+                    if inBounds(tx, ty) and not isReserved(tx, ty)
+                        and get(tx, ty) == nil
+                        and wallCategories[tx + 1][ty + 1] == "cave" then
+                        local score = distance + math.abs(offset) * 1.4
+                        if score < bestScore then bestX, bestY, bestScore = tx, ty, score end
+                    end
+                end
+            end
+        end
+        if bestX then return bestX, bestY, true end
+        return exitX + direction * 24, exitY + math.noise(exitX * 0.07, exitY * 0.09, seed) * 4, false
+    end
+
+    local function carveCryptPassage(exitX, exitY, direction, wallTexture)
+        local targetX, targetY, connected = nearestCave(exitX, exitY, direction)
+        targetX = clamp(math.floor(targetX), 2, W - 3)
+        targetY = clamp(math.floor(targetY), Config.World.MinUnderworldY + 4, H - 4)
+        local steps = math.max(12, math.ceil(math.max(math.abs(targetX - exitX), math.abs(targetY - exitY))))
+        for step = 0, steps do
+            local t = step / steps
+            local px = math.floor(exitX + (targetX - exitX) * t)
+            local py = math.floor(exitY + (targetY - exitY) * t + math.sin(t * math.pi * 2) * 1.25)
+            if not isReserved(px, py) then
+                local radius = 1.15 + math.abs(math.noise(px * 0.13, py * 0.12, seed * 0.002)) * 0.7
+                carveEllipse(px, py, radius, radius * 0.88, wallTexture, "cave")
+            end
+        end
+        return connected
+    end
+
+    local function buildCrypt(cx, cy, width, height, biome)
+        local x0, y0 = cx - math.floor(width / 2), cy - math.floor(height / 2)
+        local x1, y1 = x0 + width - 1, y0 + height - 1
+        local palette = cryptPalette[biome] or cryptPalette.Rootwood
+        local doorX = rng:NextNumber() < 0.5 and x0 or x1
+        local direction = doorX == x0 and -1 or 1
+
+        for x = x0, x1 do
+            for y = y0, y1 do
+                local edge = x == x0 or x == x1 or y == y0 or y == y1
+                if edge then
+                    set(x, y, palette.Block)
+                else
+                    set(x, y, nil)
+                    setWallNear(x, y, palette.Texture)
+                    wallCategories[x + 1][y + 1] = "structure"
+                end
+            end
+        end
+        for x = x0 + 1, x1 - 1 do set(x, y0, palette.Block) end
+
+        -- Two-tile doorway with a biome-matched door sprite.
+        local doorY = y0 + 1
+        set(doorX, doorY, nil)
+        set(doorX, doorY + 1, nil)
+        if blockUsable(palette.Door) then set(doorX, doorY, palette.Door) end
+
+        if blockUsable("Chest") then set(x0 + 2, y0 + 1, "Chest") end
+        if width >= 8 and blockUsable("Chest") then set(x1 - 3, y0 + 1, "Chest") end
+        if blockUsable("Lantern") then set(cx, y0 + 1, "Lantern") end
+        if blockUsable("Lantern") then
+            set(x0 + 2, y0 + height - 2, "Lantern")
+            set(x1 - 2, y0 + height - 2, "Lantern")
+        end
+
+        addReservedZone(x0, y0, x1, y1, "crypt")
+        local connected = carveCryptPassage(doorX + direction, doorY, direction, palette.Texture)
+        markers.Crypts[#markers.Crypts + 1] = {
+            X = cx, Y = cy, Width = width, Height = height, Biome = biome,
+            DoorX = doorX, DoorY = doorY, ConnectedToCaves = connected,
+        }
+    end
+
+    for cryptIndex = 1, 12 do
+        for attempt = 1, 18 do
+            local cx = rng:NextInteger(40, W - 41)
+            local cy = rng:NextInteger(55, 115)
+            local width = rng:NextInteger(7, 11)
+            local height = rng:NextInteger(4, 6)
+            local x0, y0 = cx - math.floor(width / 2), cy - math.floor(height / 2)
+            local x1, y1 = x0 + width - 1, y0 + height - 1
+            local biome = biomes[clamp(cx + 1, 1, W)]
+            if not inHubZone(cx) and cryptFootprintClear(x0, y0, x1, y1) then
+                buildCrypt(cx, cy, width, height, biome)
+                break
+            end
+        end
+    end
+
+    --==========================================================================
+    -- PASS 9: ores
+    --==========================================================================
+    local function oreVeins(id, count, yMin, yMax, radius)
+        for n = 1, count do
+            local x = rng:NextInteger(24, W - 25)
+            local y = rng:NextInteger(yMin, yMax)
+            local steps = rng:NextInteger(9, 25)
+            local width = rng:NextNumber(radius * 0.65, radius * 1.5)
+            for i = 1, steps do
+                for ox = -math.ceil(width), math.ceil(width) do
+                    for oy = -math.ceil(width), math.ceil(width) do
+                        if ox * ox + oy * oy <= width * width and inBounds(x + ox, y + oy) then
+                            if not isReserved(x + ox, y + oy) then
+                                local tile = get(x + ox, y + oy)
+                                if tile == "Stone" or tile == "DeepStone" or tile == "Dirt"
+                                    or tile == "Cinderstone" or tile == "MossStone" then
+                                    set(x + ox, y + oy, id)
+                                end
                             end
                         end
                     end
                 end
-                x=clamp(x+rng:NextInteger(-2,2),18,W-19)
-                y=clamp(y+rng:NextInteger(-2,2),yMin,yMax)
-                width=clamp(width+rng:NextNumber(-0.25,0.25),radius*0.55,radius*1.5)
+                x = clamp(x + rng:NextInteger(-2, 2), 18, W - 19)
+                y = clamp(y + rng:NextInteger(-2, 2), yMin, yMax)
+                width = clamp(width + rng:NextNumber(-0.25, 0.25), radius * 0.55, radius * 1.5)
             end
         end
     end
-    oreVeins("CoalOre",118,44,154,2.0)
-    oreVeins("CopperOre",108,72,168,1.8)
-    oreVeins("IronOre",92,55,142,1.8)
-    oreVeins("GoldOre",58,30,108,1.55)
-    oreVeins("DeepCopperOre",48,12,65,1.5)
-    oreVeins("DeepIronOre",42,10,57,1.5)
-    oreVeins("DeepGoldOre",32,9,44,1.35)
-    oreVeins("DeepCoalOre",34,12,50,1.4)
-    oreVeins("DeepCrystalOre",23,5,26,1.2)
+    oreVeins("CoalOre", 118, 44, 154, 2.0)
+    oreVeins("CopperOre", 108, 72, 168, 1.8)
+    oreVeins("IronOre", 92, 55, 142, 1.8)
+    oreVeins("GoldOre", 58, 30, 108, 1.55)
+    oreVeins("DeepCopperOre", 48, 12, 65, 1.5)
+    oreVeins("DeepIronOre", 42, 10, 57, 1.5)
+    oreVeins("DeepGoldOre", 32, 9, 44, 1.35)
+    oreVeins("DeepCoalOre", 34, 12, 50, 1.4)
+    oreVeins("DeepCrystalOre", 23, 5, 26, 1.2)
 
-    -- Pass 6: region-specific underground pockets and wall treatments.
-    for x=295,402 do
-        for y=45,math.min(135,surface[x+1]-7) do
-            if get(x,y)=="Stone" and math.noise(x*0.11,y*0.09,seed*0.004)>0.42 then set(x,y,"Sandstone") end
+    --==========================================================================
+    -- PASS 10: biome pockets + contained water and Hell lava
+    --==========================================================================
+    for x = 191, 270 do
+        for y = 50, math.min(154, surface[x + 1] - 7) do
+            if get(x, y) == "Stone" and math.noise(x * 0.11, y * 0.09, seed * 0.004) > 0.43 then set(x, y, "Mycelium") end
         end
     end
-    for x=408,556 do
-        for y=48,math.min(132,surface[x+1]-7) do
-            if get(x,y)=="Stone" and math.noise(x*0.12,y*0.11,seed*0.005)>0.48 then set(x,y,"MossStone") end
+    for x = 271, 350 do
+        for y = 45, math.min(150, surface[x + 1] - 7) do
+            if get(x, y) == "Stone" and math.noise(x * 0.11, y * 0.09, seed * 0.004) > 0.42 then set(x, y, "Sandstone") end
         end
     end
-    for pocket=1,24 do
-        local x=rng:NextInteger(565,690)
-        local y=rng:NextInteger(44,118)
-        local rx,ry=rng:NextNumber(4,9),rng:NextNumber(2.5,5)
-        carveEllipse(x,y,rx,ry,"MossWall")
-        if pocket%2==0 then fillEllipse(x,y-1,rx*0.58,ry*0.38,"Water",true) end
-        for ox=-4,4 do
-            if rng:NextNumber()<0.34 and get(x+ox,y-3)==nil then
-                set(x+ox,y-3,rng:NextNumber()<0.45 and "RedMushroom" or "BrownMushroom")
+    for x = 351, 510 do
+        for y = 48, math.min(150, surface[x + 1] - 7) do
+            if get(x, y) == "Stone" and math.noise(x * 0.12, y * 0.11, seed * 0.005) > 0.48 then
+                set(x, y, x <= 430 and "MossStone" or "JungleGrass")
             end
         end
     end
-    for pocket=1,15 do
-        local x=rng:NextInteger(42,134)
-        local y=rng:NextInteger(48,142)
-        carveEllipse(x,y,rng:NextNumber(4,8),rng:NextNumber(3,5),"IceWall")
-        fillEllipse(x,y-1,3,1.4,"Water",true)
-        if get(x,y+2)==nil then set(x,y+2,"IceCrystal") end
+    for x = 591, 670 do
+        for y = 42, math.min(150, surface[x + 1] - 7) do
+            if get(x, y) == "Stone" and math.noise(x * 0.13, y * 0.12, seed * 0.006) > 0.47 then set(x, y, "ToxicMud") end
+        end
     end
 
-    -- Pass 7: lower-world lava lakes and buried mineral pools.
-    for pool=1,23 do
-        local x=rng:NextInteger(30,W-31)
-        local y=rng:NextInteger(10,26)
-        local rx,ry=rng:NextNumber(4,9),rng:NextNumber(2,3.8)
-        carveEllipse(x,y,rx,ry,"CinderWall")
-        for ox=-math.ceil(rx),math.ceil(rx) do
-            for oy=-math.ceil(ry),0 do
-                if inBounds(x+ox,y+oy) then
-                    local dx,dy=ox/rx,oy/ry
-                    if dx*dx+dy*dy<=1 and get(x+ox,y+oy)==nil then set(x+ox,y+oy,"Lava") end
+    for pocket = 1, 20 do
+        local x = rng:NextInteger(511, 590)
+        local y = rng:NextInteger(44, 118)
+        if not isReserved(x, y) then
+            local rx, ry = rng:NextNumber(4, 9), rng:NextNumber(2.5, 5)
+            carveEllipse(x, y, rx, ry, "mossy_cobblestone", "cave")
+            if pocket % 2 == 0 then fillFloorPool(x, y - 1, rx * 0.58, ry * 0.38, 1) end
+            for ox = -4, 4 do
+                local mushroomX, mushroomY = x + ox, y - 3
+                local supportId = get(mushroomX, mushroomY - 1)
+                local supportDef = supportId and Blocks[supportId]
+                if rng:NextNumber() < 0.34 and get(mushroomX, mushroomY) == nil
+                    and supportDef and supportDef.Solid and not supportDef.Liquid then
+                    set(mushroomX, mushroomY, rng:NextNumber() < 0.45 and "RedMushroom" or "BrownMushroom")
                 end
             end
         end
     end
-    for pool=1,14 do
-        local x=rng:NextInteger(40,W-41)
-        local y=rng:NextInteger(45,105)
-        carveEllipse(x,y,rng:NextNumber(4,8),rng:NextNumber(2,4))
-        fillEllipse(x,y-1,rng:NextNumber(2.5,4.5),1.8,"Water",true)
+    for pocket = 1, 12 do
+        local x = rng:NextInteger(36, 110)
+        local y = rng:NextInteger(48, 142)
+        if not isReserved(x, y) then
+            carveEllipse(x, y, rng:NextNumber(4, 8), rng:NextNumber(3, 5), "packed_ice", "cave")
+            fillFloorPool(x, y - 1, 3, 1.4, 1)
+            if get(x, y + 2) == nil then set(x, y + 2, "IceCrystal") end
+        end
     end
-
-    -- Pass 8: biome-specific trees, flowers, shrubs and harvestable plants.
-    -- Asset selection is semantic: each species is bound to its matching texture/model,
-    -- and the approved-only registry is consulted before placing it.
-    local treeData={
-        Frost={{Log="SpruceLog",Leaves="SpruceLeaves",Sapling="SpruceSapling",Fence="SpruceFence"}},
-        Rootwood={
-            {Log="OakLog",Leaves="OakLeaves",Sapling="OakSapling",Fence="OakFence"},
-            {Log="BirchLog",Leaves="BirchLeaves",Sapling="BirchSapling",Fence="BirchFence"},
-        },
-        Sunscar={{Log="AcaciaLog",Leaves="AcaciaLeaves",Sapling="AcaciaSapling",Fence="AcaciaFence"}},
-        Verdant={{Log="JungleLog",Leaves="JungleLeaves",Sapling="JungleSapling",Fence="JungleFence"}},
-        Glowfen={{Log="MangroveLog",Leaves="MangroveLeaves",Sapling=nil,Fence="MangroveFence"}},
-        Cinder={{Log="DarkOakLog",Leaves="DarkOakLeaves",Sapling=nil,Fence="DarkOakFence"}},
-        Ashlands={
-            {Log="CherryLog",Leaves="CherryLeaves",Sapling="CherrySapling",Fence="CherryFence"},
-            {Log="CherryLog",Leaves="PoplarLeaves",Sapling=nil,Fence="CherryFence"},
-            {Log="CherryLog",Leaves="OrangePoplarLeaves",Sapling=nil,Fence="CherryFence"},
-            {Log="CherryLog",Leaves="RedPoplarLeaves",Sapling=nil,Fence="CherryFence"},
-            {Log="CherryLog",Leaves="PaleOakLeaves",Sapling=nil,Fence="CherryFence"},
-        },
-    }
-    local flowerPools={
-        Frost={"BlueOrchid","Allium","AzureBluet","WhiteTulip"},
-        Rootwood={"Dandelion","Poppy","AzureBluet","OxeyeDaisy","Allium","Cornflower"},
-        Sunscar={"DeadBush","CactusFlower"},
-        Verdant={"PinkPetals","Cornflower","BlueOrchid","OrangeTulip","PinkTulip","RedTulip","LilyOfValley","Sunflower"},
-        Glowfen={"BrownMushroom","RedMushroom","LilyPad","PinkPetals"},
-        Cinder={"CrimsonFungus","CrimsonRoots","WarpedFungus","WarpedRoots"},
-        Ashlands={"CherrySapling","PinkPetals","Lilac","Peony","RoseBush"},
-    }
-    for x=25,W-26 do
-        local biome=biomes[x+1]
-        local h=surface[x+1]
-        local chance=(biome=="Sunscar" or biome=="OceanEdge") and 0.035 or 0.13
-        local selectedTree=nil
-        if rng:NextNumber()<chance then
-            local variants=treeData[biome] or treeData.Rootwood
-            local tree=variants[rng:NextInteger(1,#variants)]
-            selectedTree=tree
-            local trunkHeight=rng:NextInteger(5,10)
-            for ty=1,trunkHeight do set(x,h+ty,tree.Log) end
-            local crownY=h+trunkHeight
-            for ox=-4,4 do
-                for oy=-3,4 do
-                    if ox*ox+oy*oy*0.8<=14 and rng:NextNumber()>0.06 and get(x+ox,crownY+oy)==nil then
-                        set(x+ox,crownY+oy,tree.Leaves)
-                    end
+    for pocket = 1, 12 do
+        local x = rng:NextInteger(191, 270)
+        local y = rng:NextInteger(42, 128)
+        if not isReserved(x, y) then
+            local rx, ry = rng:NextNumber(5, 10), rng:NextNumber(3, 6)
+            carveEllipse(x, y, rx, ry, "mycelium_side", "cave")
+            if pocket % 2 == 0 then fillFloorPool(x, y - 1, rx * 0.5, ry * 0.32, 1) end
+            for ox = -math.floor(rx), math.floor(rx) do
+                local px, py = x + ox, y - 2
+                local supportId = get(px, py - 1)
+                local supportDef = supportId and Blocks[supportId]
+                if get(px, py) == nil and supportDef and supportDef.Solid and not supportDef.Liquid
+                    and rng:NextNumber() < 0.3 then
+                    set(px, py, rng:NextNumber() < 0.5 and "BrownMushroom" or "RedMushroom")
                 end
             end
-            if biome=="Verdant" and rng:NextNumber()<0.12 then set(x+rng:NextInteger(-2,2),h+1,"BeeNest") end
-            if biome=="Glowfen" and rng:NextNumber()<0.32 then
-                set(x+rng:NextInteger(-2,2),h+1,chooseUsable({"RedMushroom","BrownMushroom","PinkPetals"},"BrownMushroom"))
-            end
-            if biome=="Frost" and rng:NextNumber()<0.22 then set(x+rng:NextInteger(-2,2),h+1,"BerryBush") end
-        elseif rng:NextNumber()<0.16 then
-            local fallback=(biome=="Sunscar" and "DeadBush") or (biome=="Glowfen" and "BrownMushroom") or "ShortGrass"
-            local plant=chooseUsable(flowerPools[biome],fallback)
-            if plant then set(x,h+1,plant) end
         end
-        if biome=="Sunscar" and rng:NextNumber()<0.025 then set(x,h+1,"DeadBush") end
-        if selectedTree and selectedTree.Sapling and get(x,h+1)==nil and rng:NextNumber()<0.018 then
-            local sapling=selectedTree.Sapling
-            if blockUsable(sapling) then set(x,h+1,sapling) end
+    end
+    -- Water pools are carved first, then filled from the floor upward; no free-floating water tiles.
+    for pool = 1, 12 do
+        local x = rng:NextInteger(40, W - 41)
+        local y = rng:NextInteger(45, 130)
+        if not isReserved(x, y) then
+            local rx, ry = rng:NextNumber(4, 8), rng:NextNumber(2, 4)
+            carveEllipse(x, y, rx, ry, "tuff", "cave")
+            fillFloorPool(x, y - 1, rx * 0.62, ry * 0.38, 1)
+        end
+    end
+    for pool = 1, 18 do
+        local x = rng:NextInteger(30, W - 31)
+        local y = rng:NextInteger(8, (Config.World.HellTopY or 34) - 5)
+        if not isReserved(x, y) then
+            local rx, ry = rng:NextNumber(4, 9), rng:NextNumber(2, 3.8)
+            carveEllipse(x, y, rx, ry, "netherrack", "cave")
+            fillFloorPool(x, y - 1, rx * 0.72, ry * 0.45, 2, "Lava")
         end
     end
 
-    -- Pass 8b: cave dressing. Hanging plants require an actual ceiling/wall; floor plants
-    -- require a solid support tile. This prevents floating vines and unsupported decoration.
-    for x=25,W-26 do
-        local biome=biomes[x+1]
-        local top=surface[x+1]-10
-        for y=36,top do
-            if get(x,y)==nil then
-                local ceiling=get(x,y+1)
-                local floor=get(x,y-1)
-                local wall=walls[x+1][y+1]
-                if ceiling and rng:NextNumber()<0.0035 then
-                    local hanging=chooseUsable({"HangingRoots","CaveVines","WeepingVines","TwistingVines","Vine","SporeBlossom"},"HangingRoots")
-                    if hanging then set(x,y,hanging) end
-                    if hanging=="CaveVines" or hanging=="WeepingVines" or hanging=="TwistingVines" or hanging=="Vine" then
-                        local length=rng:NextInteger(2,5)
-                        for dy=1,length do
-                            if get(x,y-dy)==nil then set(x,y-dy,hanging) else break end
+    --==========================================================================
+    -- PASS 11: surface flora (skips the reserved hub footprint)
+    --==========================================================================
+    local function inVillageFootprint(x)
+        if inHubZone(x) then return true end
+        return isReserved(x, surface[x + 1])
+    end
+
+    local treeData = {
+        Frost = {{Log = "SpruceLog", Leaves = "SpruceLeaves", Sapling = "SpruceSapling", Fence = "SpruceFence"}},
+        Rootwood = {
+            {Log = "OakLog", Leaves = "OakLeaves", Sapling = "OakSapling", Fence = "OakFence"},
+            {Log = "BirchLog", Leaves = "BirchLeaves", Sapling = "BirchSapling", Fence = "BirchFence"},
+        },
+        Mushroom = {{Log = "MushroomStem", Leaves = "MushroomBlock", Sapling = nil, Fence = "DarkOakFence"}},
+        Sunscar = {{Log = "AcaciaLog", Leaves = "AcaciaLeaves", Sapling = "AcaciaSapling", Fence = "AcaciaFence"}},
+        Verdant = {{Log = "JungleLog", Leaves = "JungleLeaves", Sapling = "JungleSapling", Fence = "JungleFence"}},
+        Jungle = {{Log = "JungleLog", Leaves = "JungleLeaves", Sapling = "JungleSapling", Fence = "JungleFence"}},
+        Glowfen = {{Log = "MangroveLog", Leaves = "MangroveLeaves", Sapling = nil, Fence = "MangroveFence"}},
+        Toxic = {{Log = "MangroveLog", Leaves = "MangroveLeaves", Sapling = nil, Fence = "MangroveFence"}},
+        Cinder = {{Log = "DarkOakLog", Leaves = "DarkOakLeaves", Sapling = nil, Fence = "DarkOakFence"}},
+        Ashlands = {
+            {Log = "CherryLog", Leaves = "CherryLeaves", Sapling = "CherrySapling", Fence = "CherryFence"},
+            {Log = "CherryLog", Leaves = "PoplarLeaves", Sapling = nil, Fence = "CherryFence"},
+            {Log = "CherryLog", Leaves = "OrangePoplarLeaves", Sapling = nil, Fence = "CherryFence"},
+            {Log = "CherryLog", Leaves = "RedPoplarLeaves", Sapling = nil, Fence = "CherryFence"},
+            {Log = "CherryLog", Leaves = "PaleOakLeaves", Sapling = nil, Fence = "CherryFence"},
+        },
+    }
+    local flowerPools = {
+        Frost = {"BlueOrchid", "Allium", "AzureBluet", "WhiteTulip"},
+        Rootwood = {"Dandelion", "Poppy", "AzureBluet", "OxeyeDaisy", "Allium", "Cornflower"},
+        Mushroom = {"BrownMushroom", "RedMushroom", "PinkPetals"},
+        Sunscar = {"DeadBush", "CactusFlower"},
+        Verdant = {"PinkPetals", "Cornflower", "BlueOrchid", "OrangeTulip", "PinkTulip", "RedTulip", "LilyOfValley", "Sunflower"},
+        Jungle = {"PinkPetals", "BlueOrchid", "Fern", "ShortGrass"},
+        Glowfen = {"BrownMushroom", "RedMushroom", "LilyPad", "PinkPetals"},
+        Toxic = {"BrownMushroom", "DeadBush", "ShortGrass"},
+        Cinder = {"CrimsonFungus", "CrimsonRoots", "WarpedFungus", "WarpedRoots"},
+        Ashlands = {"CherrySapling", "PinkPetals", "Lilac", "Peony", "RoseBush"},
+    }
+
+    for x = 25, W - 26 do
+        if not inVillageFootprint(x) and not isReserved(x, surface[x + 1]) then
+            local biome = biomes[x + 1]
+            local h = surface[x + 1]
+            local chance = (biome == "Sunscar" or biome == "OceanEdge") and 0.035 or 0.13
+            local selectedTree = nil
+            if rng:NextNumber() < chance then
+                local variants = treeData[biome] or treeData.Rootwood
+                local tree = variants[rng:NextInteger(1, #variants)]
+                selectedTree = tree
+                local trunkHeight = rng:NextInteger(5, 10)
+                for ty = 1, trunkHeight do set(x, h + ty, tree.Log) end
+                local crownY = h + trunkHeight
+                for ox = -4, 4 do
+                    for oy = -3, 4 do
+                        if ox * ox + oy * oy * 0.8 <= 14 and rng:NextNumber() > 0.06
+                            and get(x + ox, crownY + oy) == nil then
+                            set(x + ox, crownY + oy, tree.Leaves)
                         end
                     end
-                elseif floor and rng:NextNumber()<0.003 then
-                    local floorDecor=chooseUsable({"DripstoneUp","BigDripleaf","SmallDripleaf","BrownMushroom","RedMushroom"},"BrownMushroom")
-                    if floorDecor then set(x,y,floorDecor) end
-                elseif wall and rng:NextNumber()<0.006 and blockUsable("GlowLichen") then
-                    set(x,y,"GlowLichen")
-                elseif (biome=="Glowfen" or biome=="Verdant") and ceiling and rng:NextNumber()<0.0015 and blockUsable("SporeBlossom") then
-                    set(x,y,"SporeBlossom")
+                end
+                if biome == "Verdant" and rng:NextNumber() < 0.12 then
+                    set(x + rng:NextInteger(-2, 2), h + 1, "BeeNest")
+                end
+                if biome == "Glowfen" and rng:NextNumber() < 0.32 then
+                    local mushroomX=clamp(x+rng:NextInteger(-2,2),0,W-1)
+                    local mushroomY=surface[mushroomX+1]+1
+                    if get(mushroomX,mushroomY)==nil then
+                        set(mushroomX,mushroomY,
+                            chooseUsable({"RedMushroom","BrownMushroom","PinkPetals"},"BrownMushroom"))
+                    end
+                end
+                if biome == "Frost" and rng:NextNumber() < 0.22 then
+                    set(x + rng:NextInteger(-2, 2), h + 1, "BerryBush")
+                end
+            elseif rng:NextNumber() < 0.16 then
+                local fallback = (biome == "Sunscar" and "DeadBush")
+                    or (biome == "Glowfen" and "BrownMushroom") or "ShortGrass"
+                local plant = chooseUsable(flowerPools[biome], fallback)
+                if plant then set(x, h + 1, plant) end
+            end
+            if biome == "Sunscar" and rng:NextNumber() < 0.025 then
+                set(x, h + 1, "DeadBush")
+            end
+            if selectedTree and selectedTree.Sapling and get(x, h + 1) == nil
+                and rng:NextNumber() < 0.018 then
+                if blockUsable(selectedTree.Sapling) then set(x, h + 1, selectedTree.Sapling) end
+            end
+        end
+    end
+
+    --==========================================================================
+    -- PASS 12: cave dressing
+    --==========================================================================
+    for x = 25, W - 26 do
+        local biome = biomes[x + 1]
+        local top = surface[x + 1] - 10
+        for y = 36, top do
+            if get(x, y) == nil and not isReserved(x, y) then
+                local ceiling = get(x, y + 1)
+                local floor = get(x, y - 1)
+                local ceilingDef = ceiling and Blocks[ceiling]
+                local floorDef = floor and Blocks[floor]
+                local wallNear = getWallNear(x, y)
+                if ceilingDef and ceilingDef.Solid and not ceilingDef.Liquid and rng:NextNumber() < 0.0035 then
+                    local hanging = chooseUsable({
+                        "HangingRoots", "CaveVines", "WeepingVines",
+                        "TwistingVines", "Vine", "SporeBlossom",
+                    }, "HangingRoots")
+                    if hanging then
+                        set(x, y, hanging)
+                        markers.Decor[#markers.Decor + 1] = {
+                            BlockId = hanging, X = x, Y = y,
+                            Orientation = Vector3.new(0, 0, 0), Rule = "ceiling",
+                        }
+                    end
+                elseif floorDef and floorDef.Solid and not floorDef.Liquid and rng:NextNumber() < 0.003 then
+                    local floorDecor = chooseUsable({
+                        "DripstoneUp", "BigDripleaf", "SmallDripleaf",
+                        "BrownMushroom", "RedMushroom",
+                    }, "BrownMushroom")
+                    if floorDecor then
+                        set(x, y, floorDecor)
+                        markers.Decor[#markers.Decor + 1] = {
+                            BlockId = floorDecor, X = x, Y = y,
+                            Orientation = Vector3.new(0, 0, 0), Rule = "floor",
+                        }
+                    end
+                elseif wallNear and rng:NextNumber() < 0.006 and blockUsable("GlowLichen") then
+                    set(x, y, "GlowLichen")
                 end
             end
         end
     end
 
-    -- Pass 8c: abandoned mine remnants. Rails are placed only on an actual cave floor;
-    -- ladders require an adjacent wall, so neither can float in open air.
-    for x=30,W-31 do
-        local top=surface[x+1]-12
-        for y=38,top do
-            local floorId=get(x,y-1)
-            local floorDef=floorId and Blocks[floorId]
-            local hasSolidFloor=floorDef and floorDef.Solid and not floorDef.Liquid
-            if get(x,y)==nil and hasSolidFloor and rng:NextNumber()<0.0025 and blockUsable("Rail") then
-                set(x,y,"Rail")
-                if rng:NextNumber()<0.14 and blockUsable("PoweredRail") and get(x+1,y)==nil then set(x+1,y,"PoweredRail") end
+    --==========================================================================
+    -- PASS 13: abandoned mine fixtures (continuous rails and ladders)
+    --==========================================================================
+    for x = 30, W - 31 do
+        local top = surface[x + 1] - 12
+        for y = 42, top do
+            if get(x, y) == nil and not isReserved(x, y) then
+                local floorId = get(x, y - 1)
+                local floorDef = floorId and Blocks[floorId]
+                local hasSolidFloor = floorDef and floorDef.Solid and not floorDef.Liquid
+                if hasSolidFloor and rng:NextNumber() < 0.00055 and blockUsable("Rail") then
+                    local length = rng:NextInteger(4, 8)
+                    local placed = {}
+                    for dx = 0, length - 1 do
+                        local tx = x + dx
+                        local supportId = get(tx, y - 1)
+                        local support = supportId and Blocks[supportId]
+                        if inBounds(tx, y) and get(tx, y) == nil and not isReserved(tx, y)
+                            and support and support.Solid and not support.Liquid then
+                            local railId = (dx == length - 1 and rng:NextNumber() < 0.18 and "PoweredRail") or "Rail"
+                            if blockUsable(railId) then
+                                set(tx, y, railId)
+                                placed[#placed + 1] = {X = tx, Y = y, BlockId = railId}
+                            end
+                        end
+                    end
+                    for _, item in ipairs(placed) do
+                        markers.Decor[#markers.Decor + 1] = {BlockId = item.BlockId, X = item.X, Y = item.Y, Orientation = Vector3.new(0,0,0), Rule = "rail"}
+                    end
+                    x += math.max(0, length - 1)
+                end
             end
-            if get(x,y)==nil and (walls[x+1][y+1]~=nil or get(x-1,y)~=nil or get(x+1,y)~=nil)
-                and rng:NextNumber()<0.0018 and blockUsable("Ladder") then
-                set(x,y,"Ladder")
+        end
+    end
+    -- Ladders are generated in continuous supported runs, never as isolated one-cell props.
+    for shaft = 1, 34 do
+        local x = rng:NextInteger(30, W - 31)
+        local y = rng:NextInteger(54, 118)
+        local length = rng:NextInteger(5, 11)
+        local side = rng:NextNumber() < 0.5 and -1 or 1
+        local supported = true
+        for dy = 0, length - 1 do
+            local supportId = get(x + side, y + dy)
+            local support = supportId and Blocks[supportId]
+            if get(x, y + dy) ~= nil or not support or not support.Solid or support.Liquid or isReserved(x,y+dy) then
+                supported = false
+                break
+            end
+        end
+        if supported and blockUsable("Ladder") then
+            for dy = 0, length - 1 do
+                set(x, y + dy, "Ladder")
+                markers.Decor[#markers.Decor + 1] = {BlockId="Ladder",X=x,Y=y+dy,Orientation=Vector3.new(0,-90,0),Rule="ladder"}
             end
         end
     end
 
-    -- Pass 8d: small biome settlements. Doors are real two-cell door blocks; furniture,
-    -- food props and fences are placed only inside these deliberate POIs, never randomly.
-    local settlementSpecs={
-        {X=112,Door="SpruceDoor",Fence="SpruceFence",Furniture={"Bookshelf","Barrel","Lantern","PottedBrownMushroom","HayBlock"}},
-        {X=250,Door="OakDoor",Fence="OakFence",Furniture={"Bookshelf","CraftingTable","Cake","PottedAzalea","Pumpkin"}},
-        {X=365,Door="AcaciaDoor",Fence="AcaciaFence",Furniture={"Barrel","Furnace","Lantern","PottedCactus","Pumpkin"}},
-        {X=470,Door="BambooDoor",Fence="BambooFence",Furniture={"Bookshelf","CartographyTable","Barrel","PottedAzalea","Beehive"}},
-        {X=585,Door="MangroveDoor",Fence="MangroveFence",Furniture={"Barrel","SoulLantern","BrownMushroom","PottedBrownMushroom","Beehive"}},
-        {X=730,Door="WarpedDoor",Fence="WarpedFence",Furniture={"Furnace","Vault","SoulLantern","Pumpkin","PottedCactus"}},
-        {X=820,Door="CherryDoor",Fence="CherryFence",Furniture={"Bookshelf","SmithingTable","Cake","PottedAzalea","Pumpkin"}},
+    --==========================================================================
+    -- PASS 14: biome villages with data-driven house/tavern/forge/farm/well roles
+    --==========================================================================
+    local settlementSpecs = {
+        {X=72, Biome="Frost", Door="SpruceDoor", Fence="SpruceFence", Log="SpruceLog", Roof="SpruceLog"},
+        {X=150, Biome="Rootwood", Door="OakDoor", Fence="OakFence", Log="OakLog", Roof="OakLog"},
+        {X=230, Biome="Mushroom", Door="DarkOakDoor", Fence="DarkOakFence", Log="MushroomStem", Roof="MushroomBlock"},
+        {X=310, Biome="Sunscar", Door="AcaciaDoor", Fence="AcaciaFence", Log="AcaciaLog", Roof="Sandstone"},
+        {X=375, Biome="Verdant", Door="BambooDoor", Fence="BambooFence", Log="JungleLog", Roof="JungleLog"},
+        {X=470, Biome="Jungle", Door="JungleDoor", Fence="JungleFence", Log="JungleLog", Roof="JungleLog"},
+        {X=550, Biome="Glowfen", Door="MangroveDoor", Fence="MangroveFence", Log="MangroveLog", Roof="MangroveLog"},
+        {X=630, Biome="Toxic", Door="MangroveDoor", Fence="MangroveFence", Log="MangroveLog", Roof="MangroveLog"},
+        {X=710, Biome="Cinder", Door="WarpedDoor", Fence="WarpedFence", Log="DarkOakLog", Roof="DarkOakLog"},
+        {X=790, Biome="Ashlands", Door="CherryDoor", Fence="CherryFence", Log="CherryLog", Roof="CherryLog"},
     }
+
+    local function biomeGround(biome)
+        if biome=="Frost" then return "Snow" end
+        if biome=="Sunscar" then return "Sandstone" end
+        if biome=="Glowfen" then return "MossStone" end
+        if biome=="Mushroom" then return "Mycelium" end
+        if biome=="Toxic" then return "ToxicMud" end
+        if biome=="Jungle" then return "JungleGrass" end
+        if biome=="Cinder" or biome=="Ashlands" then return "Cinderstone" end
+        return "Dirt"
+    end
+
+    local function buildTownBuilding(centerX, floorY, width, height, spec, kind)
+        local x0=centerX-math.floor(width/2)
+        local x1=x0+width-1
+        local y0=floorY+1
+        local y1=floorY+height
+        local wallTexture=(spec.Biome=="Frost" and "packed_ice")
+            or (spec.Biome=="Sunscar" and "sandstone")
+            or (spec.Biome=="Glowfen" and "mossy_stone_bricks")
+            or (spec.Biome=="Mushroom" and "mycelium_side")
+            or (spec.Biome=="Toxic" and "mud")
+            or (spec.Biome=="Jungle" and "jungle_planks")
+            or ((spec.Biome=="Cinder" or spec.Biome=="Ashlands") and "blackstone")
+            or "oak_planks"
+
+        for x=x0,x1 do set(x,floorY,biomeGround(spec.Biome)) end
+        for y=y0,y1 do set(x0,y,spec.Log); set(x1,y,spec.Log) end
+        for x=x0,x1 do set(x,y1,spec.Roof) end
+
+        for x=x0+1,x1-1 do
+            for y=y0,y1-1 do
+                set(x,y,nil)
+                setWallLayers(x,y,wallTexture,"stone_bricks","stone")
+                wallCategories[x+1][y+1]="structure"
+            end
+        end
+
+        -- Two clear cells for a tall door sprite.
+        local doorX = centerX
+        set(doorX,y0,nil)
+        set(doorX,y0+1,nil)
+        setWallLayers(doorX,y0,false,false,false)
+        setWallLayers(doorX,y0+1,false,false,false)
+        if blockUsable(spec.Door) then set(doorX,y0,spec.Door) end
+
+        local furniture=(kind=="tavern" and {"Barrel","Cake","Bookshelf","Lantern"})
+            or (kind=="forge" and {"Furnace","CraftingTable","Barrel","Lantern"})
+            or {"Bookshelf","Chest","Lantern","Barrel"}
+        local slots={x0+2,x0+4,x1-4,x1-2}
+        for i,itemId in ipairs(furniture) do
+            local fx=slots[i]
+            if fx and fx~=doorX and blockUsable(itemId) then set(fx,y0,itemId) end
+        end
+
+        markers.VillageHouses[#markers.VillageHouses+1]={
+            X=centerX,Y=floorY,Width=width,Height=height,Biome=spec.Biome,Type=kind,
+        }
+    end
+
     for _,spec in ipairs(settlementSpecs) do
-        local x0=spec.X
-        if x0>=6 and x0<W-6 and blockUsable(spec.Door) then
-            local xL,xR=x0-5,x0+5
-            local groundY=0
-            for x=xL,xR do groundY=math.max(groundY,surface[x+1]) end
-            -- Flatten only a narrow foundation strip; preserve the surrounding procedural terrain.
-            local biome=biomes[x0+1]
-            local groundBlock=(biome=="Sunscar" and "Sandstone") or (biome=="Frost" and "Snow")
-                or (biome=="Glowfen" and "MossStone") or ((biome=="Cinder" or biome=="Ashlands") and "Cinderstone") or "Dirt"
-            for x=xL,xR do
-                local old=surface[x+1]
+        local center=spec.X
+        local x0,x1=center-19,center+19
+        local groundY=0
+        for x=x0,x1 do groundY=math.max(groundY,surface[x+1]) end
+
+        local groundBlock=biomeGround(spec.Biome)
+        for x=x0,x1 do
+            local old=surface[x+1]
+            if old<groundY then
                 for y=old+1,groundY do set(x,y,groundBlock) end
-                for y=groundY+1,groundY+7 do set(x,y,nil); setWall(x,y,"DirtWall") end
+            elseif old>groundY then
+                for y=groundY+1,old do set(x,y,nil); clearWalls(x,y) end
             end
-            -- Floor, side walls and roof. The central doorway stays open above the lower door tile.
-            for x=xL,xR do
-                set(x,groundY+1,"OakPlanks")
-                set(x,groundY+6,"OakPlanks")
-                if x==xL or x==xR then
-                    for y=groundY+2,groundY+5 do set(x,y,"OakPlanks") end
-                end
-            end
-            set(x0,groundY+2,spec.Door)
-            -- Roof beams and a short fenced porch create a recognizable place for doors/fences.
-            for dx=-4,4,4 do
-                set(x0+dx,groundY+5,"OakLog")
-                set(x0+dx,groundY+2,"OakFence")
-            end
-            local fenceId=spec.Fence or "OakFence"
-            if blockUsable(fenceId) then
-                set(x0-6,groundY+1,fenceId)
-                set(x0+6,groundY+1,fenceId)
-            end
-            local positions={{-3,2},{-1,2},{2,2},{3,2},{-3,3}}
-            for i,furnitureId in ipairs(spec.Furniture) do
-                local pos=positions[i]
-                if pos and blockUsable(furnitureId) then set(x0+pos[1],groundY+pos[2],furnitureId) end
-            end
-            markers.SurfaceSettlements[#markers.SurfaceSettlements+1]={X=x0,Y=groundY,Door=spec.Door,Biome=biome}
+            surface[x+1]=groundY
+            -- Clear build volume only; interior wall cells are added per-house below.
+            for y=groundY+1,groundY+12 do set(x,y,nil) end
         end
+
+        -- Main road and four building templates: two houses, tavern and forge.
+        for x=x0,x1 do set(x,groundY,(spec.Biome=="Sunscar" and "Sandstone") or "StoneBrick") end
+        buildTownBuilding(center-11,groundY,7,5,spec,"house")
+        buildTownBuilding(center-3,groundY,9,6,spec,"tavern")
+        buildTownBuilding(center+6,groundY,7,5,spec,"forge")
+        buildTownBuilding(center+13,groundY,7,5,spec,"house")
+
+        -- Enclosed farm/livestock pen with a simple hay feed point.
+        local fence=blockUsable(spec.Fence) and spec.Fence or "OakFence"
+        for x=center-18,center-16 do
+            set(x,groundY+1,fence)
+            if x==center-18 or x==center-16 then set(x,groundY+2,fence) end
+        end
+        if blockUsable("HayBlock") then
+            set(center-17,groundY+1,"HayBlock")
+            set(center-17,groundY+2,"HayBlock")
+        end
+
+        -- Stone well in the open yard; the two street lamps stand on the farm-side edge.
+        local wellX=center+18
+        for dx=-1,1 do
+            for dy=0,1 do
+                if math.abs(dx)==1 or dy==0 then set(wellX+dx,groundY+1+dy,"StoneBrick") end
+            end
+        end
+        set(wellX,groundY+1,"Water")
+        markers.FluidSources[#markers.FluidSources+1]={X=wellX,Y=groundY+1,Id="Water"}
+        for _,lx in ipairs({center-19,center-15}) do
+            set(lx,groundY+1,fence)
+            if blockUsable("Lantern") then set(lx,groundY+2,"Lantern") end
+        end
+
+        markers.SurfaceSettlements[#markers.SurfaceSettlements+1]={
+            X=center,Y=groundY,Biome=spec.Biome,Houses=4,HasFarm=true,HasWell=true,
+        }
+        markers.Villages[#markers.Villages+1]={
+            X=center,Y=groundY,Biome=spec.Biome,X0=x0,X1=x1,
+        }
     end
 
-    -- Pass 9: broad sky archipelago. These islands occupy the same vertical tile map as the surface.
-    for island=1,28 do
-        local x=rng:NextInteger(32,W-33)
-        local y=rng:NextInteger(210,235)
-        local rx=rng:NextInteger(6,15)
+    --==========================================================================
+    -- PASS 15: sky archipelago (noise-shaped islands, taper, lakes, roots, loot)
+    --==========================================================================
+    local function buildFloatingIsland(cx,cy,baseRx,baseRy)
+        local minX,maxX=math.floor(cx-baseRx),math.ceil(cx+baseRx)
+        local minY,maxY=math.floor(cy-baseRy),math.ceil(cy+baseRy)
+        local topByX={}
+
+        for x=minX,maxX do
+            local nx=(x-cx)/math.max(1,baseRx)
+            local top=nil
+            for y=minY,maxY do
+                if inBounds(x,y) then
+                    local ny=(y-cy)/math.max(1,baseRy)
+                    local broad=math.noise(x*0.095,y*0.11,seed*0.003+cx*0.013)
+                    local detail=math.noise(x*0.22+31,y*0.19-17,seed*0.006)
+                    -- ny<0 is the underside in this coordinate system: taper toward a pointed base.
+                    local taper=ny<0 and (1-math.abs(ny)*0.52) or 1
+                    local horizontal=taper*(1+broad*0.16+detail*0.09)
+                    local vertical=1+broad*0.10
+                    if math.abs(nx)<=horizontal and math.abs(ny)<=vertical
+                        and (nx*nx)/(horizontal*horizontal)+(ny*ny)/(vertical*vertical)<=1+detail*0.12 then
+                        set(x,y,"Cloudstone")
+                        wallCategories[x+1][y+1]="sky"
+                        if top==nil or y>top then top=y end
+                    end
+                end
+            end
+            topByX[x]=top
+        end
+
+        -- A shallow pool is placed on the top surface of selected islands.
+        if rng:NextNumber()<0.38 then
+            local lakeX=cx+rng:NextInteger(-math.max(1,math.floor(baseRx*0.32)),math.max(1,math.floor(baseRx*0.32)))
+            local lakeWidth=rng:NextInteger(2,math.max(2,math.floor(baseRx*0.30)))
+            for x=lakeX-lakeWidth,lakeX+lakeWidth do
+                local top=topByX[x]
+                if top and inBounds(x,top+1) then
+                    set(x,top+1,"Water")
+                    if math.abs(x-lakeX)<lakeWidth then set(x,top+2,"Water") end
+                end
+            end
+        end
+
+        -- Hanging roots grow from the lowest contour of the island.
+        if rng:NextNumber()<0.72 then
+            for ox=-math.floor(baseRx*0.58),math.floor(baseRx*0.58) do
+                if rng:NextNumber()<0.31 then
+                    local rootX=cx+ox
+                    local bottom=nil
+                    for y=minY,maxY do
+                        if inBounds(rootX,y) and get(rootX,y)=="Cloudstone" then
+                            if bottom==nil or y<bottom then bottom=y end
+                        end
+                    end
+                    if bottom then
+                        local length=rng:NextInteger(2,6)
+                        local rootId=chooseUsable({"HangingRoots","CaveVines","WeepingVines","Vine"},"Rootwood")
+                        for dy=1,length do
+                            local yy=bottom-dy
+                            if inBounds(rootX,yy) and get(rootX,yy)==nil then set(rootX,yy,rootId) else break end
+                        end
+                    end
+                end
+            end
+        end
+
+        if rng:NextNumber()<0.30 and blockUsable("Chest") then
+            local chestX=cx+rng:NextInteger(-math.max(1,math.floor(baseRx*0.45)),math.max(1,math.floor(baseRx*0.45)))
+            local top=topByX[chestX]
+            if top then set(chestX,top+1,"Chest") end
+        end
+        markers.SpecialRooms[#markers.SpecialRooms+1]={
+            Id="SkyIsland",X=cx,Y=cy,Width=baseRx*2,Height=baseRy*2,
+        }
+    end
+
+    local skyIslands={}
+    local islandTarget=rng:NextInteger(10,14)
+    for attempt=1,90 do
+        if #skyIslands>=islandTarget then break end
+        local cx=rng:NextInteger(38,W-39)
+        local rx=rng:NextInteger(5,13)
         local ry=rng:NextInteger(2,5)
-        fillEllipse(x,y,rx,ry,"Cloudstone",false)
-        -- Cloud blooms are the high-route source of SkyBloom; the upper branch does not
-        -- require mining an iron tier or killing a depth boss first.
-        for flower=1,math.max(1,math.floor(rx/3)) do
-            local fx=x+rng:NextInteger(-math.max(1,rx-2),math.max(1,rx-2))
-            if inBounds(fx,y+ry+1) and get(fx,y+ry+1)==nil then set(fx,y+ry+1,"SkyBloomPlant") end
-        end
-        if island%3==0 then
-            for ox=-math.floor(rx*0.45),math.floor(rx*0.45) do
-                if rng:NextNumber()<0.22 then
-                    for vy=1,rng:NextInteger(2,8) do set(x+ox,y-vy,"Rootwood") end
-                end
+        local minCenter=math.max(SKY_WALL_Y+5,Config.World.SkyStartY or SKY_WALL_Y+5)
+        local maxCenter=H-ry-4
+        if maxCenter>minCenter then
+            local cy=rng:NextInteger(minCenter,maxCenter)
+            local separated=true
+            for _,island in ipairs(skyIslands) do
+                if math.abs(cx-island.X)<rx+island.RX+8
+                    and math.abs(cy-island.Y)<ry+island.RY+5 then separated=false; break end
+            end
+            if separated and not isReserved(cx,cy) then
+                buildFloatingIsland(cx,cy,rx,ry)
+                skyIslands[#skyIslands+1]={X=cx,Y=cy,RX=rx,RY=ry}
             end
         end
-        if island%4==0 then set(x,y+ry+1,"Chest") end
     end
 
-    -- Guaranteed ascending platform route from the hub canopy to the apex island.
-    local apexX=Config.World.SpawnX-9
-    local apexY=232
-    fillEllipse(apexX,apexY,12,4,"Cloudstone",false)
-    local routeStart=surface[apexX+1]+3
-    local step=0
-    -- Lower boughs: reachable by jumping/building. Above that the platforms break into
-    -- separated anchor points; grapple and timed glider bursts are the intended traversal.
-    for y=routeStart,routeStart+14,2 do
-        local lane=math.floor(math.sin(step*0.55)*3)
-        for dx=0,1 do set(apexX+lane+dx,y,"Platform") end
-        step+=1
-    end
-    local anchorYs={routeStart+22,routeStart+31,routeStart+40,apexY-5}
-    for index,y in ipairs(anchorYs) do
-        if y<apexY-2 then
-            local lane=math.floor(math.sin(index*1.35)*5)
-            for dx=0,1 do set(apexX+lane+dx,y,"Platform") end
-            -- Short wooden anchor posts provide grapple targets without making a ladder.
-            for vy=1,3 do set(apexX+lane,y-vy,"Rootwood") end
-        end
-    end
-    for ox=-5,5,2 do
-        for vy=1,4+(math.abs(ox)%4) do set(apexX+ox,apexY-vy,"Rootwood") end
-    end
-    set(apexX,apexY+2,"Chest")
-    markers.Stations[#markers.Stations+1]={Id="AerieCache",X=apexX,Y=apexY+2}
+    -- A starter island is always above the fixed hub and linked by platforms.
+    local apexX=HUB_X-9
+    local apexY=math.min(H-9,SKY_WALL_Y+22)
+    buildFloatingIsland(apexX,apexY,11,4)
+    set(apexX,apexY+5,"Chest")
+    markers.Stations[#markers.Stations+1]={Id="AerieCache",X=apexX,Y=apexY+5}
 
-    -- Pass 10: original biome-specific dungeons with solid shells and internal rooms.
-    local function buildDungeon(id,x0,y0,w,h,wall,floor,bossId,decor)
+    --==========================================================================
+    -- PASS 16: multi-floor geometric dungeons
+    --==========================================================================
+    local function buildDungeon(id,x0,y0,w,h,wall,floor,bossId,shape,decor)
         local x1,y1=x0+w-1,y0+h-1
+        local cx=(x0+x1)*0.5
+        local cy=(y0+y1)*0.5
+        local function inside(x,y)
+            local nx=math.abs((x-cx)/(w*0.5))
+            local ny=(y-cy)/(h*0.5)
+            if shape=="diamond" then return nx+ny<=1.03 end
+            if shape=="triangle" then return nx<=(ny+1)*0.52 and ny>=-1 end
+            if shape=="inverted" then return nx<=(1-ny)*0.52 and ny<=1 end
+            if shape=="hexagon" then return nx*0.86+ny*0.5<=1 and ny<=1 end
+            return nx*nx+ny*ny<=1.05
+        end
+
+        local wallTexture=({
+            AncientBrick="gilded_blackstone", RootwoodBrick="mossy_stone_bricks",
+            Sandstone="sandstone", CrystalBrick="calcite", JungleBrick="mossy_stone_bricks",
+            MossyBrick="mossy_stone_bricks", SkyBrick="calcite", CinderBrick="blackstone",
+        })[wall] or "stone_bricks"
+
         for x=x0,x1 do
             for y=y0,y1 do
-                local edge=x==x0 or x==x1 or y==y0 or y==y1
-                if edge then set(x,y,wall) else set(x,y,nil); setWall(x,y,wall.."Wall") end
+                if inside(x,y) then
+                    local edge=not inside(x-1,y) or not inside(x+1,y) or not inside(x,y-1) or not inside(x,y+1)
+                    if edge then
+                        set(x,y,wall)
+                    else
+                        set(x,y,nil)
+                        setWallNear(x,y,wallTexture)
+                        wallCategories[x+1][y+1]="structure"
+                    end
+                end
             end
         end
-        for x=x0+1,x1-1 do set(x,y0,floor) end
-        local div1=x0+math.floor(w*0.33)
-        local div2=x0+math.floor(w*0.67)
-        for y=y0+1,y1-1 do
-            if y~=y0+3 and y~=y0+4 then set(div1,y,wall) end
-            if y~=y0+math.floor(h*0.57) then set(div2,y,wall) end
+
+        local floors={y0+5,y0+14,y0+23}
+        for floorIndex,floorY in ipairs(floors) do
+            for x=x0+1,x1-1 do
+                if inside(x,floorY) then set(x,floorY,floor) end
+            end
         end
-        local center=x0+math.floor(w*0.5)
-        for y=y0,y0+2 do set(center,y,nil) end
+
+        -- Two complete, walkable stair flights connect the three floors.
+        for step=1,8 do
+            local xA=math.floor(cx-3+step)
+            local yA=floors[1]+step
+            if inside(xA,yA) then set(xA,yA,floor) end
+            local xB=math.floor(cx+3-step)
+            local yB=floors[2]+step
+            if inside(xB,yB) then set(xB,yB,floor) end
+        end
+
+        -- Front/side entrance on the first floor; upper door tile is kept clear.
+        local entryY=y0+6
+        local entryX=nil
+        for x=x0,x1 do
+            if inside(x,entryY) and not inside(x-1,entryY) then entryX=x; break end
+        end
+        entryX=entryX or (x0+2)
+        set(entryX,entryY,nil)
+        set(entryX,entryY+1,nil)
+        setWallLayers(entryX,entryY,false,false,false)
+        setWallLayers(entryX,entryY+1,false,false,false)
         local doorByWall={
             AncientBrick="IronDoor",RootwoodBrick="OakDoor",Sandstone="AcaciaDoor",
             CrystalBrick="BirchDoor",JungleBrick="JungleDoor",MossyBrick="MangroveDoor",
-            SkyBrick="CherryDoor",CinderBrick="DarkOakDoor",
+            SkyBrick="CherryDoor",CinderBrick="WarpedDoor",
         }
         local doorId=doorByWall[wall] or "OakDoor"
-        if blockUsable(doorId) then set(center,y0+1,doorId) end
-        local bossX=x1-5
-        local bossY=y0+3
-        set(bossX,bossY,"Spawner")
-        set(x0+4,y0+2,"Chest")
-        set(x0+math.floor(w*0.5),y1-2,"Lantern")
-        set(x0+3,y1-2,"IronBars")
-        set(x1-3,y1-2,"IronBars")
-        for _,entry in ipairs(decor or {}) do set(x0+entry[1],y0+entry[2],entry[3]) end
+        if blockUsable(doorId) then set(entryX,entryY,doorId) end
+
+        local barrelByFloor={"BarrelCommon","BarrelUncommon","BarrelRare"}
+        for floorIndex,floorY in ipairs(floors) do
+            local barrelX=math.floor(cx+(floorIndex==2 and 5 or -5))
+            local barrelId=barrelByFloor[floorIndex]
+            if inside(barrelX,floorY+1) and blockUsable(barrelId) then
+                set(barrelX,floorY+1,barrelId)
+                markers.LootContainers[#markers.LootContainers+1]={
+                    Id=id.."_Barrel"..floorIndex,X=barrelX,Y=floorY+1,Rarity=barrelId,
+                    Dungeon=id,Floor=floorIndex,
+                }
+            end
+            if floorIndex==2 and inside(math.floor(cx+5),floorY+1) then set(math.floor(cx+5),floorY+1,"Chest") end
+            if blockUsable("Lantern") then
+                local lx=math.floor((x0+x1)*0.5)
+                if inside(lx,floorY+2) then set(lx,floorY+2,"Lantern") end
+            end
+        end
+
+        local bossY=floors[3]+1
+        local bossX=inside(x1-6,bossY) and (x1-6) or math.floor(cx)
+        if inside(bossX,bossY) then set(bossX,bossY,"Spawner") end
+        for _,entry in ipairs(decor or {}) do
+            local dx,dy,id2=x0+entry[1],y0+entry[2],entry[3]
+            if inside(dx,dy) then set(dx,dy,id2) end
+        end
+
+        addReservedZone(x0,y0,x1,y1,"dungeon_"..id)
         markers.Bosses[#markers.Bosses+1]={Id=bossId,X=bossX,Y=bossY+1,Room=id}
-        local room={Id=id,X=x0,Y=y0,Width=w,Height=h,Wall=wall}
-        markers.SpecialRooms[#markers.SpecialRooms+1]=room
-        return room
+        markers.SpecialRooms[#markers.SpecialRooms+1]={
+            Id=id,X=x0,Y=y0,Width=w,Height=h,Wall=wall,Shape=shape,Floors=3,
+        }
+        return {Id=id,X=x0,Y=y0,Width=w,Height=h,Wall=wall,DoorId=doorId,EntryX=entryX,EntryY=entryY}
     end
 
     local function connectDungeon(room,surfaceX,surfaceY)
-        local shaftX=room.X-5
-        local meetY=room.Y+3
+        local shaftX=room.EntryX-5
+        local meetY=room.EntryY
         local low,high=math.min(surfaceY-1,meetY),math.max(surfaceY-1,meetY)
-        -- Open a five-tile-wide shaft with background walls, then add offset ledges
-        -- every three tiles so the route is climbable without permanent flight.
         for y=low,high do
-            for dx=-2,2 do
+            for dx=-1,1 do
                 set(shaftX+dx,y,nil)
-                setWall(shaftX+dx,y,"CaveWall")
+                setWallNear(shaftX+dx,y,"tuff")
+                wallCategories[shaftX+dx+1][y+1]="cave"
             end
         end
-        set(shaftX,surfaceY,nil)
         for y=meetY-1,meetY+1 do
-            for x=shaftX+2,room.X do
+            for x=shaftX+2,room.EntryX do
                 set(x,y,nil)
-                setWall(x,y,room.Wall.."Wall")
+                setWallNear(x,y,room.Wall=="CinderBrick" and "blackstone" or "stone_bricks")
+                wallCategories[x+1][y+1]="structure"
             end
-            set(room.X,y,nil)
         end
-        local index=0
-        for y=low+2,high-1,3 do
-            local side=(index%2==0) and -1 or 1
-            set(shaftX+side,y,"Platform")
-            if index%3==2 then set(shaftX-side,y,"Platform") end
-            index+=1
+        -- A continuous ladder run reaches every level of the shaft.
+        if blockUsable("Ladder") then
+            for y=low+1,high-1 do set(shaftX,y,"Ladder") end
         end
         markers.DungeonEntrances[#markers.DungeonEntrances+1]={Dungeon=room.Id,X=shaftX,Y=surfaceY}
     end
 
-    local frostRoom=buildDungeon("FrostVault",49,surface[72]-58,40,22,"AncientBrick","StoneBrick","FrostboundWarden",{
-        {7,3,"Bookshelf"},{8,3,"Bookshelf"},{30,3,"Lectern"},{15,18,"IceCrystal"}})
-    local rootRoom=buildDungeon("RootwoodHollow",177,112,44,22,"RootwoodBrick","MossyBrick","RootboundColossus",{
-        {7,3,"BeeNest"},{31,3,"Bookshelf"},{14,18,"BerryBush"},{20,18,"Cake"}})
-    local sunRoom=buildDungeon("SunscarVault",300,92,42,21,"Sandstone","Sandstone","DuneBurrower",{
-        {7,3,"Barrel"},{30,3,"Vault"},{18,17,"Cactus"},{21,17,"Cake"}})
-    local crystalRoom=buildDungeon("GlassheartGrotto",405,34,44,20,"CrystalBrick","StoneBrick","PrismSeer",{
-        {7,3,"Lodestone"},{32,3,"SoulLantern"},{19,16,"CrystalNode"}})
-    local verdantRoom=buildDungeon("VerdantTemple",500,76,48,23,"JungleBrick","StoneBrick","ThornMatriarch",{
-        {7,3,"BeeNest"},{33,3,"ChiseledBookshelf"},{16,19,"JungleLeaves"}})
-    local drownedRoom=buildDungeon("DrownedReliquary",610,90,44,22,"MossyBrick","Sandstone","MireOracle",{
-        {7,3,"Lodestone"},{32,3,"SoulLantern"},{18,18,"Seagrass"},{21,18,"Kelp"}})
-    local cloudRoom=buildDungeon("CloudSanctum",680,214,38,18,"SkyBrick","Cloudstone","AerieSentinel",{
-        {7,3,"Lodestone"},{28,3,"SoulLantern"},{18,14,"Cloudstone"}})
-    local cinderRoom=buildDungeon("CinderForge",760,8,46,17,"CinderBrick","Obsidian","CinderWyrm",{
-        {7,3,"BlastFurnace"},{31,3,"SmithingTable"},{19,13,"CrimsonFungus"}})
-    connectDungeon(frostRoom,44,surface[44+1])
-    connectDungeon(rootRoom,172,surface[172+1])
-    connectDungeon(sunRoom,295,surface[295+1])
-    connectDungeon(crystalRoom,400,surface[400+1])
-    connectDungeon(verdantRoom,495,surface[495+1])
-    connectDungeon(drownedRoom,605,surface[605+1])
-    connectDungeon(cloudRoom,675,surface[675+1])
-    connectDungeon(cinderRoom,755,surface[755+1])
-
-    -- Pass 11: the shared lobby is a structure on the surface, never a separate world.
-    local spawnX=Config.World.SpawnX
-    local spawnSurface=surface[spawnX+1]
-    local floorY=spawnSurface+1
-    local left,right=spawnX-8,spawnX+8
-    local mainGalleryX=spawnX+22
-    local testGalleryX=spawnX+67
-    local galleryEnd=testGalleryX+42-1
-
-    -- Flatten/clear the hub volume. A random hill can never grow through the lobby walls.
-    for x=left,right do
-        local oldSurface=surface[x+1]
-        local clearTop=math.min(H-1,math.max(floorY+8,oldSurface+4))
-        for y=floorY,clearTop do set(x,y,nil); setWall(x,y,nil) end
-        surface[x+1]=spawnSurface
-    end
-
-    -- Clear the connector to the asset rooms, then clear the full interior volume of both rooms.
-    -- The mining world remains continuous outside this narrow, deliberately level hub strip.
-    for x=right+1,galleryEnd do
-        local oldSurface=surface[x+1]
-        local isGallery=x>=mainGalleryX
-        local clearHeight=isGallery and 35 or 8
-        local clearTop=math.min(H-1,math.max(floorY+clearHeight,oldSurface+4))
-        for y=floorY,clearTop do set(x,y,nil); setWall(x,y,nil) end
-        surface[x+1]=spawnSurface
-    end
-
-    for x=left,right do
-        set(x,floorY,"OakPlanks")
-        set(x,floorY+7,"OakPlanks")
-        if x==left or x==right then
-            -- Three-tile doors on both sides: west for the sky route, east for the galleries.
-            for y=floorY+4,floorY+6 do set(x,y,"OakPlanks") end
+    local dungeonRooms={
+        buildDungeon("FrostVault",38,164,42,30,"AncientBrick","StoneBrick","FrostboundWarden","diamond",{{8,6,"Bookshelf"},{30,14,"IceCrystal"}}),
+        buildDungeon("RootwoodHollow",118,136,42,30,"RootwoodBrick","MossyBrick","RootboundColossus","oval",{{8,6,"BeeNest"},{29,15,"Bookshelf"}}),
+        buildDungeon("MyceliumCatacomb",198,122,42,30,"MossyBrick","MossyBrick","SporeMatron","diamond",{{9,7,"BrownMushroom"},{28,17,"RedMushroom"}}),
+        buildDungeon("SunscarVault",278,112,42,30,"Sandstone","Sandstone","DuneBurrower","triangle",{{8,7,"BarrelRare"},{29,16,"Cactus"}}),
+        buildDungeon("VerdantTemple",358,100,42,30,"JungleBrick","StoneBrick","ThornMatriarch","hexagon",{{8,7,"BeeNest"},{29,16,"ChiseledBookshelf"}}),
+        buildDungeon("JungleCanopyCrypt",438,90,42,30,"RootwoodBrick","StoneBrick","VineStalker","oval",{{8,7,"JungleLeaves"},{29,16,"BeeNest"}}),
+        buildDungeon("DrownedReliquary",518,80,42,30,"MossyBrick","Sandstone","MireOracle","diamond",{{8,7,"Seagrass"},{29,16,"Kelp"}}),
+        buildDungeon("ToxicWorks",598,64,42,30,"CinderBrick","StoneBrick","ToxicAlchemist","triangle",{{8,7,"BarrelRare"},{29,16,"BarrelUncommon"}}),
+        buildDungeon("CinderForge",678,4,46,30,"CinderBrick","Obsidian","CinderWyrm","hexagon",{{8,7,"BlastFurnace"},{31,17,"SmithingTable"}}),
+        buildDungeon("AshenPyramid",758,42,42,30,"AncientBrick","StoneBrick","AshenGuardian","triangle",{{8,7,"BarrelEpic"},{29,16,"Spawner"}}),
+        buildDungeon("CloudSanctum",398,274,46,34,"SkyBrick","Cloudstone","AerieSentinel","inverted",{{8,7,"SoulLantern"},{32,18,"BarrelRare"}}),
+        buildDungeon("CloudObservatory",92,278,50,34,"SkyBrick","Cloudstone","AerieSentinel","diamond",{{9,7,"SoulLantern"},{36,20,"BarrelEpic"}}),
+        buildDungeon("HangingCitadel",650,276,52,36,"SkyBrick","Cloudstone","AerieSentinel","inverted",{{9,7,"SoulLantern"},{38,22,"BarrelRare"}}),
+    }
+    for _,room in ipairs(dungeonRooms) do
+        if room.Y < SKY_WALL_Y then
+            local surfaceX=room.EntryX-5
+            connectDungeon(room,surfaceX,surface[clamp(surfaceX+1,1,W)])
         end
     end
-    for y=floorY+1,floorY+2 do set(spawnX,y,nil) end
-    set(spawnX-5,floorY+1,"CraftingTable")
-    set(spawnX-3,floorY+1,"Furnace")
-    set(spawnX+4,floorY+1,"Chest")
-    markers.Stations[#markers.Stations+1]={Id="Workbench",X=spawnX-5,Y=floorY+1}
-    markers.Stations[#markers.Stations+1]={Id="Furnace",X=spawnX-3,Y=floorY+1}
-    markers.Hub={X=spawnX,Y=floorY+1,Surface=spawnSurface}
 
-    -- Two connected asset rooms share the lobby floor and are placed in the same world.
-    markers.Galleries[#markers.Galleries+1]={Id="NautilusMain",X=mainGalleryX,Y=floorY,Width=42,Height=34}
-    markers.Galleries[#markers.Galleries+1]={Id="FaithfulFallback",X=testGalleryX,Y=floorY,Width=42,Height=34}
-    for x=spawnX-10,spawnX+10 do
-        set(x,spawnSurface,"Grass")
-        set(x,spawnSurface+1,"OakPlanks")
+    --==========================================================================
+    -- PASS 17: fixed hub village
+    --==========================================================================
+    local hubFloorY = HUB_SURFACE_TARGET + 1
+    local hubLeftX = HUB_X - HUB_HALF_WIDTH + 2
+    local hubRightX = HUB_X + HUB_HALF_WIDTH - 2
+    local biome = biomes[clamp(HUB_X + 1, 1, W)]
+    local roadBlock = "StoneBrick"
+    local wallBlock = (biome == "Frost" and "SprucePlanks")
+        or (biome == "Sunscar" and "Sandstone")
+        or (biome == "Glowfen" and "MangrovePlanks")
+        or (biome == "Mushroom" and "DarkOakPlanks")
+        or (biome == "Toxic" and "MangrovePlanks")
+        or ((biome == "Cinder" or biome == "Ashlands") and "DarkOakPlanks") or "OakPlanks"
+    local roofBlock = (biome == "Frost" and "SpruceLog")
+        or (biome == "Sunscar" and "Sandstone")
+        or (biome == "Mushroom" and "MushroomBlock")
+        or (biome == "Toxic" and "MangroveLog")
+        or ((biome == "Cinder" or biome == "Ashlands") and "DarkOakLog") or "OakLog"
+
+    -- Road
+    for x = hubLeftX, hubRightX do set(x, hubFloorY, roadBlock) end
+
+    local function buildHouse(hx, floorY, w, h, doorId, furnitureList)
+        local x0, x1 = hx - math.floor(w / 2), hx + math.floor(w / 2)
+        local y0, y1 = floorY + 1, floorY + h
+        for x = x0, x1 do set(x, floorY, wallBlock) end
+        for y = y0, y1 do set(x0, y, wallBlock); set(x1, y, wallBlock) end
+        for x = x0, x1 do set(x, y1, roofBlock) end
+        local doorX = hx < HUB_X and x1 or x0
+        set(doorX, y0, nil); set(doorX, y0 + 1, nil)
+        setWallLayers(doorX, y0, false, false, false)
+        setWallLayers(doorX, y0 + 1, false, false, false)
+        if blockUsable(doorId) then set(doorX, y0, doorId) end
+        for x = x0 + 1, x1 - 1 do
+            for y = y0, y1 - 1 do
+                if get(x, y) == nil then
+                    setWallLayers(x, y, "dirt", "rooted_dirt", "stone")
+                    wallCategories[x + 1][y + 1] = "structure"
+                end
+            end
+        end
+        local slots = {
+            {x0 + 2, y0, "CraftingTable"}, {x1 - 2, y0, "Furnace"},
+            {x0 + 1, y1 - 1, "Lantern"}, {x1 - 1, y1 - 1, "Chest"},
+        }
+        for _, slot in ipairs(slots) do
+            if blockUsable(slot[3]) and get(slot[1], slot[2]) == nil then set(slot[1], slot[2], slot[3]) end
+        end
+        for i, fid in ipairs(furnitureList or {}) do
+            local fx = x0 + 2 + (i - 1) * 2
+            if fx < x1 - 1 and blockUsable(fid) and get(fx, y0) == nil then set(fx, y0, fid) end
+        end
+        markers.VillageHouses[#markers.VillageHouses + 1] = {X = hx, Y = floorY, Width = w, Height = h}
     end
 
-    return {Tiles=tiles,Walls=walls,Surface=surface,Biomes=biomes,Markers=markers,Meta=meta}
+    set(HUB_X, hubFloorY, "StoneBrick")
+    set(HUB_X, hubFloorY + 1, "Water")
+    markers.FluidSources[#markers.FluidSources + 1] = {X=HUB_X,Y=hubFloorY+1,Id="Water"}
+    set(HUB_X - 1, hubFloorY, "StoneBrick")
+    set(HUB_X + 1, hubFloorY, "StoneBrick")
+
+    for _, off in ipairs({-14, -7, 7, 14}) do
+        buildHouse(HUB_X + off, hubFloorY, 5, 4, "OakDoor", {"Bookshelf", "Barrel", "Cake"})
+    end
+    for _, lx in ipairs({HUB_X - 10, HUB_X + 10}) do
+        set(lx, hubFloorY, "OakFence")
+        set(lx, hubFloorY + 1, "Lantern")
+    end
+    set(HUB_X - 3, hubFloorY, "CraftingTable")
+    set(HUB_X + 3, hubFloorY, "Furnace")
+    markers.Stations[#markers.Stations + 1] = {Id = "HubWorkbench", X = HUB_X - 3, Y = hubFloorY}
+    markers.Stations[#markers.Stations + 1] = {Id = "HubFurnace", X = HUB_X + 3, Y = hubFloorY}
+    markers.Stations[#markers.Stations + 1] = {Id = "HubWell", X = HUB_X, Y = hubFloorY + 1}
+
+    -- Final terrain invariant: grass-topped dirt is only the uppermost ground tile.
+    for x = 0, W - 1 do
+        for y = 0, H - 2 do
+            local id = get(x, y)
+            if id == "Grass" and y < surface[x + 1] then set(x, y, "Dirt")
+            elseif id == "SnowGrass" and y < surface[x + 1] then set(x, y, "Snow") end
+        end
+    end
+
+    -- No gallery/lobby tiles are carved out of the world.
+    return {
+        Tiles = tiles,
+        Walls = walls,                     -- 3-layer {near, mid, far}
+        WallCategories = wallCategories,   -- "sky" | "mine" | "cave" | "structure"
+        Surface = surface,
+        Biomes = biomes,
+        Markers = markers,
+        Meta = meta,
+    }
 end
 
-return WorldGenerator
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000028"><Properties><string name="Name">WorldService</string><ProtectedString name="Source"><![CDATA[local Players=game:GetService("Players")
+return WorldGenerator]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX_000030"><Properties><string name="Name">WorldService</string><ProtectedString name="Source"><![CDATA[local Players=game:GetService("Players")
 local Workspace=game:GetService("Workspace")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Config=require(ReplicatedStorage.Shared.Config)
 local Blocks=require(ReplicatedStorage.Shared.BlockCatalog)
 local Uploaded=require(ReplicatedStorage.Shared.UploadedAssetIds)
+local VisualCatalog=require(ReplicatedStorage.Shared.VisualCatalog)
 local Generator=require(script.Parent.WorldGenerator)
 local AssetResolver=require(script.Parent.AssetResolver)
 
@@ -11921,6 +13047,27 @@ local function makePart(parent,name,size,position,color,material,collide)
     return p
 end
 
+-- Wall cells are legacy strings or {near, mid, far}; all depths are preserved.
+local function getWallLayers(worldData,x,y)
+    local col=worldData and worldData.Walls and worldData.Walls[x+1]
+    local entry=col and col[y+1]
+    if type(entry)=="table" then return entry end
+    if entry and entry~=false then return {entry,false,false} end
+    return nil
+end
+
+local function hasWall(worldData,x,y)
+    local layers=getWallLayers(worldData,x,y)
+    if not layers then return false end
+    for i=1,3 do if layers[i] and layers[i]~=false then return true end end
+    return false
+end
+
+local function getWallCategory(worldData,x,y)
+    local col=worldData and worldData.WallCategories and worldData.WallCategories[x+1]
+    return col and col[y+1] or "mine"
+end
+
 function WorldService.new(context)
     local self=setmetatable({},WorldService)
     self.Context=context
@@ -11931,6 +13078,14 @@ function WorldService.new(context)
     self.TileDamage={}
     self.HazardTouchAt={}
     self.OpenedChests={}
+    self.OpenDoors={}
+    self.FluidQueue={}
+    self.FluidQueued={}
+    self.FluidHead=1
+    self.FluidTail=0
+    for _,source in ipairs(self.Data.Markers.FluidSources or {}) do
+        self:QueueFluid(source.X,source.Y,source.Id,0)
+    end
     self.WorldFolder=Workspace:FindFirstChild("GeneratedWorld")
     if self.WorldFolder then self.WorldFolder:Destroy() end
     self.WorldFolder=Instance.new("Folder")
@@ -11945,10 +13100,17 @@ function WorldService.new(context)
     self.MarkerFolder=Instance.new("Folder")
     self.MarkerFolder.Name="Markers"
     self.MarkerFolder.Parent=self.WorldFolder
-    self:BuildStaticStructures()
-    self:LoadAroundTile(Config.World.SpawnX,self.Data.Markers.Hub.Surface+2)
-    self:BuildGalleryRooms()
-    self:BuildBossAltars()
+    self.BackgroundFolder=Instance.new("Folder")
+    self.BackgroundFolder.Name="BiomeBackgrounds"
+    self.BackgroundFolder.Parent=self.WorldFolder
+
+    self:CreateHubSpawn()
+    self:BuildBackgroundImages()
+
+    -- The spawn hub is generated as normal tiles; no gallery/lobby shells are created.
+    local hub=self.Data.Markers.Hub
+    self:LoadAroundTile(hub.X,hub.Y)
+    pcall(function() self:BuildBossAltars() end)
     self:StartChunkUpdater()
     return self
 end
@@ -11965,9 +13127,52 @@ end
 
 function WorldService:SetTile(x,y,id)
     if x<0 or x>=Config.World.Width or y<0 or y>=Config.World.Height then return false end
+    local previous=self.Data.Tiles[x+1][y+1]
+    if previous~=id then self.OpenDoors[tileKey(x,y)]=nil end
     self.Data.Tiles[x+1][y+1]=id
+    if id=="Water" or id=="Lava" then self:QueueFluid(x,y,id,0) end
     self:RefreshTile(x,y)
     return true
+end
+
+function WorldService:ExplodeAt(centerX,centerY,radius,wallStrength)
+    centerX=math.floor(tonumber(centerX) or -1)
+    centerY=math.floor(tonumber(centerY) or -1)
+    radius=math.clamp(math.floor(tonumber(radius) or 5),2,9)
+    wallStrength=math.clamp(math.floor(tonumber(wallStrength) or 3),1,3)
+    if centerX<0 or centerX>=Config.World.Width or centerY<0 or centerY>=Config.World.Height then return 0 end
+
+    local changed={}
+    local removed=0
+    for dx=-radius,radius do
+        for dy=-radius,radius do
+            local x,y=centerX+dx,centerY+dy
+            if dx*dx+dy*dy<=radius*radius and x>=0 and x<Config.World.Width and y>=0 and y<Config.World.Height then
+                local protected=false
+                for _,zone in ipairs(self.Data.Markers.ReservedZones or {}) do
+                    if zone.Label=="hub" and x>=zone.X0 and x<=zone.X1 and y>=zone.Y0 and y<=zone.Y1 then
+                        protected=true
+                        break
+                    end
+                end
+                if not protected then
+                    local id=self.Data.Tiles[x+1][y+1]
+                    if id and id~="Bedrock" then
+                        self.Data.Tiles[x+1][y+1]=nil
+                        removed+=1
+                        changed[x..":"..y]={x,y}
+                    end
+                    local wallRemoved=Generator.CarveBackground(self.Data,x,y,wallStrength)
+                    if wallRemoved>0 then
+                        removed+=wallRemoved
+                        changed[x..":"..y]={x,y}
+                    end
+                end
+            end
+        end
+    end
+    for _,point in pairs(changed) do self:RefreshTile(point[1],point[2]) end
+    return removed
 end
 
 function WorldService:GetBlockDefinition(id)
@@ -11986,7 +13191,94 @@ end
 
 function WorldService:GetSpawnPosition()
     local hub=self.Data.Markers.Hub
-    return Vector3.new(hub.X*Config.TileSize,hub.Y*Config.TileSize+Config.TileSize*0.72,Config.PlayerZ)
+    -- Return the exact top face of the hub's ground tile; character hip height is added by init.server.lua.
+    return Vector3.new(hub.X*Config.TileSize,(hub.Surface+0.5)*Config.TileSize,Config.PlayerZ)
+end
+
+function WorldService:CreateHubSpawn()
+    local old=Workspace:FindFirstChild("VF_HubSpawn")
+    if old then old:Destroy() end
+
+    -- Disable template SpawnLocations so Roblox cannot select a random Studio pad.
+    for _,obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("SpawnLocation") then
+            pcall(function() obj.Enabled=false end)
+        end
+    end
+
+    local hub=self.Data.Markers.Hub
+    local spawn=Instance.new("SpawnLocation")
+    spawn.Name="VF_HubSpawn"
+    spawn.Anchored=true
+    spawn.Size=Vector3.new(Config.TileSize*2,1,Config.TileSize*2)
+    spawn.Position=Vector3.new(hub.X*Config.TileSize,(hub.Surface+0.5)*Config.TileSize-0.5,Config.PlayerZ)
+    spawn.Transparency=1
+    spawn.CanCollide=false
+    spawn.CanTouch=false
+    spawn.CanQuery=false
+    spawn.Neutral=true
+    spawn.Duration=0
+    spawn.Enabled=true
+    spawn.Parent=Workspace
+    self.SpawnLocation=spawn
+    return spawn
+end
+
+function WorldService:BuildBackgroundImages()
+    if not self.BackgroundFolder then return end
+    self.BackgroundFolder:ClearAllChildren()
+
+    local byBiome=VisualCatalog.Backgrounds and VisualCatalog.Backgrounds.ByBiome or {}
+    local fallback=(VisualCatalog.Backgrounds and VisualCatalog.Backgrounds.Fallback) or nil
+    local x=0
+    while x<Config.World.Width do
+        local biome=self.Data.Biomes[x+1] or "Rootwood"
+        local x0=x
+        while x+1<Config.World.Width and self.Data.Biomes[x+2]==biome do x+=1 end
+        local x1=x
+        local image=byBiome[biome] or fallback
+        if image then
+            local surfaceTotal=0
+            for column=x0,x1 do surfaceTotal+=self.Data.Surface[column+1] or Config.World.SurfaceBase end
+            local averageSurface=math.floor(surfaceTotal/(x1-x0+1))
+            local bottomY=math.clamp(averageSurface+2,0,Config.World.Height-1)
+            local topY=Config.World.Height-1
+            local width=(x1-x0+1)*Config.TileSize
+            local height=(topY-bottomY+1)*Config.TileSize
+            local panel=Instance.new("Part")
+            panel.Name="BiomeBackdrop_"..biome.."_"..x0
+            panel.Anchored=true
+            panel.Size=Vector3.new(width,height,0.06)
+            panel.Position=Vector3.new((x0+x1)*0.5*Config.TileSize,(bottomY+topY)*0.5*Config.TileSize,Config.World.BackgroundZ-0.42)
+            panel.Transparency=1
+            panel.CanCollide=false
+            panel.CanTouch=false
+            panel.CanQuery=false
+            panel.CastShadow=false
+            panel.Parent=self.BackgroundFolder
+
+            local surfaceGui=Instance.new("SurfaceGui")
+            surfaceGui.Name="BiomeBackdropGui"
+            surfaceGui.Face=Enum.NormalId.Back
+            surfaceGui.SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud
+            surfaceGui.PixelsPerStud=4
+            surfaceGui.LightInfluence=0
+            surfaceGui.AlwaysOnTop=false
+            surfaceGui.Parent=panel
+
+            local picture=Instance.new("ImageLabel")
+            picture.Name="BiomeBackdropImage"
+            picture.BackgroundTransparency=1
+            picture.BorderSizePixel=0
+            picture.Size=UDim2.fromScale(1,1)
+            picture.Image=image
+            picture.ImageColor3=Color3.new(1,1,1)
+            picture.ScaleType=Enum.ScaleType.Crop
+            picture.ResampleMode=Enum.ResamplerMode.Pixelated
+            picture.Parent=surfaceGui
+        end
+        x=x1+1
+    end
 end
 
 function WorldService:TileToWorld(x,y,z)
@@ -11996,6 +13288,80 @@ end
 function WorldService:WorldToTile(position)
     local size=Config.TileSize
     return math.floor(position.X/size+0.5),math.floor(position.Y/size+0.5)
+end
+
+function WorldService:QueueFluid(x,y,fluid,sideDistance)
+    if fluid~="Water" and fluid~="Lava" then return end
+    if x<0 or x>=Config.World.Width or y<0 or y>=Config.World.Height then return end
+    local key=tileKey(x,y)
+    if self.FluidQueued[key] then return end
+    self.FluidQueued[key]=true
+    self.FluidTail+=1
+    self.FluidQueue[self.FluidTail]={X=x,Y=y,Id=fluid,SideDistance=sideDistance or 0}
+end
+
+function WorldService:StepFluids()
+    local budget=48
+    local processed=0
+    while processed<budget and self.FluidHead<=self.FluidTail do
+        local node=self.FluidQueue[self.FluidHead]
+        self.FluidQueue[self.FluidHead]=nil
+        self.FluidHead+=1
+        processed+=1
+        local x,y,id=node.X,node.Y,node.Id
+        self.FluidQueued[tileKey(x,y)]=nil
+        if self:GetTile(x,y)==id then
+            local belowY=y-1
+            if belowY>=1 and self:GetTile(x,belowY)==nil then
+                self:SetTile(x,belowY,id)
+                self:QueueFluid(x,belowY,id,node.SideDistance)
+            elseif (node.SideDistance or 0)<6 then
+                local first=((x+y)%2==0) and -1 or 1
+                for _,direction in ipairs({first,-first}) do
+                    local nx=x+direction
+                    local supportId=self:GetTile(nx,y-1)
+                    local support=supportId and Blocks[supportId]
+                    if nx>=0 and nx<Config.World.Width and self:GetTile(nx,y)==nil
+                        and ((support and support.Solid and not support.Liquid) or supportId==id) then
+                        self:SetTile(nx,y,id)
+                        self:QueueFluid(nx,y,id,(node.SideDistance or 0)+1)
+                    end
+                end
+            end
+        end
+    end
+    if self.FluidHead>self.FluidTail then
+        self.FluidQueue={}
+        self.FluidHead=1
+        self.FluidTail=0
+    elseif self.FluidHead>128 then
+        local remaining={}
+        for i=self.FluidHead,self.FluidTail do
+            local node=self.FluidQueue[i]
+            if node then remaining[#remaining+1]=node end
+        end
+        self.FluidQueue=remaining
+        self.FluidHead=1
+        self.FluidTail=#remaining
+    end
+
+    for _,player in ipairs(Players:GetPlayers()) do
+        local character=player.Character
+        local root=character and character:FindFirstChild("HumanoidRootPart")
+        local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+        if root and humanoid and humanoid.Health>0 then
+            local tx,ty=self:WorldToTile(root.Position)
+            local inWater=self:GetTile(tx,ty)=="Water" or self:GetTile(tx,ty-1)=="Water"
+            if inWater then
+                humanoid:ChangeState(Enum.HumanoidStateType.Swimming)
+                local velocity=root.AssemblyLinearVelocity
+                local vertical=humanoid.Jump and 5.5 or math.max(velocity.Y,-2.0)
+                root.AssemblyLinearVelocity=Vector3.new(velocity.X,vertical,0)
+            elseif humanoid:GetState()==Enum.HumanoidStateType.Swimming then
+                humanoid:ChangeState(Enum.HumanoidStateType.Running)
+            end
+        end
+    end
 end
 
 function WorldService:_getChunkFolder(cx,cy)
@@ -12019,7 +13385,6 @@ function WorldService:_connectHazard(part,damage)
 end
 
 function WorldService:_renderCell(parent,x,y,blockId)
-    local wallId=self.Data.Walls[x+1] and self.Data.Walls[x+1][y+1]
     local blockDef=blockId and Blocks[blockId] or nil
     if blockId and not blockDef then
         warn("[World] Unknown block ID in generator: "..tostring(blockId).."; using Stone cube")
@@ -12034,18 +13399,26 @@ function WorldService:_renderCell(parent,x,y,blockId)
     cell:SetAttribute("BlockId",blockId or "Air")
     cell.Parent=parent
 
-    -- Cave/dungeon walls are a separate non-colliding background layer, like tile walls in a side-view sandbox.
-    if wallId and (not blockDef or not blockDef.Solid or blockDef.Liquid) then
-        AssetResolver:CreateWall(cell,wallId,x,y,Config.TileSize,Config.World.BackgroundZ+Config.TileSize*0.2)
+    if (not blockDef or not blockDef.Solid or blockDef.Liquid) then
+        local wallLayers=getWallLayers(self.Data,x,y)
+        local category=getWallCategory(self.Data,x,y)
+        if wallLayers and wallLayers[1] and wallLayers[1]~=false then
+            local surfaceY=self:GetSurfaceY(x)
+            local depthFactor=math.clamp((surfaceY-y)/math.max(1,surfaceY-14),0,1)
+            AssetResolver:CreateWall(cell,wallLayers[1],x,y,Config.TileSize,Config.World.BackgroundZ,category,depthFactor)
+        end
     end
     if not blockId or not blockDef then return cell end
 
-    local visual=AssetResolver:CreateVisual(cell,blockId,x,y,Config.TileSize,blockDef,Config.VisualZ)
+    if blockDef and blockDef.Door then
+        cell:SetAttribute("DoorOpen",self.OpenDoors[tileKey(x,y)]==true)
+    end
+    local visualZ=(blockDef and blockDef.Decorative and Config.DecorZ) or Config.VisualZ
+    local visual=AssetResolver:CreateVisual(cell,blockId,x,y,Config.TileSize,blockDef,visualZ)
     if visual then
         visual:SetAttribute("GridX",x)
         visual:SetAttribute("GridY",y)
         visual:SetAttribute("BlockId",blockId)
-        -- Platforms render as thin planks and their invisible collision surface matches the top.
         if blockDef.Platform and visual:IsA("BasePart") then
             visual.Size=Vector3.new(Config.TileSize,Config.TileSize*0.11,Config.VisualDepth)
             visual.Position=Vector3.new(x*Config.TileSize,y*Config.TileSize+Config.TileSize*0.5-Config.TileSize*0.055,Config.VisualZ)
@@ -12134,6 +13507,33 @@ function WorldService:_renderCell(parent,x,y,blockId)
         end)
     end
 
+    if blockId=="BarrelCommon" or blockId=="BarrelUncommon" or blockId=="BarrelRare" or blockId=="BarrelEpic" then
+        local anchor=Instance.new("Part")
+        anchor.Name="BarrelInteraction"
+        anchor.Anchored=true
+        anchor.Size=Vector3.new(Config.TileSize*1.1,Config.TileSize*1.1,Config.ColliderDepth)
+        anchor.Position=Vector3.new(x*Config.TileSize,y*Config.TileSize,Config.PlayerZ)
+        anchor.Transparency=1
+        anchor.CanCollide=false; anchor.CanTouch=false; anchor.CanQuery=false
+        anchor.Parent=cell
+        local prompt=Instance.new("ProximityPrompt")
+        prompt.Name="OpenDungeonBarrel"
+        prompt.ActionText="Search barrel"
+        prompt.ObjectText=blockDef.Name or "Dungeon barrel"
+        prompt.KeyboardKeyCode=Enum.KeyCode.F
+        prompt.HoldDuration=0.25
+        prompt.MaxActivationDistance=Config.TileSize*4
+        prompt.RequiresLineOfSight=false
+        prompt.Parent=anchor
+        prompt.Triggered:Connect(function(player)
+            if self:GetTile(x,y)~=blockId or not self:CanInteract(player,x,y,Config.TileSize*4.5) then return end
+            if self.Context.LootService then
+                self.Context.LootService:OpenDungeonBarrel(player,x,y,blockId,self:GetBiome(x),math.max(0,self:GetSurfaceY(x)-y),self.Seed)
+            end
+            self:SetTile(x,y,nil)
+        end)
+    end
+
     if blockDef.Door then
         local anchor=Instance.new("Part")
         anchor.Name="DoorInteraction"
@@ -12145,7 +13545,10 @@ function WorldService:_renderCell(parent,x,y,blockId)
         anchor.Parent=cell
         local prompt=Instance.new("ProximityPrompt")
         prompt.Name="OpenDoor"
-        prompt.ActionText="Open / close"
+        local doorKey=tileKey(x,y)
+        local doorOpen=self.OpenDoors[doorKey]==true
+        cell:SetAttribute("DoorOpen",doorOpen)
+        prompt.ActionText=doorOpen and "Close door" or "Open door"
         prompt.ObjectText=blockDef.Name or "Door"
         prompt.KeyboardKeyCode=Enum.KeyCode.F
         prompt.HoldDuration=0.05
@@ -12155,9 +13558,8 @@ function WorldService:_renderCell(parent,x,y,blockId)
         prompt.Triggered:Connect(function(player)
             if self:GetTile(x,y)~=blockId then return end
             if not self:CanInteract(player,x,y,Config.TileSize*4) then return end
-            -- This is a temporary single-cell door state: opening removes its tile
-            -- and collision; placing the same door closes it again.
-            self:SetTile(x,y,nil)
+            self.OpenDoors[doorKey]=not (self.OpenDoors[doorKey]==true)
+            self:RefreshTile(x,y)
         end)
     end
 
@@ -12172,7 +13574,8 @@ function WorldService:_renderCell(parent,x,y,blockId)
         platform:SetAttribute("GridX",x); platform:SetAttribute("GridY",y); platform:SetAttribute("BlockId",blockId)
         platform.Parent=cell
         if (blockDef.Hazard or 0)>0 then self:_connectHazard(platform,blockDef.Hazard) end
-    elseif blockDef.Solid and not blockDef.Liquid then
+    elseif blockDef.Solid and not blockDef.Liquid
+        and not (blockDef.Door and self.OpenDoors[tileKey(x,y)]==true) then
         local collider=Instance.new("Part")
         collider.Name="Collision"
         collider.Anchored=true
@@ -12208,36 +13611,17 @@ function WorldService:_renderCell(parent,x,y,blockId)
             self:_connectHazard(trigger,blockDef.Hazard)
         end
     else
-        -- Non-solid but harvestable blocks remain raycast targets and can be collected.
         local query=Instance.new("Part")
         query.Name="QueryTarget"
         query.Anchored=true
         query.Size=Vector3.new(Config.TileSize,Config.TileSize,Config.ColliderDepth)
         query.Position=Vector3.new(x*Config.TileSize,y*Config.TileSize,Config.ColliderZ)
         query.Transparency=1
-        query.CanCollide=false; query.CanTouch=false; query.CanQuery=true
+        query.CanCollide=false; query.CanTouch=false; query.CanQuery=not blockDef.Decorative
         query:SetAttribute("GridX",x); query:SetAttribute("GridY",y); query:SetAttribute("BlockId",blockId)
         query.Parent=cell
     end
     return cell
-end
-
-function WorldService:_createChunkBackdrop(folder,cx,cy)
-    local size=Config.TileSize*Config.World.ChunkSize
-    local x0=cx*Config.World.ChunkSize
-    local y0=cy*Config.World.ChunkSize
-    local centerX=(x0+Config.World.ChunkSize/2-0.5)*Config.TileSize
-    local centerY=(y0+Config.World.ChunkSize/2-0.5)*Config.TileSize
-    local midTileY=math.clamp(y0+math.floor(Config.World.ChunkSize/2),0,Config.World.Height-1)
-    local averageSurface=self:GetSurfaceY(math.clamp(x0+8,0,Config.World.Width-1))
-    local color
-    if midTileY<18 then color=Color3.fromRGB(39,31,43)
-    elseif midTileY<averageSurface-24 then color=Color3.fromRGB(35,39,48)
-    elseif midTileY<averageSurface then color=Color3.fromRGB(54,48,42)
-    else color=Color3.fromRGB(91,121,133) end
-    local backdrop=makePart(folder,"CaveWallBackdrop",Vector3.new(size,size,Config.TileSize*0.2),Vector3.new(centerX,centerY,Config.World.BackgroundZ),color,Enum.Material.Slate,false)
-    backdrop.CanQuery=false
-    backdrop.CastShadow=false
 end
 
 function WorldService:LoadChunk(cx,cy)
@@ -12252,12 +13636,10 @@ function WorldService:LoadChunk(cx,cy)
     folder:SetAttribute("ChunkY",cy)
     folder.Parent=self.ChunkFolder
     self.LoadedChunks[key]=folder
-    self:_createChunkBackdrop(folder,cx,cy)
     for x=math.max(0,x0),math.min(Config.World.Width-1,x0+Config.World.ChunkSize-1) do
         for y=math.max(0,y0),math.min(Config.World.Height-1,y0+Config.World.ChunkSize-1) do
             local blockId=self:GetTile(x,y)
-            local wallId=self.Data.Walls[x+1] and self.Data.Walls[x+1][y+1]
-            if blockId or wallId then self:_renderCell(folder,x,y,blockId) end
+            if blockId or hasWall(self.Data,x,y) then self:_renderCell(folder,x,y,blockId) end
         end
     end
     return folder
@@ -12291,8 +13673,7 @@ function WorldService:RefreshTile(x,y)
     local old=folder:FindFirstChild(name)
     if old then old:Destroy() end
     local id=self:GetTile(x,y)
-    local wallId=self.Data.Walls[x+1] and self.Data.Walls[x+1][y+1]
-    if id or wallId then self:_renderCell(folder,x,y,id) end
+    if id or hasWall(self.Data,x,y) then self:_renderCell(folder,x,y,id) end
 end
 
 function WorldService:EnsureChunksForCharacter(character)
@@ -12346,203 +13727,10 @@ function WorldService:StartChunkUpdater()
     task.spawn(function()
         while self.WorldFolder and self.WorldFolder.Parent do
             self:UpdateChunksForPlayers()
-            task.wait(0.45)
+            self:StepFluids()
+            task.wait(0.35)
         end
     end)
-end
-
-function WorldService:BuildStaticStructures()
-    local tile=Config.TileSize
-    local hub=self.Data.Markers.Hub
-    local main=self.Data.Markers.Galleries[1]
-    local test=self.Data.Markers.Galleries[2]
-    local function buildRoom(marker,name,accent)
-        local folder=Instance.new("Folder")
-        folder.Name=name
-        folder.Parent=self.StructureFolder
-        local x0=marker.X*tile
-        local y0=marker.Y*tile
-        local w=marker.Width*tile
-        local h=marker.Height*tile
-        local brickTexture=AssetResolver:GetFaithfulTexture("stone_bricks")
-        local plankTexture=AssetResolver:GetFaithfulTexture("oak_planks")
-        local function wall(label,size,pos,color,collide,face,textureId)
-            -- Rendered mesh is a thin pixel-art slab behind the player. A separate invisible
-            -- prism occupies the player's Z plane, so floor/walls collide reliably in 2.5D.
-            local visualPos=Vector3.new(pos.X,pos.Y,Config.VisualZ)
-            local p=makePart(folder,label,Vector3.new(size.X,size.Y,Config.VisualDepth),visualPos,color,Enum.Material.Slate,false)
-            p.CanQuery=false
-            p.CastShadow=true
-            if textureId then
-                local texture=Instance.new("Texture")
-                texture.Name="PixelTexture"
-                texture.Face=face or Enum.NormalId.Back
-                texture.Texture=textureId
-                texture.StudsPerTileU=tile
-                texture.StudsPerTileV=tile
-                pcall(function() texture.ResampleMode=Enum.ResamplerMode.Pixelated end)
-                texture.Parent=p
-            end
-            if collide~=false then
-                local collision=makePart(folder,label.."_Collision",Vector3.new(size.X,size.Y,Config.ColliderDepth),
-                    Vector3.new(pos.X,pos.Y,Config.ColliderZ),Color3.new(1,1,1),Enum.Material.SmoothPlastic,true)
-                collision.Transparency=1
-                collision.CastShadow=false
-                collision.CanTouch=false
-                collision.CanQuery=false
-            end
-            return p
-        end
-        local floorTop=y0+tile*0.5
-        wall("PixelStoneFloor",Vector3.new(w,tile,Config.VisualDepth),Vector3.new(x0+w/2,y0,Config.VisualZ),accent,true,Enum.NormalId.Top,plankTexture)
-        wall("PixelStoneCeiling",Vector3.new(w,tile,Config.VisualDepth),Vector3.new(x0+w/2,y0+h,Config.VisualZ),accent,true,Enum.NormalId.Back,brickTexture)
-        -- The west doorway is a real 3-tile opening connected to the lobby bridge.
-        local doorHeight=tile*3
-        local doorTop=floorTop+doorHeight
-        local ceilingBottom=y0+h-tile*0.5
-        local upperHeight=math.max(tile,ceilingBottom-doorTop)
-        local upperCenter=(doorTop+ceilingBottom)*0.5
-        wall("WestWallAboveDoor",Vector3.new(tile,upperHeight,Config.VisualDepth),Vector3.new(x0,upperCenter,Config.VisualZ),accent,true,Enum.NormalId.Back,brickTexture)
-        wall("EastWall",Vector3.new(tile,h,Config.VisualDepth),Vector3.new(x0,y0+h/2,Config.VisualZ),accent,true,Enum.NormalId.Back,brickTexture)
-        return folder
-    end
-    buildRoom(main,"NautilusMainRoom",Color3.fromRGB(50,59,64))
-    buildRoom(test,"FaithfulTestRoom",Color3.fromRGB(58,52,48))
-
-    local floorY=(hub.Y-1)*tile
-    local function bridge(name,x1,x2)
-        if x2<=x1 then return end
-        local bridgeThickness=0.28
-        local bridgeCenterY=floorY+tile*0.5-bridgeThickness*0.5
-        local p=makePart(self.StructureFolder,name,Vector3.new(x2-x1,bridgeThickness,Config.VisualDepth),Vector3.new((x1+x2)/2,bridgeCenterY,Config.VisualZ),Color3.fromRGB(115,89,61),Enum.Material.WoodPlanks,false)
-        p.CanQuery=false
-        p.CastShadow=true
-        local bridgeCollider=makePart(self.StructureFolder,name.."_Collision",Vector3.new(x2-x1,bridgeThickness,Config.ColliderDepth),
-            Vector3.new((x1+x2)/2,bridgeCenterY,Config.ColliderZ),Color3.new(1,1,1),Enum.Material.SmoothPlastic,true)
-        bridgeCollider.Transparency=1; bridgeCollider.CanTouch=false; bridgeCollider.CanQuery=false; bridgeCollider.CastShadow=false
-        local textureId=AssetResolver:GetFaithfulTexture("oak_planks")
-        if textureId then
-            local texture=Instance.new("Texture")
-            texture.Name="FaithfulOakPlanks"; texture.Face=Enum.NormalId.Top; texture.Texture=textureId
-            pcall(function() texture.ResampleMode=Enum.ResamplerMode.Pixelated end)
-            texture.StudsPerTileU=tile; texture.StudsPerTileV=tile; texture.Parent=p
-        end
-    end
-    bridge("HubToNautilusGalleryBridge",(hub.X+8.5)*tile,main.X*tile)
-    bridge("GalleryToGalleryBridge",(main.X+main.Width)*tile,test.X*tile)
-    bridge("GalleryExitBridge",(test.X+test.Width)*tile,(test.X+test.Width+3)*tile)
-end
-
-function WorldService:BuildGalleryRooms()
-    local Manifest=require(ReplicatedStorage.Shared.AssetManifest)
-    local tile=Config.TileSize
-    local modelSet={}
-    for _,modelId in ipairs(Manifest.NautilusModelList or {}) do modelSet[modelId]=true end
-    for modelId in pairs((Uploaded.Models and Uploaded.Models.Nautilus) or {}) do modelSet[modelId]=true end
-    local galleryItems={}
-    for modelId in pairs(modelSet) do table.insert(galleryItems,modelId) end
-    table.sort(galleryItems)
-    local columns=20
-
-    local function labelFor(parent,text,position)
-        local board=makePart(parent,"Label_"..text,Vector3.new(tile*1.8,0.82,0.25),position,Color3.fromRGB(22,25,29),Enum.Material.SmoothPlastic,false)
-        board.CanQuery=false
-        local gui=Instance.new("SurfaceGui")
-        gui.Face=Enum.NormalId.Back
-        gui.SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud
-        gui.PixelsPerStud=28
-        gui.Parent=board
-        local label=Instance.new("TextLabel")
-        label.Size=UDim2.fromScale(1,1)
-        label.BackgroundTransparency=1
-        label.Text=text
-        label.TextScaled=true
-        label.Font=Enum.Font.Arcade
-        label.TextColor3=Color3.fromRGB(242,226,185)
-        label.Parent=gui
-    end
-
-    local function fallbackTextureName(modelId)
-        if Manifest.FaithfulFallback[modelId] then return Manifest.FaithfulFallback[modelId] end
-        if Manifest.TextureFallback[modelId] then return Manifest.TextureFallback[modelId] end
-        if modelId=="wheat" then return "wheat_stage7" end
-        if modelId=="lantern" then return "torch" end
-        if modelId=="soul_lantern" then return "soul_torch" end
-        if string.find(modelId,"_door$",1) then return modelId.."_bottom" end
-        if string.find(modelId,"_leaves$",1) or string.find(modelId,"_ore$",1) then return modelId end
-        return modelId
-    end
-
-    local function fallbackDef(modelId,textureName)
-        return {Name=modelId,Texture=textureName,TopTexture=textureName,SideTexture=textureName,
-            FrontTexture=textureName,BottomTexture=textureName,Material=Enum.Material.SmoothPlastic,
-            Color=Color3.fromRGB(255,255,255),Solid=false,Placeable=false,Sprite=true}
-    end
-
-    local function buildGallery(marker,folderName,faithfulOverride)
-        local folder=self.StructureFolder:FindFirstChild(folderName)
-        if not folder then return end
-        local xBase=marker.X*tile
-        local floorTop=marker.Y*tile+tile*0.5
-        local seenFallback={}
-        local displayIndex=0
-        for _,modelId in ipairs(galleryItems) do
-            local template=AssetResolver:GetNautilusModel(modelId)
-            local textureName=fallbackTextureName(modelId)
-            local fallbackTexture=AssetResolver:GetFaithfulTexture(textureName)
-            if not template then
-                -- If several missing models resolve to the same Faithful cube, display
-                -- that material once. A failed or pending upload cannot block the gallery.
-                if not fallbackTexture or seenFallback[textureName] then continue end
-                seenFallback[textureName]=true
-            end
-            displayIndex+=1
-            local col=(displayIndex-1)%columns
-            local row=math.floor((displayIndex-1)/columns)
-            local px=xBase+tile*(1.15+col*2.05)
-            local rowY=floorTop+row*tile*2.75
-            local pedestalHeight=tile*0.45
-            local pedestal=makePart(folder,"Pedestal_"..modelId,Vector3.new(tile*1.05,pedestalHeight,tile*1.05),
-                Vector3.new(px,rowY+pedestalHeight*0.5,Config.VisualZ),Color3.fromRGB(109,86,62),Enum.Material.WoodPlanks,false)
-            pedestal.CanQuery=false
-            local sampleY=rowY+tile*0.95
-            if template then
-                local clone=template:Clone()
-                clone.Name="Sample_"..modelId
-                clone.Parent=folder
-                local parts={}
-                if clone:IsA("BasePart") then table.insert(parts,clone) end
-                for _,obj in ipairs(clone:GetDescendants()) do if obj:IsA("BasePart") then table.insert(parts,obj) end end
-                for _,obj in ipairs(parts) do
-                    obj.Anchored=true; obj.CanCollide=false; obj.CanTouch=false; obj.CanQuery=false; obj.CastShadow=true
-                end
-                local target=Vector3.new(px,sampleY,Config.VisualZ)
-                if clone:IsA("Model") then
-                    pcall(function() clone:ScaleTo(tile/6) end)
-                    clone:PivotTo(clone:GetPivot()+(target-clone:GetBoundingBox().Position))
-                else
-                    clone.Size=clone.Size*(tile/6)
-                    clone.CFrame=CFrame.new(target)*clone.CFrame.Rotation
-                end
-                if faithfulOverride then AssetResolver:ApplyFaithfulOverride(clone,modelId) end
-            else
-                local def=fallbackDef(modelId,textureName)
-                local cube=AssetResolver:CreateSprite(folder,"Sample_"..modelId,math.floor(px/tile+0.5),math.floor(sampleY/tile+0.5),tile,def,Config.VisualZ)
-                cube.Size=Vector3.new(tile*0.95,tile*0.95,0.08)
-                cube.Position=Vector3.new(px,sampleY,Config.VisualZ)
-            end
-            labelFor(folder,modelId,Vector3.new(px,rowY+tile*0.10,10.5))
-            -- Pace Open Cloud model package fetches so the server is not flooded on startup.
-            if displayIndex%8==0 then task.wait(0.05) end
-        end
-    end
-
-    -- The gallery rooms are same-world showcases. Build asynchronously so chunk
-    -- streaming and player spawn are not delayed by the large model catalog.
-    local mainMarker=self.Data.Markers.Galleries[1]
-    local testMarker=self.Data.Markers.Galleries[2]
-    if mainMarker then task.spawn(buildGallery,mainMarker,"NautilusMainRoom",false) end
-    if testMarker then task.spawn(buildGallery,testMarker,"FaithfulTestRoom",true) end
 end
 
 function WorldService:BuildBossAltars()
@@ -12573,7 +13761,6 @@ function WorldService:GetStationNear(player,stationId)
             if (root.Position-pos).Magnitude<=range then return true end
         end
     end
-    -- Also permit imported/placed stations close to the player.
     for _,folder in ipairs(self.ChunkFolder:GetChildren()) do
         for _,cell in ipairs(folder:GetChildren()) do
             if cell:IsA("Folder") and cell:GetAttribute("BlockId")==targetId then
@@ -12595,7 +13782,6 @@ function WorldService:CanInteract(player,x,y,range)
 end
 
 function WorldService:StartExpedition(player)
-    -- There is no separate mining world; this marks the player as on an expedition while in the same map.
     player:SetAttribute("InExpedition",true)
     local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
     if root then self:LoadAroundTile(self:WorldToTile(root.Position)) end
@@ -12609,8 +13795,7 @@ function WorldService:GetDepthHeight(player)
     return math.max(0,surface-tileY),math.max(0,tileY-surface)
 end
 
-return WorldService
-]]></ProtectedString></Properties></Item></Item></Item></Item><Item class="StarterPlayer" referent="RBX_000034"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX_000033"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX_000032"><Properties><string name="Name">FrontierClient</string><ProtectedString name="Source"><![CDATA[-- Vertical Frontier client: side-view movement, Terraria-like mining loop, pixel HUD and panels.
+return WorldService]]></ProtectedString></Properties></Item></Item></Item></Item><Item class="StarterPlayer" referent="RBX_000036"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX_000035"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX_000034"><Properties><string name="Name">FrontierClient</string><ProtectedString name="Source"><![CDATA[-- Vertical Frontier client: side-view movement, Terraria-like mining loop, pixel HUD and panels.
 -- Server remains authoritative for mining, placement, crafting, combat, saves and mobility.
 local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
@@ -13392,5 +14577,5 @@ renderConnection=RunService.RenderStepped:Connect(renderStep)
 
 refreshHotbar()
 Action:FireServer("RequestState")
-]]></ProtectedString></Properties></Item></Item></Item><Item class="Lighting" referent="RBX_000037"><Properties><string name="Name">Lighting</string><float name="Brightness">2</float><float name="ClockTime">17</float></Properties></Item>
+]]></ProtectedString></Properties></Item></Item></Item><Item class="Lighting" referent="RBX_000039"><Properties><string name="Name">Lighting</string><float name="Brightness">2</float><float name="ClockTime">17</float></Properties></Item>
 </roblox>
