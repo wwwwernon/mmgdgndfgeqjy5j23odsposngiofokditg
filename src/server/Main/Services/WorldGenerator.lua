@@ -842,8 +842,12 @@ function WorldGenerator.Generate(seed)
                     set(x + rng:NextInteger(-2, 2), h + 1, "BeeNest")
                 end
                 if biome == "Glowfen" and rng:NextNumber() < 0.32 then
-                    set(x + rng:NextInteger(-2, 2), h + 1,
-                        chooseUsable({"RedMushroom", "BrownMushroom", "PinkPetals"}, "BrownMushroom"))
+                    local mushroomX=clamp(x+rng:NextInteger(-2,2),0,W-1)
+                    local mushroomY=surface[mushroomX+1]+1
+                    if get(mushroomX,mushroomY)==nil then
+                        set(mushroomX,mushroomY,
+                            chooseUsable({"RedMushroom","BrownMushroom","PinkPetals"},"BrownMushroom"))
+                    end
                 end
                 if biome == "Frost" and rng:NextNumber() < 0.22 then
                     set(x + rng:NextInteger(-2, 2), h + 1, "BerryBush")
@@ -874,8 +878,10 @@ function WorldGenerator.Generate(seed)
             if get(x, y) == nil and not isReserved(x, y) then
                 local ceiling = get(x, y + 1)
                 local floor = get(x, y - 1)
+                local ceilingDef = ceiling and Blocks[ceiling]
+                local floorDef = floor and Blocks[floor]
                 local wallNear = getWallNear(x, y)
-                if ceiling and rng:NextNumber() < 0.0035 then
+                if ceilingDef and ceilingDef.Solid and not ceilingDef.Liquid and rng:NextNumber() < 0.0035 then
                     local hanging = chooseUsable({
                         "HangingRoots", "CaveVines", "WeepingVines",
                         "TwistingVines", "Vine", "SporeBlossom",
@@ -887,7 +893,7 @@ function WorldGenerator.Generate(seed)
                             Orientation = Vector3.new(0, 0, 0), Rule = "ceiling",
                         }
                     end
-                elseif floor and rng:NextNumber() < 0.003 then
+                elseif floorDef and floorDef.Solid and not floorDef.Liquid and rng:NextNumber() < 0.003 then
                     local floorDecor = chooseUsable({
                         "DripstoneUp", "BigDripleaf", "SmallDripleaf",
                         "BrownMushroom", "RedMushroom",
