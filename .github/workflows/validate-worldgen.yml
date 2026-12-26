@@ -6,7 +6,7 @@ on:
       - "chatgpt/worldgen-rework-2026-12-26"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   preflight:
@@ -22,6 +22,22 @@ jobs:
         run: python -m py_compile tools/*.py
       - name: Scan archived PNG and GLB sources without uploading
         run: python tools/upload_assets.py
+      - name: Rebuild the Roblox XML place from current sources
+        run: python tools/build_place.py
+      - name: Validate source and place parity
+        run: python tools/validate_project.py
+      - name: Commit refreshed place file
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add VerticalFrontier.rbxlx
+          if git diff --cached --quiet; then
+            echo "Place file already matches sources."
+          else
+            git commit -m "Rebuild Roblox place from current source modules"
+            git push
+          fi
       - name: Check critical world-generation invariants
         shell: bash
         run: |
