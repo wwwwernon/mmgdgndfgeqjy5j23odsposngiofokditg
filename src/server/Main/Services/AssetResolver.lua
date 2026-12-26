@@ -57,9 +57,9 @@ end)
 
 function AssetResolver:GetFaithfulTexture(textureName)
     if not textureName then return nil end
-    if validAssetId(textureName) then
+    if type(textureName)=="string" then
         if string.match(textureName, "^%d+$") then return "rbxassetid://" .. textureName end
-        return textureName
+        if string.match(textureName, "^rbxassetid://%d+$") then return textureName end
     end
     -- The ID registry is generated from roblox_asset_ids.json and filtered by
     -- upload_state.json. Prefer it over the source manifest's placeholder IDs.
@@ -267,8 +267,8 @@ function AssetResolver:CreateSprite(parent,blockId,x,y,tileSize,blockDef,visualZ
         anchor.Name=name
         anchor.Anchored=true
         anchor.Size=Vector3.new(0.05,0.05,0.05)
-        local alignOffset=visualRule.align=="ceiling" and -tileSize or 0
-        anchor.Position=Vector3.new(x*tileSize,cellY*tileSize+alignOffset,visualZ)
+        -- A sprite in the air cell below a ceiling naturally touches the ceiling at its top edge.
+        anchor.Position=Vector3.new(x*tileSize,cellY*tileSize,visualZ)
         anchor.Transparency=1
         anchor.Material=Enum.Material.SmoothPlastic
         anchor.CanCollide=false
