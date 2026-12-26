@@ -364,7 +364,7 @@ function WorldGenerator.Generate(seed)
     -- Biome towns are protected before cave carving and ore placement.
     local villageCenters = {112, 250, 365, 470, 585, 730, 820}
     for _, center in ipairs(villageCenters) do
-        local x0, x1 = center - 16, center + 16
+        local x0, x1 = center - 19, center + 19
         local highSurface = 0
         for x = x0, x1 do highSurface = math.max(highSurface, surface[clamp(x + 1, 1, W)]) end
         addReservedZone(x0, 1, x1, highSurface + 14, "village_" .. string.lower(biomes[center + 1]))
@@ -952,7 +952,7 @@ function WorldGenerator.Generate(seed)
 
     for _,spec in ipairs(settlementSpecs) do
         local center=spec.X
-        local x0,x1=center-16,center+16
+        local x0,x1=center-19,center+19
         local groundY=0
         for x=x0,x1 do groundY=math.max(groundY,surface[x+1]) end
 
@@ -995,14 +995,15 @@ function WorldGenerator.Generate(seed)
             set(center-12,groundY+1,"HayBlock")
         end
 
-        -- Stone well with water and lamp posts around the village.
+        -- Stone well in the open yard; the two street lamps stand on the farm-side edge.
+        local wellX=center+18
         for dx=-1,1 do
             for dy=0,1 do
-                if math.abs(dx)==1 or dy==0 then set(center+dx,groundY+1+dy,"StoneBrick") end
+                if math.abs(dx)==1 or dy==0 then set(wellX+dx,groundY+1+dy,"StoneBrick") end
             end
         end
-        set(center,groundY+1,"Water")
-        for _,lx in ipairs({center-7,center+7}) do
+        set(wellX,groundY+1,"Water")
+        for _,lx in ipairs({center-19,center-17}) do
             set(lx,groundY+1,fence)
             if blockUsable("Lantern") then set(lx,groundY+2,"Lantern") end
         end
@@ -1124,8 +1125,8 @@ function WorldGenerator.Generate(seed)
         local lane=math.floor(math.sin(step*0.28)*2)
         for dx=0,1 do set(apexX+lane+dx,routeStart+step,"Platform") end
     end
-    set(apexX,apexY+2,"Chest")
-    markers.Stations[#markers.Stations+1]={Id="AerieCache",X=apexX,Y=apexY+2}
+    set(apexX,apexY+5,"Chest")
+    markers.Stations[#markers.Stations+1]={Id="AerieCache",X=apexX,Y=apexY+5}
 
     --==========================================================================
     -- PASS 16: dungeons
