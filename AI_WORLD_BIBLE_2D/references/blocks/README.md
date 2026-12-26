@@ -5,6 +5,9 @@
 
 Эта картинка показывает чистые изометрические модули: стены, арки, колонны, половые плиты, алтари и пропсы. В нашем проекте блоки должны быть самостоятельными объёмными элементами, а не собранным интерьером.
 
+<img width="1600" height="1067" alt="изображение" src="https://github.com/user-attachments/assets/1191654b-0e31-468a-a9a6-be15d15f66ad" />
+
+
 ## Terraria — игровая роль
 - https://terraria.wiki.gg/wiki/Blocks
 - https://terraria.wiki.gg/wiki/Biome_backgrounds
