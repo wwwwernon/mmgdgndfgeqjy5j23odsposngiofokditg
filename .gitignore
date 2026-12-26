@@ -1,0 +1,11 @@
+# Local secrets and upload state
+.env
+.env.*
+!.env.example
+data/upload_state.json
+data/Added_Assets.txt
+# Extracted contents of user-supplied asset ZIP archives
+Assets/.archive_cache/
+# Python
+__pycache__/
+*.py[cod]
