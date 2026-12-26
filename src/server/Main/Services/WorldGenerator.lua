@@ -6,7 +6,7 @@
 --   * 3-layer background walls: Walls[x][y] = { near, mid, far }
 --   * WallCategories[x][y] = "sky" | "mine" | "cave" | "structure"
 --   * Fixed hub village at Config.World.SpawnX (HUB_X)
---   * Showcase galleries (2 rooms) adjacent to hub — required by WorldService
+--   * No procedural lobby/gallery footprint; hub is part of the generated world
 --   * Cave variety: random holes, small/large worms, 3D noise caves, shafts, crypts
 --   * Sky islands above SKY_WALL_Y with TerrariaFlyingIslands-style shape
 
@@ -27,12 +27,6 @@ local WALL_NONE = false
 local HUB_X = Config.World.SpawnX or math.clamp(math.floor(W * 0.22), 60, W - 60)
 local HUB_HALF_WIDTH = 20
 local HUB_SURFACE_TARGET = 192
-
--- Showcase galleries (WorldService reads Markers.Galleries).
-local GALLERY_WIDTH = 42
-local GALLERY_HEIGHT = 34
-local GALLERY_MAIN_OFFSET = 22
-local GALLERY_TEST_OFFSET = 67
 
 local SKY_WALL_Y = 200
 local MINE_DEEP_Y = 60
@@ -163,22 +157,18 @@ function WorldGenerator.Generate(seed)
     local wallCategories = makeGrid()
     local surface, biomes = table.create(W), table.create(W)
     local markers = {
-        Bosses = {}, Stations = {}, Galleries = {}, SpecialRooms = {},
+        Bosses = {}, Stations = {}, SpecialRooms = {},
         DungeonEntrances = {}, SurfaceSettlements = {}, Crypts = {},
-        VillageHouses = {}, Decor = {}, ReservedZones = {},
+        VillageHouses = {}, Villages = {}, Decor = {}, ReservedZones = {},
     }
 
-    local mainGalleryX = HUB_X + GALLERY_MAIN_OFFSET
-    local testGalleryX = HUB_X + GALLERY_TEST_OFFSET
     local hubLeft = HUB_X - HUB_HALF_WIDTH
     local hubRight = HUB_X + HUB_HALF_WIDTH
-    local galleryEnd = testGalleryX + GALLERY_WIDTH
 
     local meta = {
         Seed = seed, Width = W, Height = H, TileSize = Config.TileSize,
         TerrariaSmallScale = 0.2, WallLayers = WALL_LAYERS,
         HubX = HUB_X, HubSurface = HUB_SURFACE_TARGET,
-        MainGalleryX = mainGalleryX, TestGalleryX = testGalleryX,
         SkyWallY = SKY_WALL_Y, MineDeepY = MINE_DEEP_Y,
     }
 
@@ -369,37 +359,14 @@ function WorldGenerator.Generate(seed)
     end
     addReservedZone(hubLeft, 1, hubRight, HUB_SURFACE_TARGET + 14, "hub")
 
-    -- Galleries: flatten terrain + reserve from carvers
-    local function flattenForGallery(startX, endX, targetSurface)
-        for x = startX, endX do
-            if x >= 0 and x < W then
-                local oldH = surface[x + 1]
-                local biome = biomes[x + 1]
-                local pal = BiomeWallPalette[biome] or BiomeWallPalette.OceanEdge
-                if oldH > targetSurface then
-                    for y = targetSurface + 1, oldH do
-                        set(x, y, nil)
-                        clearWalls(x, y)
-                    end
-                elseif oldH < targetSurface then
-                    for y = oldH + 1, targetSurface do
-                        set(x, y, "Dirt")
-                        setWallLayers(x, y, pal[1], pal[2], pal[3])
-                    end
-                end
-                surface[x + 1] = targetSurface
-                local topBlock = (biome == "Sunscar" and "Sand") or (biome == "Frost" and "SnowGrass")
-                    or (biome == "Glowfen" and "MossStone")
-                    or ((biome == "Cinder" or biome == "Ashlands") and "Cinderstone") or "Grass"
-                set(x, targetSurface, topBlock)
-            end
-        end
+    -- Biome towns are protected before cave carving and ore placement.
+    local villageCenters = {112, 250, 365, 470, 585, 730, 820}
+    for _, center in ipairs(villageCenters) do
+        local x0, x1 = center - 16, center + 16
+        local highSurface = 0
+        for x = x0, x1 do highSurface = math.max(highSurface, surface[clamp(x + 1, 1, W)]) end
+        addReservedZone(x0, 1, x1, highSurface + 14, "village_" .. string.lower(biomes[center + 1]))
     end
-    flattenForGallery(hubRight + 1, galleryEnd + 4, HUB_SURFACE_TARGET)
-    addReservedZone(mainGalleryX - 2, 1, mainGalleryX + GALLERY_WIDTH + 1, HUB_SURFACE_TARGET + GALLERY_HEIGHT + 3, "gallery_main")
-    addReservedZone(testGalleryX - 2, 1, testGalleryX + GALLERY_WIDTH + 1, HUB_SURFACE_TARGET + GALLERY_HEIGHT + 3, "gallery_test")
-
-    markers.Hub = {X = HUB_X, Y = HUB_SURFACE_TARGET + 2, Surface = HUB_SURFACE_TARGET}
 
     --==========================================================================
     -- PASS 3: oceans
@@ -433,7 +400,7 @@ function WorldGenerator.Generate(seed)
     --==========================================================================
     -- PASS 4: random holes
     --==========================================================================
-    for i = 1, 220 do
+    for i = 1, 85 do
         local x = rng:NextInteger(28, W - 29)
         local h = surface[x + 1]
         local y = rng:NextInteger(42, math.max(44, h - 10))
@@ -466,7 +433,7 @@ function WorldGenerator.Generate(seed)
         end
     end
 
-    for i = 1, 70 do
+    for i = 1, 42 do
         local x = rng:NextInteger(30, W - 31)
         local h = surface[x + 1]
         local y = rng:NextInteger(44, math.max(46, h - 12))
@@ -474,7 +441,7 @@ function WorldGenerator.Generate(seed)
             carveWorm(x, y, rng:NextInteger(30, 90), rng:NextNumber(1.6, 2.6), 0.9, "tuff", "cave")
         end
     end
-    for i = 1, 38 do
+    for i = 1, 18 do
         local x = rng:NextInteger(32, W - 33)
         local h = surface[x + 1]
         local y = rng:NextInteger(46, math.max(48, h - 18))
@@ -491,9 +458,10 @@ function WorldGenerator.Generate(seed)
             for y = yMin, yMax do
                 if inBounds(x, y) and not isReserved(x, y) then
                     local n = math.noise(x * scale, y * scale, seed * 0.002)
+                    local edge = math.noise(x * scale * 2.15 + 19, y * scale * 2.15 - 11, seed * 0.003)
                     local n2 = math.noise(x * scale * 0.4, y * scale * 0.4, 7.3)
-                    local localThreshold = threshold + n2 * 0.06
-                    if n > localThreshold and get(x, y) ~= "Bedrock" then
+                    local localThreshold = threshold + n2 * 0.07 + math.abs(edge) * 0.025
+                    if n + edge * 0.18 > localThreshold and get(x, y) ~= "Bedrock" then
                         set(x, y, nil)
                         setWallNear(x, y, "tuff")
                         wallCategories[x + 1][y + 1] = category or "cave"
@@ -502,13 +470,13 @@ function WorldGenerator.Generate(seed)
             end
         end
     end
-    carveNoiseCaves(28, W - 29, 50, 110, 0.52, 0.055, "cave")
-    carveNoiseCaves(28, W - 29, 10, 55, 0.48, 0.045, "cave")
+    carveNoiseCaves(28, W - 29, 52, 108, 0.58, 0.061, "cave")
+    carveNoiseCaves(28, W - 29, 14, 48, 0.55, 0.052, "cave")
 
     --==========================================================================
     -- PASS 7: shafts + horizontal tunnels
     --==========================================================================
-    for shaft = 1, 9 do
+    for shaft = 1, 5 do
         local x = rng:NextInteger(32, W - 33)
         local h = surface[x + 1]
         local bottom = rng:NextInteger(55, 105)
@@ -694,9 +662,7 @@ function WorldGenerator.Generate(seed)
     -- PASS 11: surface flora (skips hub + gallery footprints)
     --==========================================================================
     local function inVillageFootprint(x)
-        if inHubZone(x) then return true end
-        if x >= hubRight + 1 and x <= galleryEnd + 4 then return true end
-        return false
+        return inHubZone(x)
     end
 
     local treeData = {
@@ -1178,23 +1144,7 @@ function WorldGenerator.Generate(seed)
     markers.Stations[#markers.Stations + 1] = {Id = "HubFurnace", X = HUB_X + 3, Y = hubFloorY}
     markers.Stations[#markers.Stations + 1] = {Id = "HubWell", X = HUB_X, Y = hubFloorY + 1}
 
-    -- Clear gallery interiors (leave tiles air; WorldService draws visual shells)
-    local function clearGalleryVolume(startX, endX, floorY, topY)
-        for x = startX, endX do
-            if x >= 0 and x < W then
-                for y = floorY, math.min(topY, H - 1) do
-                    set(x, y, nil)
-                    clearWalls(x, y)
-                end
-            end
-        end
-    end
-    clearGalleryVolume(mainGalleryX - 1, mainGalleryX + GALLERY_WIDTH, hubFloorY, hubFloorY + GALLERY_HEIGHT)
-    clearGalleryVolume(testGalleryX - 1, testGalleryX + GALLERY_WIDTH, hubFloorY, hubFloorY + GALLERY_HEIGHT)
-
-    markers.Galleries[#markers.Galleries + 1] = {Id = "NautilusMain", X = mainGalleryX, Y = hubFloorY, Width = GALLERY_WIDTH, Height = GALLERY_HEIGHT}
-    markers.Galleries[#markers.Galleries + 1] = {Id = "FaithfulFallback", X = testGalleryX, Y = hubFloorY, Width = GALLERY_WIDTH, Height = GALLERY_HEIGHT}
-
+    -- Gallery/lobby spaces are intentionally absent; the fixed hub is part of the world.
     return {
         Tiles = tiles,
         Walls = walls,                     -- 3-layer {near, mid, far}
