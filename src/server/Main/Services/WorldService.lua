@@ -605,7 +605,7 @@ function WorldService:_renderCell(parent,x,y,blockId)
         query.Size=Vector3.new(Config.TileSize,Config.TileSize,Config.ColliderDepth)
         query.Position=Vector3.new(x*Config.TileSize,y*Config.TileSize,Config.ColliderZ)
         query.Transparency=1
-        query.CanCollide=false; query.CanTouch=false; query.CanQuery=true
+        query.CanCollide=false; query.CanTouch=false; query.CanQuery=not blockDef.Decorative
         query:SetAttribute("GridX",x); query:SetAttribute("GridY",y); query:SetAttribute("BlockId",blockId)
         query.Parent=cell
     end
