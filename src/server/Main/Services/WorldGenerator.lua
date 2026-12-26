@@ -1142,6 +1142,7 @@ function WorldGenerator.Generate(seed)
             end
         end
         set(wellX,groundY+1,"Water")
+        markers.FluidSources[#markers.FluidSources+1]={X=wellX,Y=groundY+1,Id="Water"}
         for _,lx in ipairs({center-19,center-15}) do
             set(lx,groundY+1,fence)
             if blockUsable("Lantern") then set(lx,groundY+2,"Lantern") end
@@ -1473,6 +1474,7 @@ function WorldGenerator.Generate(seed)
 
     set(HUB_X, hubFloorY, "StoneBrick")
     set(HUB_X, hubFloorY + 1, "Water")
+    markers.FluidSources[#markers.FluidSources + 1] = {X=HUB_X,Y=hubFloorY+1,Id="Water"}
     set(HUB_X - 1, hubFloorY, "StoneBrick")
     set(HUB_X + 1, hubFloorY, "StoneBrick")
 
