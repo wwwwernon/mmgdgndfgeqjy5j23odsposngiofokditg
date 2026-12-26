@@ -194,60 +194,56 @@ function AssetResolver:CreateCube(parent,blockId,x,y,tileSize,blockDef,visualZ)
     return part
 end
 
-function AssetResolver:CreateWall(parent,wallId,x,y,tileSize,backgroundZ,category)
-    -- Совместимость с новым 3-слойным форматом: Walls[x][y] = {near, mid, far}.
-    -- Если рендерер передал таблицу — берём ближний слой (near).
-    if type(wallId) == "table" then
-        wallId = wallId[1]
-    end
-    if wallId == nil or wallId == false then
-        wallId = nil -- пустой задник (WALL_NONE)
-    end
+function AssetResolver:CreateWall(parent,wallId,x,y,tileSize,backgroundZ,category,layer)
+    layer=math.clamp(tonumber(layer) or 1,1,3)
+    if type(wallId)=="table" then wallId=wallId[layer] or wallId[1] end
+    if wallId==nil or wallId==false then return nil end
 
-    -- Старые CamelCase-идентификаторы → snake_case имён текстур.
-    -- Новые идентификаторы (cobblestone, tuff, packed_ice, netherrack, …)
-    -- уже совпадают с именами текстур в roblox_asset_ids.json.
-    local OLD_MAP = {
-        CaveWall = "stone_bricks",        StoneWall = "stone",
-        DirtWall = "dirt",                SandstoneWall = "sandstone",
-        MossWall = "moss_block",          DungeonWall = "gilded_blackstone",
-        AncientBrickWall = "gilded_blackstone",
-        RootwoodBrickWall = "mossy_stone_bricks",
-        CrystalBrickWall = "calcite",     JungleBrickWall = "mossy_stone_bricks",
-        MossyBrickWall = "mossy_stone_bricks",
-        SkyBrickWall = "calcite",         CinderBrickWall = "blackstone",
-        IceWall = "packed_ice",           CinderWall = "blackstone",
+    local oldMap={
+        CaveWall="stone_bricks", StoneWall="stone", DirtWall="dirt",
+        SandstoneWall="sandstone", MossWall="moss_block",
+        DungeonWall="gilded_blackstone", AncientBrickWall="gilded_blackstone",
+        RootwoodBrickWall="mossy_stone_bricks", CrystalBrickWall="calcite",
+        JungleBrickWall="mossy_stone_bricks", MossyBrickWall="mossy_stone_bricks",
+        SkyBrickWall="calcite", CinderBrickWall="blackstone",
+        IceWall="packed_ice", CinderWall="blackstone",
     }
-    local textureName
-    if category == "sky" then
-        -- Над-поверхностные стены (SKY_WALL_Y+) — рисуем как "sky" текстуру.
-        -- Пока в roblox_asset_ids.json нет отдельного "cloud_wall", используем
-        -- ближайший подходящий светлый камень. Если у тебя появится cloud-текстура,
-        -- подставь её имя здесь — рендерер подхватит автоматически.
-        textureName = "calcite"
-    else
-        textureName = (wallId and OLD_MAP[wallId]) or wallId or "stone_bricks"
+
+    local textureName=oldMap[wallId] or wallId
+    if category=="sky" then
+        local skyLayers={"calcite","smooth_stone","stone"}
+        textureName=oldMap[wallId] or wallId or skyLayers[layer]
+    elseif category=="mine" then
+        local mineLayers={"deepslate","cobbled_deepslate","deepslate_bricks"}
+        if textureName=="stone" or textureName=="tuff" or textureName=="stone_bricks" then textureName=mineLayers[layer] end
+    elseif category=="cave" and textureName=="tuff" and layer>1 then
+        textureName=layer==2 and "cobbled_deepslate" or "deepslate"
     end
 
     local part=Instance.new("Part")
-    part.Name="Wall_"..tostring(wallId or "none")
+    part.Name="Wall_L"..layer.."_"..tostring(wallId)
     part.Anchored=true
-    part.Size=Vector3.new(tileSize,tileSize,0.3)
+    part.Size=Vector3.new(tileSize,tileSize,0.26)
     part.Position=Vector3.new(x*tileSize,y*tileSize,backgroundZ)
     part.Material=Enum.Material.Slate
-    part.Color=Color3.fromRGB(66,66,72)
-    part.CanCollide=false; part.CanTouch=false; part.CanQuery=false; part.CastShadow=false
-    if wallId == nil then
-        -- "none" wall: пустой задник — просто тёмная подложка без текстуры.
-        -- (Выйдет из цикла ниже, т.к. textureName всё ещё валиден; но можно
-        --  специально убрать Decal, если хочешь полностью "открытый" задник.)
-    end
+    local tint=layer==1 and Color3.fromRGB(255,255,255)
+        or (layer==2 and Color3.fromRGB(218,222,228) or Color3.fromRGB(184,192,204))
+    if category=="sky" then tint=tint:Lerp(Color3.fromRGB(190,211,232),0.22) end
+    if category=="mine" or category=="cave" then tint=tint:Lerp(Color3.fromRGB(83,91,105),layer==1 and 0.14 or 0.28) end
+    part.Color=tint
+    part.CanCollide=false
+    part.CanTouch=false
+    part.CanQuery=false
+    part.CastShadow=false
+    part.Transparency=layer==1 and 0 or (layer==2 and 0.12 or 0.24)
+
     local asset=self:GetFaithfulTexture(textureName)
     if asset then
         local decal=Instance.new("Decal")
-        decal.Name="FaithfulWall"
+        decal.Name="WallTexture_L"..layer
         decal.Face=Enum.NormalId.Back
         decal.Texture=asset
+        decal.Color3=tint
         pcall(function() decal.ResampleMode=Enum.ResamplerMode.Pixelated end)
         decal.Parent=part
     end
@@ -325,15 +321,18 @@ function AssetResolver:CreateVisual(parent,blockId,x,y,tileSize,blockDef,visualZ
         clone.Parent=parent
         decorateModel(clone,{GridX=x,GridY=y,BlockId=blockId,AssetModel=modelId})
         local target=Vector3.new(x*tileSize,y*tileSize,visualZ)
+        local yaw=(blockDef.SideViewYaw or (blockId=="Ladder" and -90)) or 0
+        local facing=CFrame.Angles(0,math.rad(yaw),0)
         if clone:IsA("Model") then
             -- Nautilus GLBs were exported at 6 studs per Minecraft block. Resize to this game's current tile scale.
             pcall(function() clone:ScaleTo(tileSize/6) end)
             local pivot=clone:GetPivot()
             local bounds=clone:GetBoundingBox()
-            clone:PivotTo(pivot+(target-bounds.Position))
+            local rotation=pivot-pivot.Position
+            clone:PivotTo(CFrame.new(target)*facing*rotation)
         else
             clone.Size=clone.Size*(tileSize/6)
-            clone.CFrame=CFrame.new(target)*clone.CFrame.Rotation
+            clone.CFrame=CFrame.new(target)*facing*clone.CFrame.Rotation
         end
         return clone,true
     end
