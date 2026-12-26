@@ -417,7 +417,7 @@ function WorldGenerator.Generate(seed)
     markers.Hub = {X = HUB_X, Y = HUB_SURFACE_TARGET + 2, Surface = HUB_SURFACE_TARGET}
 
     -- Biome towns are protected before cave carving and ore placement.
-    local villageCenters = {72, 150, 230, 310, 390, 470, 550, 630, 710, 790}
+    local villageCenters = {72, 150, 230, 310, 375, 470, 550, 630, 710, 790}
     for _, center in ipairs(villageCenters) do
         local x0, x1 = center - 19, center + 19
         local highSurface = 0
@@ -840,7 +840,7 @@ function WorldGenerator.Generate(seed)
             {Log = "OakLog", Leaves = "OakLeaves", Sapling = "OakSapling", Fence = "OakFence"},
             {Log = "BirchLog", Leaves = "BirchLeaves", Sapling = "BirchSapling", Fence = "BirchFence"},
         },
-        Mushroom = {{Log = "MushroomStem", Leaves = "BrownMushroom", Sapling = nil, Fence = "DarkOakFence"}},
+        Mushroom = {{Log = "MushroomStem", Leaves = "MushroomBlock", Sapling = nil, Fence = "DarkOakFence"}},
         Sunscar = {{Log = "AcaciaLog", Leaves = "AcaciaLeaves", Sapling = "AcaciaSapling", Fence = "AcaciaFence"}},
         Verdant = {{Log = "JungleLog", Leaves = "JungleLeaves", Sapling = "JungleSapling", Fence = "JungleFence"}},
         Jungle = {{Log = "JungleLog", Leaves = "JungleLeaves", Sapling = "JungleSapling", Fence = "JungleFence"}},
@@ -863,7 +863,7 @@ function WorldGenerator.Generate(seed)
         Verdant = {"PinkPetals", "Cornflower", "BlueOrchid", "OrangeTulip", "PinkTulip", "RedTulip", "LilyOfValley", "Sunflower"},
         Jungle = {"PinkPetals", "BlueOrchid", "Fern", "ShortGrass"},
         Glowfen = {"BrownMushroom", "RedMushroom", "LilyPad", "PinkPetals"},
-        Toxic = {"BrownMushroom", "DeadBush", "CaveVines", "GlowLichen"},
+        Toxic = {"BrownMushroom", "DeadBush", "ShortGrass"},
         Cinder = {"CrimsonFungus", "CrimsonRoots", "WarpedFungus", "WarpedRoots"},
         Ashlands = {"CherrySapling", "PinkPetals", "Lilac", "Peony", "RoseBush"},
     }
@@ -1028,7 +1028,7 @@ function WorldGenerator.Generate(seed)
         {X=150, Biome="Rootwood", Door="OakDoor", Fence="OakFence", Log="OakLog", Roof="OakLog"},
         {X=230, Biome="Mushroom", Door="DarkOakDoor", Fence="DarkOakFence", Log="MushroomStem", Roof="MushroomBlock"},
         {X=310, Biome="Sunscar", Door="AcaciaDoor", Fence="AcaciaFence", Log="AcaciaLog", Roof="Sandstone"},
-        {X=390, Biome="Verdant", Door="BambooDoor", Fence="BambooFence", Log="JungleLog", Roof="JungleLog"},
+        {X=375, Biome="Verdant", Door="BambooDoor", Fence="BambooFence", Log="JungleLog", Roof="JungleLog"},
         {X=470, Biome="Jungle", Door="JungleDoor", Fence="JungleFence", Log="JungleLog", Roof="JungleLog"},
         {X=550, Biome="Glowfen", Door="MangroveDoor", Fence="MangroveFence", Log="MangroveLog", Roof="MangroveLog"},
         {X=630, Biome="Toxic", Door="MangroveDoor", Fence="MangroveFence", Log="MangroveLog", Roof="MangroveLog"},
@@ -1486,6 +1486,15 @@ function WorldGenerator.Generate(seed)
     markers.Stations[#markers.Stations + 1] = {Id = "HubWorkbench", X = HUB_X - 3, Y = hubFloorY}
     markers.Stations[#markers.Stations + 1] = {Id = "HubFurnace", X = HUB_X + 3, Y = hubFloorY}
     markers.Stations[#markers.Stations + 1] = {Id = "HubWell", X = HUB_X, Y = hubFloorY + 1}
+
+    -- Final terrain invariant: grass-topped dirt is only the uppermost ground tile.
+    for x = 0, W - 1 do
+        for y = 0, H - 2 do
+            local id = get(x, y)
+            if id == "Grass" and y < surface[x + 1] then set(x, y, "Dirt")
+            elseif id == "SnowGrass" and y < surface[x + 1] then set(x, y, "Snow") end
+        end
+    end
 
     -- No gallery/lobby tiles are carved out of the world.
     return {
