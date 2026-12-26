@@ -1,0 +1,33 @@
+name: Inspect uploaded visual assets
+
+on:
+  push:
+    branches:
+      - "chatgpt/worldgen-followup-2026-12-26"
+
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package uploaded asset sources
+        shell: bash
+        run: |
+          mkdir -p asset-inspection
+          cp Assets/assets.zip asset-inspection/assets.zip
+          cp Assets/Textures/Back/mushroom_biom.png asset-inspection/
+          cp Assets/Textures/Back/sand_biom.png asset-inspection/
+          cp Assets/Textures/Back/valley.jpg asset-inspection/
+          unzip -l Assets/assets.zip > asset-inspection/nested-archive-list.txt
+          unzip -q Assets/assets.zip -d asset-inspection/extracted
+          find asset-inspection/extracted -type f | sort > asset-inspection/extracted-files.txt
+          zip -qr uploaded-asset-sources.zip asset-inspection
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uploaded-asset-sources
+          path: uploaded-asset-sources.zip
+          if-no-files-found: error
+          retention-days: 7
