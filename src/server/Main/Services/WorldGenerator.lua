@@ -735,8 +735,12 @@ function WorldGenerator.Generate(seed)
             carveEllipse(x, y, rx, ry, "mossy_cobblestone", "cave")
             if pocket % 2 == 0 then fillFloorPool(x, y - 1, rx * 0.58, ry * 0.38, 1) end
             for ox = -4, 4 do
-                if rng:NextNumber() < 0.34 and get(x + ox, y - 3) == nil then
-                    set(x + ox, y - 3, rng:NextNumber() < 0.45 and "RedMushroom" or "BrownMushroom")
+                local mushroomX, mushroomY = x + ox, y - 3
+                local supportId = get(mushroomX, mushroomY - 1)
+                local supportDef = supportId and Blocks[supportId]
+                if rng:NextNumber() < 0.34 and get(mushroomX, mushroomY) == nil
+                    and supportDef and supportDef.Solid and not supportDef.Liquid then
+                    set(mushroomX, mushroomY, rng:NextNumber() < 0.45 and "RedMushroom" or "BrownMushroom")
                 end
             end
         end
@@ -781,7 +785,8 @@ function WorldGenerator.Generate(seed)
     -- PASS 11: surface flora (skips the reserved hub footprint)
     --==========================================================================
     local function inVillageFootprint(x)
-        return inHubZone(x)
+        if inHubZone(x) then return true end
+        return isReserved(x, surface[x + 1])
     end
 
     local treeData = {
@@ -1259,7 +1264,7 @@ function WorldGenerator.Generate(seed)
     local cloudRoom = buildDungeon("CloudSanctum", 680, 214, 38, 18, "SkyBrick", "Cloudstone", "AerieSentinel", {
         {7, 3, "Lodestone"}, {28, 3, "SoulLantern"}, {18, 14, "Cloudstone"},
     })
-    local cinderRoom = buildDungeon("CinderForge", 760, 8, 46, 17, "CinderBrick", "Obsidian", "CinderWyrm", {
+    local cinderRoom = buildDungeon("CinderForge", 735, 8, 42, 17, "CinderBrick", "Obsidian", "CinderWyrm", {
         {7, 3, "BlastFurnace"}, {31, 3, "SmithingTable"}, {19, 13, "CrimsonFungus"},
     })
     connectDungeon(frostRoom, 44, surface[44 + 1])
