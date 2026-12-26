@@ -107,6 +107,26 @@ function ProfileService:UseItem(player,itemId)
     local Items=require(game:GetService("ReplicatedStorage").Shared.ItemCatalog).Items
     local def=Items[itemId]
     if not def or def.Type~="Consumable" then return false end
+
+    if def.UseEffect=="Dynamite" then
+        local character=player.Character
+        local root=character and character:FindFirstChild("HumanoidRootPart")
+        local world=self.Context.WorldService
+        if not root or not world then return false end
+        local x,y=world:WorldToTile(root.Position)
+        y=math.max(1,y-1)
+        local removed=world:ExplodeAt(x,y,def.Radius or 5,def.WallPower or 3)
+        if removed<=0 then
+            self:Notify(player,"There is nothing breakable in the blast area.","Info")
+            return false
+        end
+        profile.Inventory[itemId]-=1
+        if profile.Inventory[itemId]<=0 then profile.Inventory[itemId]=nil end
+        self:Notify(player,"Dynamite cleared foreground blocks and background walls.","Success")
+        self:Send(player)
+        return true
+    end
+
     local character=player.Character
     local humanoid=character and character:FindFirstChildOfClass("Humanoid")
     if not humanoid or humanoid.Health<=0 or humanoid.Health>=humanoid.MaxHealth then

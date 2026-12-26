@@ -41,6 +41,7 @@ local Items = {
     Carrot={Name="Carrot",Type="Consumable",Heal=9},
     BakedPotato={Name="Baked Potato",Type="Consumable",Heal=16},
     Wheat={Name="Wheat",Type="Material"},
+    Dynamite={Name="Dynamite",Type="Consumable",UseEffect="Dynamite",Radius=5,WallPower=3},
 }
 
 local Recipes = {
@@ -60,6 +61,7 @@ local Recipes = {
     AetherWings={NeedsStation="Workbench",Requires={SkyBloom=16,Cloudstone=10,TempleFragment=3},Gives=1},
     AerieMail={NeedsStation="Workbench",Requires={SkyBloom=12,Cloudstone=18,GoldIngot=8},Gives=1},
     AerieLance={NeedsStation="Workbench",Requires={AetherWings=1,Cloudstone=10,SkyBloom=8},Gives=1},
+    Dynamite={NeedsStation="Workbench",Requires={Coal=3,StoneBlock=1},Gives=2},
 }
 
 return {Items=Items,Recipes=Recipes}

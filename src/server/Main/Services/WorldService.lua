@@ -29,21 +29,25 @@ local function makePart(parent,name,size,position,color,material,collide)
     return p
 end
 
--- Extract a wall ID from either:
---   * new 3-layer format: Walls[x][y] = {near, mid, far}  -> returns near layer (may be false/nil)
---   * legacy string format: Walls[x][y] = "StoneWall"     -> returns as-is
-local function getWallId(worldData,x,y)
+-- Wall cells are legacy strings or {near, mid, far}; all depths are preserved.
+local function getWallLayers(worldData,x,y)
     local col=worldData and worldData.Walls and worldData.Walls[x+1]
-    if not col then return nil end
-    local entry=col[y+1]
-    if not entry then return nil end
-    if type(entry)=="table" then
-        local near=entry[1]
-        if near==false or near==nil then return nil end
-        return near
-    end
-    if entry==false then return nil end
-    return entry
+    local entry=col and col[y+1]
+    if type(entry)=="table" then return entry end
+    if entry and entry~=false then return {entry,false,false} end
+    return nil
+end
+
+local function hasWall(worldData,x,y)
+    local layers=getWallLayers(worldData,x,y)
+    if not layers then return false end
+    for i=1,3 do if layers[i] and layers[i]~=false then return true end end
+    return false
+end
+
+local function getWallCategory(worldData,x,y)
+    local col=worldData and worldData.WallCategories and worldData.WallCategories[x+1]
+    return col and col[y+1] or "mine"
 end
 
 function WorldService.new(context)
@@ -71,13 +75,9 @@ function WorldService.new(context)
     self.MarkerFolder.Name="Markers"
     self.MarkerFolder.Parent=self.WorldFolder
 
-    -- Build static structures FIRST (protects against renderer state if it fails)
-    pcall(function() self:BuildStaticStructures() end)
-    -- Load chunks around the hub (use hub.X, not SpawnX, in case they differ)
+    -- The spawn hub is generated as normal tiles; no gallery/lobby shells are created.
     local hub=self.Data.Markers.Hub
     self:LoadAroundTile(hub.X,hub.Y)
-    -- Async (best-effort) gallery fill and boss altars
-    pcall(function() self:BuildGalleryRooms() end)
     pcall(function() self:BuildBossAltars() end)
     self:StartChunkUpdater()
     return self
@@ -98,6 +98,46 @@ function WorldService:SetTile(x,y,id)
     self.Data.Tiles[x+1][y+1]=id
     self:RefreshTile(x,y)
     return true
+end
+
+function WorldService:ExplodeAt(centerX,centerY,radius,wallStrength)
+    centerX=math.floor(tonumber(centerX) or -1)
+    centerY=math.floor(tonumber(centerY) or -1)
+    radius=math.clamp(math.floor(tonumber(radius) or 5),2,9)
+    wallStrength=math.clamp(math.floor(tonumber(wallStrength) or 3),1,3)
+    if centerX<0 or centerX>=Config.World.Width or centerY<0 or centerY>=Config.World.Height then return 0 end
+
+    local changed={}
+    local removed=0
+    for dx=-radius,radius do
+        for dy=-radius,radius do
+            local x,y=centerX+dx,centerY+dy
+            if dx*dx+dy*dy<=radius*radius and x>=0 and x<Config.World.Width and y>=0 and y<Config.World.Height then
+                local protected=false
+                for _,zone in ipairs(self.Data.Markers.ReservedZones or {}) do
+                    if zone.Label=="hub" and x>=zone.X0 and x<=zone.X1 and y>=zone.Y0 and y<=zone.Y1 then
+                        protected=true
+                        break
+                    end
+                end
+                if not protected then
+                    local id=self.Data.Tiles[x+1][y+1]
+                    if id and id~="Bedrock" then
+                        self.Data.Tiles[x+1][y+1]=nil
+                        removed+=1
+                        changed[x..":"..y]={x,y}
+                    end
+                    local wallRemoved=Generator.CarveBackground(self.Data,x,y,wallStrength)
+                    if wallRemoved>0 then
+                        removed+=wallRemoved
+                        changed[x..":"..y]={x,y}
+                    end
+                end
+            end
+        end
+    end
+    for _,point in pairs(changed) do self:RefreshTile(point[1],point[2]) end
+    return removed
 end
 
 function WorldService:GetBlockDefinition(id)
@@ -164,8 +204,18 @@ function WorldService:_renderCell(parent,x,y,blockId)
     cell:SetAttribute("BlockId",blockId or "Air")
     cell.Parent=parent
 
-    if wallId and (not blockDef or not blockDef.Solid or blockDef.Liquid) then
-        AssetResolver:CreateWall(cell,wallId,x,y,Config.TileSize,Config.World.BackgroundZ+Config.TileSize*0.2)
+    if (not blockDef or not blockDef.Solid or blockDef.Liquid) then
+        local wallLayers=getWallLayers(self.Data,x,y)
+        local category=getWallCategory(self.Data,x,y)
+        if wallLayers then
+            for layer=1,3 do
+                local id=wallLayers[layer]
+                if id and id~=false then
+                    local z=Config.World.BackgroundZ+Config.TileSize*0.12-(layer-1)*0.28
+                    AssetResolver:CreateWall(cell,id,x,y,Config.TileSize,z,category,layer)
+                end
+            end
+        end
     end
     if not blockId or not blockDef then return cell end
 
@@ -381,8 +431,7 @@ function WorldService:LoadChunk(cx,cy)
     for x=math.max(0,x0),math.min(Config.World.Width-1,x0+Config.World.ChunkSize-1) do
         for y=math.max(0,y0),math.min(Config.World.Height-1,y0+Config.World.ChunkSize-1) do
             local blockId=self:GetTile(x,y)
-            local wallId=getWallId(self.Data,x,y)
-            if blockId or wallId then self:_renderCell(folder,x,y,blockId) end
+            if blockId or hasWall(self.Data,x,y) then self:_renderCell(folder,x,y,blockId) end
         end
     end
     return folder
@@ -416,8 +465,7 @@ function WorldService:RefreshTile(x,y)
     local old=folder:FindFirstChild(name)
     if old then old:Destroy() end
     local id=self:GetTile(x,y)
-    local wallId=getWallId(self.Data,x,y)
-    if id or wallId then self:_renderCell(folder,x,y,id) end
+    if id or hasWall(self.Data,x,y) then self:_renderCell(folder,x,y,id) end
 end
 
 function WorldService:EnsureChunksForCharacter(character)
@@ -474,198 +522,6 @@ function WorldService:StartChunkUpdater()
             task.wait(0.45)
         end
     end)
-end
-
-function WorldService:BuildStaticStructures()
-    local tile=Config.TileSize
-    local hub=self.Data.Markers.Hub
-    local main=self.Data.Markers.Galleries[1]
-    local test=self.Data.Markers.Galleries[2]
-    if not main or not test then
-        -- Generator has no galleries; skip entirely. Village still works.
-        return
-    end
-
-    local function buildRoom(marker,name,accent)
-        local folder=Instance.new("Folder")
-        folder.Name=name
-        folder.Parent=self.StructureFolder
-        local x0=marker.X*tile
-        local y0=marker.Y*tile
-        local w=marker.Width*tile
-        local h=marker.Height*tile
-        local brickTexture=AssetResolver:GetFaithfulTexture("stone_bricks")
-        local plankTexture=AssetResolver:GetFaithfulTexture("oak_planks")
-        local function wall(label,size,pos,color,collide,face,textureId)
-            local visualPos=Vector3.new(pos.X,pos.Y,Config.VisualZ)
-            local p=makePart(folder,label,Vector3.new(size.X,size.Y,Config.VisualDepth),visualPos,color,Enum.Material.Slate,false)
-            p.CanQuery=false
-            p.CastShadow=true
-            if textureId then
-                local texture=Instance.new("Texture")
-                texture.Name="PixelTexture"
-                texture.Face=face or Enum.NormalId.Back
-                texture.Texture=textureId
-                texture.StudsPerTileU=tile
-                texture.StudsPerTileV=tile
-                pcall(function() texture.ResampleMode=Enum.ResamplerMode.Pixelated end)
-                texture.Parent=p
-            end
-            if collide~=false then
-                local collision=makePart(folder,label.."_Collision",Vector3.new(size.X,size.Y,Config.ColliderDepth),
-                    Vector3.new(pos.X,pos.Y,Config.ColliderZ),Color3.new(1,1,1),Enum.Material.SmoothPlastic,true)
-                collision.Transparency=1
-                collision.CastShadow=false
-                collision.CanTouch=false
-                collision.CanQuery=false
-            end
-            return p
-        end
-        local floorTop=y0+tile*0.5
-        wall("PixelStoneFloor",Vector3.new(w,tile,Config.VisualDepth),Vector3.new(x0+w/2,y0,Config.VisualZ),accent,true,Enum.NormalId.Top,plankTexture)
-        wall("PixelStoneCeiling",Vector3.new(w,tile,Config.VisualDepth),Vector3.new(x0+w/2,y0+h,Config.VisualZ),accent,true,Enum.NormalId.Back,brickTexture)
-        local doorHeight=tile*3
-        local doorTop=floorTop+doorHeight
-        local ceilingBottom=y0+h-tile*0.5
-        local upperHeight=math.max(tile,ceilingBottom-doorTop)
-        local upperCenter=(doorTop+ceilingBottom)*0.5
-        wall("WestWallAboveDoor",Vector3.new(tile,upperHeight,Config.VisualDepth),Vector3.new(x0,upperCenter,Config.VisualZ),accent,true,Enum.NormalId.Back,brickTexture)
-        wall("EastWall",Vector3.new(tile,h,Config.VisualDepth),Vector3.new(x0,y0+h/2,Config.VisualZ),accent,true,Enum.NormalId.Back,brickTexture)
-        return folder
-    end
-    buildRoom(main,"NautilusMainRoom",Color3.fromRGB(50,59,64))
-    buildRoom(test,"FaithfulTestRoom",Color3.fromRGB(58,52,48))
-
-    local floorY=(hub.Y-1)*tile
-    local function bridge(name,x1,x2)
-        if x2<=x1 then return end
-        local bridgeThickness=0.28
-        local bridgeCenterY=floorY+tile*0.5-bridgeThickness*0.5
-        local p=makePart(self.StructureFolder,name,Vector3.new(x2-x1,bridgeThickness,Config.VisualDepth),Vector3.new((x1+x2)/2,bridgeCenterY,Config.VisualZ),Color3.fromRGB(115,89,61),Enum.Material.WoodPlanks,false)
-        p.CanQuery=false
-        p.CastShadow=true
-        local bridgeCollider=makePart(self.StructureFolder,name.."_Collision",Vector3.new(x2-x1,bridgeThickness,Config.ColliderDepth),
-            Vector3.new((x1+x2)/2,bridgeCenterY,Config.ColliderZ),Color3.new(1,1,1),Enum.Material.SmoothPlastic,true)
-        bridgeCollider.Transparency=1; bridgeCollider.CanTouch=false; bridgeCollider.CanQuery=false; bridgeCollider.CastShadow=false
-        local textureId=AssetResolver:GetFaithfulTexture("oak_planks")
-        if textureId then
-            local texture=Instance.new("Texture")
-            texture.Name="FaithfulOakPlanks"; texture.Face=Enum.NormalId.Top; texture.Texture=textureId
-            pcall(function() texture.ResampleMode=Enum.ResamplerMode.Pixelated end)
-            texture.StudsPerTileU=tile; texture.StudsPerTileV=tile; texture.Parent=p
-        end
-    end
-    -- Bridge starts at hub right edge (hub.X + 19) to gallery edge
-    bridge("HubToNautilusGalleryBridge",(hub.X+19)*tile,main.X*tile)
-    bridge("GalleryToGalleryBridge",(main.X+main.Width)*tile,test.X*tile)
-    bridge("GalleryExitBridge",(test.X+test.Width)*tile,(test.X+test.Width+3)*tile)
-end
-
-function WorldService:BuildGalleryRooms()
-    local Manifest=require(ReplicatedStorage.Shared.AssetManifest)
-    local tile=Config.TileSize
-    local modelSet={}
-    for _,modelId in ipairs(Manifest.NautilusModelList or {}) do modelSet[modelId]=true end
-    for modelId in pairs((Uploaded.Models and Uploaded.Models.Nautilus) or {}) do modelSet[modelId]=true end
-    local galleryItems={}
-    for modelId in pairs(modelSet) do table.insert(galleryItems,modelId) end
-    table.sort(galleryItems)
-    local columns=20
-
-    local function labelFor(parent,text,position)
-        local board=makePart(parent,"Label_"..text,Vector3.new(tile*1.8,0.82,0.25),position,Color3.fromRGB(22,25,29),Enum.Material.SmoothPlastic,false)
-        board.CanQuery=false
-        local gui=Instance.new("SurfaceGui")
-        gui.Face=Enum.NormalId.Back
-        gui.SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud
-        gui.PixelsPerStud=28
-        gui.Parent=board
-        local label=Instance.new("TextLabel")
-        label.Size=UDim2.fromScale(1,1)
-        label.BackgroundTransparency=1
-        label.Text=text
-        label.TextScaled=true
-        label.Font=Enum.Font.Arcade
-        label.TextColor3=Color3.fromRGB(242,226,185)
-        label.Parent=gui
-    end
-
-    local function fallbackTextureName(modelId)
-        if Manifest.FaithfulFallback[modelId] then return Manifest.FaithfulFallback[modelId] end
-        if Manifest.TextureFallback[modelId] then return Manifest.TextureFallback[modelId] end
-        if modelId=="wheat" then return "wheat_stage7" end
-        if modelId=="lantern" then return "torch" end
-        if modelId=="soul_lantern" then return "soul_torch" end
-        if string.find(modelId,"_door$",1) then return modelId.."_bottom" end
-        if string.find(modelId,"_leaves$",1) or string.find(modelId,"_ore$",1) then return modelId end
-        return modelId
-    end
-
-    local function fallbackDef(modelId,textureName)
-        return {Name=modelId,Texture=textureName,TopTexture=textureName,SideTexture=textureName,
-            FrontTexture=textureName,BottomTexture=textureName,Material=Enum.Material.SmoothPlastic,
-            Color=Color3.fromRGB(255,255,255),Solid=false,Placeable=false,Sprite=true}
-    end
-
-    local function buildGallery(marker,folderName,faithfulOverride)
-        local folder=self.StructureFolder:FindFirstChild(folderName)
-        if not folder then return end
-        local xBase=marker.X*tile
-        local floorTop=marker.Y*tile+tile*0.5
-        local seenFallback={}
-        local displayIndex=0
-        for _,modelId in ipairs(galleryItems) do
-            local template=AssetResolver:GetNautilusModel(modelId)
-            local textureName=fallbackTextureName(modelId)
-            local fallbackTexture=AssetResolver:GetFaithfulTexture(textureName)
-            if not template then
-                if not fallbackTexture or seenFallback[textureName] then continue end
-                seenFallback[textureName]=true
-            end
-            displayIndex+=1
-            local col=(displayIndex-1)%columns
-            local row=math.floor((displayIndex-1)/columns)
-            local px=xBase+tile*(1.15+col*2.05)
-            local rowY=floorTop+row*tile*2.75
-            local pedestalHeight=tile*0.45
-            local pedestal=makePart(folder,"Pedestal_"..modelId,Vector3.new(tile*1.05,pedestalHeight,tile*1.05),
-                Vector3.new(px,rowY+pedestalHeight*0.5,Config.VisualZ),Color3.fromRGB(109,86,62),Enum.Material.WoodPlanks,false)
-            pedestal.CanQuery=false
-            local sampleY=rowY+tile*0.95
-            if template then
-                local clone=template:Clone()
-                clone.Name="Sample_"..modelId
-                clone.Parent=folder
-                local parts={}
-                if clone:IsA("BasePart") then table.insert(parts,clone) end
-                for _,obj in ipairs(clone:GetDescendants()) do if obj:IsA("BasePart") then table.insert(parts,obj) end end
-                for _,obj in ipairs(parts) do
-                    obj.Anchored=true; obj.CanCollide=false; obj.CanTouch=false; obj.CanQuery=false; obj.CastShadow=true
-                end
-                local target=Vector3.new(px,sampleY,Config.VisualZ)
-                if clone:IsA("Model") then
-                    pcall(function() clone:ScaleTo(tile/6) end)
-                    clone:PivotTo(clone:GetPivot()+(target-clone:GetBoundingBox().Position))
-                else
-                    clone.Size=clone.Size*(tile/6)
-                    clone.CFrame=CFrame.new(target)*clone.CFrame.Rotation
-                end
-                if faithfulOverride then AssetResolver:ApplyFaithfulOverride(clone,modelId) end
-            else
-                local def=fallbackDef(modelId,textureName)
-                local cube=AssetResolver:CreateSprite(folder,"Sample_"..modelId,math.floor(px/tile+0.5),math.floor(sampleY/tile+0.5),tile,def,Config.VisualZ)
-                cube.Size=Vector3.new(tile*0.95,tile*0.95,0.08)
-                cube.Position=Vector3.new(px,sampleY,Config.VisualZ)
-            end
-            labelFor(folder,modelId,Vector3.new(px,rowY+tile*0.10,10.5))
-            if displayIndex%8==0 then task.wait(0.05) end
-        end
-    end
-
-    local mainMarker=self.Data.Markers.Galleries[1]
-    local testMarker=self.Data.Markers.Galleries[2]
-    if mainMarker then task.spawn(buildGallery,mainMarker,"NautilusMainRoom",false) end
-    if testMarker then task.spawn(buildGallery,testMarker,"FaithfulTestRoom",true) end
 end
 
 function WorldService:BuildBossAltars()
