@@ -112,20 +112,30 @@ local function configureCharacter(player,character)
     humanoid:SetStateEnabled(Enum.HumanoidStateType.Climbing,false)
     humanoid:SetStateEnabled(Enum.HumanoidStateType.Swimming,true)
 
-    -- Load the spawn chunk before releasing the root. The character never starts above an unloaded/empty map.
+    -- Pin Roblox's respawn service to the same fixed hub SpawnLocation on every life.
+    player.RespawnLocation=context.WorldService.SpawnLocation
+
+    -- Load the real hub chunk, then override any initial/default character placement before release.
+    local hub=context.WorldService.Data.Markers.Hub
     local spawn=context.WorldService:GetSpawnPosition()
-    context.WorldService:LoadAroundTile(Config.World.SpawnX,context.WorldService.Data.Markers.Hub.Y)
+    context.WorldService:LoadAroundTile(hub.X,hub.Y)
     root.Anchored=true
     root.CFrame=CFrame.new(spawn)
     root.AssemblyLinearVelocity=Vector3.zero
-    task.wait(0.12)
-    if root.Parent then root.Anchored=false end
+    task.wait(0.18)
+    if root.Parent then
+        root.CFrame=CFrame.new(spawn)
+        root.AssemblyLinearVelocity=Vector3.zero
+        root.Anchored=false
+    end
     player:SetAttribute("InExpedition",true)
     player:SetAttribute("WorldSeed",context.WorldService.Seed)
 end
 
 local function onPlayerAdded(player)
     player:SetAttribute("ProfileReady",false)
+    -- Set before the first CharacterAdded; keep it assigned for every automatic respawn.
+    player.RespawnLocation=context.WorldService.SpawnLocation
     player.CharacterAdded:Connect(function(character)
         task.spawn(configureCharacter,player,character)
     end)

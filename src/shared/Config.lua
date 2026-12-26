@@ -26,7 +26,8 @@ Config.World = {
     WorldBottomY = 0,
     SkyStartY = 207,
     SkyMaxY = 238,
-    BackgroundZ = -6.975,
+    -- Wall plane sits just behind the back face of the foreground visuals (no large Z gap).
+    BackgroundZ = -2.62,
     LobbyWidth = 17,
     LobbyHeight = 8,
 }
