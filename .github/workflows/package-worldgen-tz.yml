@@ -1,0 +1,36 @@
+name: Package changed world-generation files
+
+on:
+  push:
+    branches:
+      - "chatgpt/worldgen-tz-2026-12-26"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+
+      - name: Copy only changed project files
+        shell: bash
+        run: |
+          mkdir -p package/src/server/Main/Services package/src/shared
+          cp src/server/Main/Services/WorldGenerator.lua package/src/server/Main/Services/
+          cp src/server/Main/Services/WorldService.lua package/src/server/Main/Services/
+          cp src/server/Main/Services/AssetResolver.lua package/src/server/Main/Services/
+          cp src/server/Main/Services/ProfileService.lua package/src/server/Main/Services/
+          cp src/shared/ItemCatalog.lua package/src/shared/
+          cd package
+          zip -r ../worldgen-tz-2026-12-26.zip src
+
+      - name: Upload patch archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: worldgen-tz-2026-12-26
+          path: worldgen-tz-2026-12-26.zip
+          if-no-files-found: error
+          retention-days: 7
