@@ -138,8 +138,11 @@ local function decorateModel(model,attributes,visualRule)
                 surface.Parent=part
             end
             if surface then
-                if wantsAlpha then pcall(function() surface.AlphaMode=Enum.AlphaMode.Transparency end) end
+                -- A number of imported GLBs carry RGBA PNG textures but declare OPAQUE.
+                -- Prefer the PNG alpha channel for all surface materials; opaque textures are unaffected.
+                pcall(function() surface.AlphaMode=Enum.AlphaMode.Transparency end)
                 pcall(function() surface.ResampleMode=Enum.ResamplerMode.Pixelated end)
+                pcall(function() part.DoubleSided=true end)
             end
         end
         for key,value in pairs(attributes or {}) do part:SetAttribute(key,value) end
@@ -325,6 +328,11 @@ function AssetResolver:CreateVisual(parent,blockId,x,y,tileSize,blockDef,visualZ
     if visualRule.id then resolved.AssetModel=visualRule.id end
     if visualRule.texture then resolved.Texture=visualRule.texture end
     if visualRule.topTexture then resolved.SpriteTopTexture=visualRule.topTexture end
+    if resolved.Sprite and visualRule.alpha==nil then
+        visualRule=table.clone(visualRule)
+        visualRule.alpha="transparency"
+        visualRule.castShadow=false
+    end
     if visualRule.type=="sprite" then
         resolved.Sprite=true
         return self:CreateSprite(parent,blockId,x,y,tileSize,resolved,visualZ,visualRule),false

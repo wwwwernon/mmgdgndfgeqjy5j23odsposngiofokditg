@@ -120,7 +120,6 @@ local function configureCharacter(player,character)
     local ground=context.WorldService:GetSpawnPosition()
     local standingHeight=humanoid.HipHeight+root.Size.Y*0.5+0.08
     local spawn=Vector3.new(ground.X,ground.Y+standingHeight,ground.Z)
-    player.RespawnLocation=context.WorldService.SpawnLocation
     context.WorldService:LoadAroundTile(hub.X,hub.Y)
     root.Anchored=true
     root.CFrame=CFrame.new(spawn)
