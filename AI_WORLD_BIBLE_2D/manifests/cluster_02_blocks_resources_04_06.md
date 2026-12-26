@@ -33,9 +33,9 @@ Positions are left-to-right, top-to-bottom. The first 18 budget assets are base 
 | 17 | `module_saltglass_littoral_channel_arch_001` | Короткий арочный соединитель приливного канала |
 | 18 | `module_saltglass_littoral_drain_connector_001` | Соединительный модуль дренажного прохода |
 | 19 | `block_saltglass_littoral_decorative_tidal_tile_bonus_001` | **БОНУС, не в бюджете:** квадратный декоративный тайл с концентрическим рисунком |
-| 20 | `ore_saltglass_littoral_copper_in_saltstone_001` | Цельный блок материнской породы с медными вкраплениями на видимых гранях |
-| 21 | `resource_saltglass_littoral_salt_harvest_block_001` | Добываемый блок соляного слоя с белыми минеральными кристалликами в матрице |
-| 22 | `resource_saltglass_littoral_shellstone_harvest_block_001` | Добываемый блок ракушечной породы с включениями раковин |
+| 20 | `ore_saltglass_littoral_salitite_in_saltstone_001` | Цельный соляной host block с холодно-голубыми вкраплениями Салитита |
+| 21 | `ore_saltglass_littoral_brinite_in_tidal_shale_001` | Цельный блок тёмного приливного сланца с дымчато-синими прожилками Бринита |
+| 22 | `ore_saltglass_littoral_shell_fluorite_in_shellstone_001` | Цельный ракушечный известняк с кремово-розовыми точками Ракушечного флюорита |
 
 ## 05. Стеклянный Риф / Glasswake Reef
 
@@ -60,9 +60,9 @@ Positions are left-to-right, top-to-bottom. The first 18 budget assets are base 
 | 17 | `module_glasswake_reef_arch_connector_001` | Короткий арочный соединитель рифового прохода |
 | 18 | `module_glasswake_reef_channel_connector_001` | Соединитель канала между коралловыми модулями |
 | 19 | `block_glasswake_reef_decorative_reef_tile_bonus_001` | **БОНУС, не в бюджете:** плоский квадратный тайл с бирюзовым концентрическим рисунком |
-| 20 | `resource_glasswake_reef_living_coral_block_001` | Добываемый цельный блок живого коралла |
-| 21 | `ore_glasswake_reef_pearl_in_reefstone_001` | Цельный рифовый host block с жемчужными включениями на гранях |
-| 22 | `resource_glasswake_reef_saltglass_block_001` | Добываемый блок соляного стекла в рифовой матрице |
+| 20 | `ore_glasswake_reef_lagunite_in_coralstone_001` | Цельный бирюзовый коралловый host block с вкраплениями Лагунита |
+| 21 | `ore_glasswake_reef_pearlnacre_in_limestone_001` | Цельный светлый рифовый известняк с розовыми вкраплениями Перламутрита |
+| 22 | `ore_glasswake_reef_amethyst_in_reefstone_001` | Цельный фиолетовый рифовый host block с призматическими включениями Рифового аметиста |
 
 ## 06. Медные Бадленды / Copperstep Badlands
 
@@ -87,9 +87,13 @@ Positions are left-to-right, top-to-bottom. The first 18 budget assets are base 
 | 17 | `module_copperstep_badlands_arch_connector_001` | Короткий каньонный арочный соединитель |
 | 18 | `module_copperstep_badlands_bone_bridge_connector_001` | Соединитель костяного моста |
 | 19 | `block_copperstep_badlands_decorative_canyon_tile_bonus_001` | **БОНУС, не в бюджете:** квадратный декоративный песчаниковый тайл |
-| 20 | `ore_copperstep_badlands_copper_in_red_sandstone_001` | Цельный блок красного песчаника с медными вкраплениями |
-| 21 | `resource_copperstep_badlands_heat_resin_host_block_001` | Добываемый блок материнского материала с жаровой смолой в теле |
-| 22 | `resource_copperstep_badlands_bone_plate_block_001` | Цельный добываемый блок костяного материала |
+| 20 | `ore_copperstep_badlands_cuprite_in_red_sandstone_001` | Цельный красный песчаник с оранжевыми вкраплениями Куприта |
+| 21 | `ore_copperstep_badlands_ochrite_in_ochre_sandstone_001` | Цельный охристый песчаник с золотистыми включениями Охрита |
+| 22 | `ore_copperstep_badlands_bone_ferrite_in_fossil_bone_001` | Цельная окаменевшая костяная порода с бирюзовыми включениями Костяного феррита |
+
+## Ore identity update
+
+The three resource blocks in each section are now identified as that biome's unique minerals: 04 — Салитит, Бринит, Ракушечный флюорит; 05 — Лагунит, Перламутрит, Рифовый аметист; 06 — Куприт, Охрит, Костяной феррит. All are interpreted as embedded mineral inclusions in host rock; no ore type is shared between these biomes.
 
 ## Count and counting note
 
