@@ -17,3 +17,5 @@ Manifests: `../manifests/`. Рудная спецификация: `../BIOME_ORE
 - Cluster 05 (biomes 13–15): #СГЕНЕРИРОВАНО; 63 бюджетных ассета. Manifest: `../manifests/cluster_05_blocks_resources_13_15.md`. Production-лист показан в чате.
 
 - Cluster 06 (biomes 16–18): #СГЕНЕРИРОВАНО; 63 budget assets +15 bonus natural forms not counted. Manifest: `../manifests/cluster_06_blocks_resources_16_18.md`. Image shown in chat.
+
+- Cluster 07 (biomes 19–21): #СГЕНЕРИРОВАНО; 63 бюджетных ассета. Manifest: `../manifests/cluster_07_blocks_resources_19_21.md`. Ore textures use biome-specific coral, pressure-mineral, bone and archive-ceramic forms while preserving cube silhouette.
