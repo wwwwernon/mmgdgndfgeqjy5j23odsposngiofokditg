@@ -1,0 +1,46 @@
+name: Package AI asset preparation patch
+
+on:
+  push:
+    branches:
+      - "chatgpt/worldgen-rework-2026-12-26"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate scripts and generated asset rules
+        run: |
+          python -m py_compile tools/upload_assets.py tools/validate_generated_assets.py
+          python tools/validate_generated_assets.py
+          git diff --check
+      - name: Package only files from the AI asset preparation patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            "src/server/Main/Services/EnemyService.lua"
+            "src/server/Main/Services/AssetResolver.lua"
+            "tools/upload_assets.py"
+            "tools/validate_generated_assets.py"
+            "docs/AI_ASSET_GENERATION_SPEC_RU.md"
+            "docs/ASSET_REFERENCE_SOURCES_RU.md"
+            "Assets/Textures/Models/.gitkeep"
+          )
+          mkdir -p package
+          for file in "${files[@]}"; do
+            mkdir -p "package/$(dirname "$file")"
+            cp "$file" "package/$file"
+          done
+          cd package
+          zip -qr ../vertical-frontier-ai-asset-prep.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vertical-frontier-ai-asset-prep
+          path: vertical-frontier-ai-asset-prep.zip
+          if-no-files-found: error
+          retention-days: 30
