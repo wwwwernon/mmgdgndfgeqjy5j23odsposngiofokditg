@@ -986,13 +986,13 @@ function WorldGenerator.Generate(seed)
 
         -- Enclosed farm/livestock pen with a simple hay feed point.
         local fence=blockUsable(spec.Fence) and spec.Fence or "OakFence"
-        for x=center-15,center-11 do
+        for x=center-18,center-16 do
             set(x,groundY+1,fence)
-            if x==center-15 or x==center-11 then set(x,groundY+2,fence) end
+            if x==center-18 or x==center-16 then set(x,groundY+2,fence) end
         end
         if blockUsable("HayBlock") then
-            set(center-13,groundY+1,"HayBlock")
-            set(center-12,groundY+1,"HayBlock")
+            set(center-17,groundY+1,"HayBlock")
+            set(center-17,groundY+2,"HayBlock")
         end
 
         -- Stone well in the open yard; the two street lamps stand on the farm-side edge.
@@ -1003,7 +1003,7 @@ function WorldGenerator.Generate(seed)
             end
         end
         set(wellX,groundY+1,"Water")
-        for _,lx in ipairs({center-19,center-17}) do
+        for _,lx in ipairs({center-19,center-15}) do
             set(lx,groundY+1,fence)
             if blockUsable("Lantern") then set(lx,groundY+2,"Lantern") end
         end
