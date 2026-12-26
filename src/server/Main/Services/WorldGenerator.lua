@@ -413,7 +413,7 @@ function WorldGenerator.Generate(seed)
             set(x, HUB_SURFACE_TARGET, topBlock)
         end
     end
-    addReservedZone(hubLeft, 1, hubRight, HUB_SURFACE_TARGET + 14, "hub")
+    addReservedZone(hubLeft, math.max(1, HUB_SURFACE_TARGET - 24), hubRight, HUB_SURFACE_TARGET + 14, "hub")
     markers.Hub = {X = HUB_X, Y = HUB_SURFACE_TARGET + 2, Surface = HUB_SURFACE_TARGET}
 
     -- Biome towns are protected before cave carving and ore placement.
@@ -422,7 +422,7 @@ function WorldGenerator.Generate(seed)
         local x0, x1 = center - 19, center + 19
         local highSurface = 0
         for x = x0, x1 do highSurface = math.max(highSurface, surface[clamp(x + 1, 1, W)]) end
-        addReservedZone(x0, 1, x1, highSurface + 14, "village_" .. string.lower(biomes[center + 1]))
+        addReservedZone(x0, math.max(1, highSurface - 22), x1, highSurface + 14, "village_" .. string.lower(biomes[center + 1]))
     end
 
     --==========================================================================
@@ -840,9 +840,12 @@ function WorldGenerator.Generate(seed)
             {Log = "OakLog", Leaves = "OakLeaves", Sapling = "OakSapling", Fence = "OakFence"},
             {Log = "BirchLog", Leaves = "BirchLeaves", Sapling = "BirchSapling", Fence = "BirchFence"},
         },
+        Mushroom = {{Log = "MushroomStem", Leaves = "BrownMushroom", Sapling = nil, Fence = "DarkOakFence"}},
         Sunscar = {{Log = "AcaciaLog", Leaves = "AcaciaLeaves", Sapling = "AcaciaSapling", Fence = "AcaciaFence"}},
         Verdant = {{Log = "JungleLog", Leaves = "JungleLeaves", Sapling = "JungleSapling", Fence = "JungleFence"}},
+        Jungle = {{Log = "JungleLog", Leaves = "JungleLeaves", Sapling = "JungleSapling", Fence = "JungleFence"}},
         Glowfen = {{Log = "MangroveLog", Leaves = "MangroveLeaves", Sapling = nil, Fence = "MangroveFence"}},
+        Toxic = {{Log = "MangroveLog", Leaves = "MangroveLeaves", Sapling = nil, Fence = "MangroveFence"}},
         Cinder = {{Log = "DarkOakLog", Leaves = "DarkOakLeaves", Sapling = nil, Fence = "DarkOakFence"}},
         Ashlands = {
             {Log = "CherryLog", Leaves = "CherryLeaves", Sapling = "CherrySapling", Fence = "CherryFence"},
@@ -855,15 +858,18 @@ function WorldGenerator.Generate(seed)
     local flowerPools = {
         Frost = {"BlueOrchid", "Allium", "AzureBluet", "WhiteTulip"},
         Rootwood = {"Dandelion", "Poppy", "AzureBluet", "OxeyeDaisy", "Allium", "Cornflower"},
+        Mushroom = {"BrownMushroom", "RedMushroom", "PinkPetals"},
         Sunscar = {"DeadBush", "CactusFlower"},
         Verdant = {"PinkPetals", "Cornflower", "BlueOrchid", "OrangeTulip", "PinkTulip", "RedTulip", "LilyOfValley", "Sunflower"},
+        Jungle = {"PinkPetals", "BlueOrchid", "Fern", "ShortGrass"},
         Glowfen = {"BrownMushroom", "RedMushroom", "LilyPad", "PinkPetals"},
+        Toxic = {"BrownMushroom", "DeadBush", "CaveVines", "GlowLichen"},
         Cinder = {"CrimsonFungus", "CrimsonRoots", "WarpedFungus", "WarpedRoots"},
         Ashlands = {"CherrySapling", "PinkPetals", "Lilac", "Peony", "RoseBush"},
     }
 
     for x = 25, W - 26 do
-        if not inVillageFootprint(x) then
+        if not inVillageFootprint(x) and not isReserved(x, surface[x + 1]) then
             local biome = biomes[x + 1]
             local h = surface[x + 1]
             local chance = (biome == "Sunscar" or biome == "OceanEdge") and 0.035 or 0.13
@@ -1418,9 +1424,13 @@ function WorldGenerator.Generate(seed)
     local wallBlock = (biome == "Frost" and "SprucePlanks")
         or (biome == "Sunscar" and "Sandstone")
         or (biome == "Glowfen" and "MangrovePlanks")
+        or (biome == "Mushroom" and "DarkOakPlanks")
+        or (biome == "Toxic" and "MangrovePlanks")
         or ((biome == "Cinder" or biome == "Ashlands") and "DarkOakPlanks") or "OakPlanks"
     local roofBlock = (biome == "Frost" and "SpruceLog")
         or (biome == "Sunscar" and "Sandstone")
+        or (biome == "Mushroom" and "MushroomBlock")
+        or (biome == "Toxic" and "MangroveLog")
         or ((biome == "Cinder" or biome == "Ashlands") and "DarkOakLog") or "OakLog"
 
     -- Road
