@@ -1018,13 +1018,16 @@ function WorldGenerator.Generate(seed)
     -- PASS 14: biome villages with data-driven house/tavern/forge/farm/well roles
     --==========================================================================
     local settlementSpecs = {
-        {X=112, Biome="Frost", Door="SpruceDoor", Fence="SpruceFence", Log="SpruceLog", Roof="SpruceLog"},
-        {X=250, Biome="Rootwood", Door="OakDoor", Fence="OakFence", Log="OakLog", Roof="OakLog"},
-        {X=365, Biome="Sunscar", Door="AcaciaDoor", Fence="AcaciaFence", Log="AcaciaLog", Roof="Sandstone"},
-        {X=470, Biome="Verdant", Door="BambooDoor", Fence="BambooFence", Log="JungleLog", Roof="JungleLog"},
-        {X=585, Biome="Glowfen", Door="MangroveDoor", Fence="MangroveFence", Log="MangroveLog", Roof="MangroveLog"},
-        {X=730, Biome="Cinder", Door="WarpedDoor", Fence="WarpedFence", Log="DarkOakLog", Roof="DarkOakLog"},
-        {X=820, Biome="Ashlands", Door="CherryDoor", Fence="CherryFence", Log="CherryLog", Roof="CherryLog"},
+        {X=72, Biome="Frost", Door="SpruceDoor", Fence="SpruceFence", Log="SpruceLog", Roof="SpruceLog"},
+        {X=150, Biome="Rootwood", Door="OakDoor", Fence="OakFence", Log="OakLog", Roof="OakLog"},
+        {X=230, Biome="Mushroom", Door="DarkOakDoor", Fence="DarkOakFence", Log="MushroomStem", Roof="MushroomBlock"},
+        {X=310, Biome="Sunscar", Door="AcaciaDoor", Fence="AcaciaFence", Log="AcaciaLog", Roof="Sandstone"},
+        {X=390, Biome="Verdant", Door="BambooDoor", Fence="BambooFence", Log="JungleLog", Roof="JungleLog"},
+        {X=470, Biome="Jungle", Door="JungleDoor", Fence="JungleFence", Log="JungleLog", Roof="JungleLog"},
+        {X=550, Biome="Glowfen", Door="MangroveDoor", Fence="MangroveFence", Log="MangroveLog", Roof="MangroveLog"},
+        {X=630, Biome="Toxic", Door="MangroveDoor", Fence="MangroveFence", Log="MangroveLog", Roof="MudBrick"},
+        {X=710, Biome="Cinder", Door="WarpedDoor", Fence="WarpedFence", Log="DarkOakLog", Roof="DarkOakLog"},
+        {X=790, Biome="Ashlands", Door="CherryDoor", Fence="CherryFence", Log="CherryLog", Roof="CherryLog"},
     }
 
     local function biomeGround(biome)
@@ -1252,121 +1255,157 @@ function WorldGenerator.Generate(seed)
     markers.Stations[#markers.Stations+1]={Id="AerieCache",X=apexX,Y=apexY+5}
 
     --==========================================================================
-    -- PASS 16: dungeons
+    -- PASS 16: multi-floor geometric dungeons
     --==========================================================================
-    local function buildDungeon(id, x0, y0, w, h, wall, floor, bossId, decor)
-        local x1, y1 = x0 + w - 1, y0 + h - 1
-        local wallId = wall .. "Wall"
-        for x = x0, x1 do
-            for y = y0, y1 do
-                if not isReserved(x, y) then
-                    local edge = x == x0 or x == x1 or y == y0 or y == y1
+    local function buildDungeon(id,x0,y0,w,h,wall,floor,bossId,shape,decor)
+        local x1,y1=x0+w-1,y0+h-1
+        local cx=(x0+x1)*0.5
+        local cy=(y0+y1)*0.5
+        local function inside(x,y)
+            local nx=math.abs((x-cx)/(w*0.5))
+            local ny=(y-cy)/(h*0.5)
+            if shape=="diamond" then return nx+ny<=1.03 end
+            if shape=="triangle" then return nx<=(ny+1)*0.52 and ny>=-1 end
+            if shape=="inverted" then return nx<=(1-ny)*0.52 and ny<=1 end
+            if shape=="hexagon" then return nx*0.86+ny*0.5<=1 and ny<=1 end
+            return nx*nx+ny*ny<=1.05
+        end
+
+        local wallTexture=({
+            AncientBrick="gilded_blackstone", RootwoodBrick="mossy_stone_bricks",
+            Sandstone="sandstone", CrystalBrick="calcite", JungleBrick="mossy_stone_bricks",
+            MossyBrick="mossy_stone_bricks", SkyBrick="calcite", CinderBrick="blackstone",
+        })[wall] or "stone_bricks"
+
+        for x=x0,x1 do
+            for y=y0,y1 do
+                if inside(x,y) then
+                    local edge=not inside(x-1,y) or not inside(x+1,y) or not inside(x,y-1) or not inside(x,y+1)
                     if edge then
-                        set(x, y, wall)
+                        set(x,y,wall)
                     else
-                        set(x, y, nil)
-                        setWallNear(x, y, wallId)
-                        wallCategories[x + 1][y + 1] = "structure"
+                        set(x,y,nil)
+                        setWallNear(x,y,wallTexture)
+                        wallCategories[x+1][y+1]="structure"
                     end
                 end
             end
         end
-        for x = x0 + 1, x1 - 1 do set(x, y0, floor) end
-        local div1 = x0 + math.floor(w * 0.33)
-        local div2 = x0 + math.floor(w * 0.67)
-        for y = y0 + 1, y1 - 1 do
-            if y ~= y0 + 3 and y ~= y0 + 4 then set(div1, y, wall) end
-            if y ~= y0 + math.floor(h * 0.57) then set(div2, y, wall) end
+
+        local floors={y0+1,y0+10,y0+19}
+        for floorIndex,floorY in ipairs(floors) do
+            for x=x0+1,x1-1 do
+                if inside(x,floorY) then set(x,floorY,floor) end
+            end
         end
-        local doorByWall = {
-            AncientBrick = "IronDoor", RootwoodBrick = "OakDoor", Sandstone = "AcaciaDoor",
-            CrystalBrick = "BirchDoor", JungleBrick = "JungleDoor", MossyBrick = "MangroveDoor",
-            SkyBrick = "CherryDoor", CinderBrick = "DarkOakDoor",
+
+        -- Two complete, walkable stair flights connect the three floors.
+        for step=1,8 do
+            local xA=x0+3+step
+            local yA=floors[1]+step
+            if inside(xA,yA) then set(xA,yA,floor) end
+            local xB=x1-3-step
+            local yB=floors[2]+step
+            if inside(xB,yB) then set(xB,yB,floor) end
+        end
+
+        -- Front/side entrance on the first floor; upper door tile is kept clear.
+        local entryY=y0+2
+        local entryX=nil
+        for x=x0,x1 do
+            if inside(x,entryY) and not inside(x-1,entryY) then entryX=x; break end
+        end
+        entryX=entryX or (x0+2)
+        set(entryX,entryY,nil)
+        set(entryX,entryY+1,nil)
+        setWallLayers(entryX,entryY,false,false,false)
+        setWallLayers(entryX,entryY+1,false,false,false)
+        local doorByWall={
+            AncientBrick="IronDoor",RootwoodBrick="OakDoor",Sandstone="AcaciaDoor",
+            CrystalBrick="BirchDoor",JungleBrick="JungleDoor",MossyBrick="MangroveDoor",
+            SkyBrick="CherryDoor",CinderBrick="WarpedDoor",
         }
-        local doorId = doorByWall[wall] or "OakDoor"
-        local entryY = y0 + 3
-        set(x0, entryY, nil)
-        set(x0, entryY + 1, nil)
-        if blockUsable(doorId) then set(x0, entryY, doorId) end
-        local bossX = x1 - 5
-        local bossY = y0 + 3
-        set(bossX, bossY, "Spawner")
-        set(x0 + 4, y0 + 2, "Chest")
-        set(x0 + math.floor(w * 0.5), y1 - 2, "Lantern")
-        set(x0 + 3, y1 - 2, "IronBars")
-        set(x1 - 3, y1 - 2, "IronBars")
-        for _, entry in ipairs(decor or {}) do set(x0 + entry[1], y0 + entry[2], entry[3]) end
-        markers.Bosses[#markers.Bosses + 1] = {Id = bossId, X = bossX, Y = bossY + 1, Room = id}
-        markers.SpecialRooms[#markers.SpecialRooms + 1] = {Id = id, X = x0, Y = y0, Width = w, Height = h, Wall = wall}
-        addReservedZone(x0, y0, x1, y1, "dungeon_" .. id)
-        return {Id = id, X = x0, Y = y0, Width = w, Height = h, Wall = wall, DoorId = doorId}
+        local doorId=doorByWall[wall] or "OakDoor"
+        if blockUsable(doorId) then set(entryX,entryY,doorId) end
+
+        local barrelByFloor={"BarrelCommon","BarrelUncommon","BarrelRare"}
+        for floorIndex,floorY in ipairs(floors) do
+            local barrelX=floorIndex==2 and x1-7 or x0+7
+            local barrelId=barrelByFloor[floorIndex]
+            if inside(barrelX,floorY+1) and blockUsable(barrelId) then
+                set(barrelX,floorY+1,barrelId)
+                markers.LootContainers[#markers.LootContainers+1]={
+                    Id=id.."_Barrel"..floorIndex,X=barrelX,Y=floorY+1,Rarity=barrelId,
+                    Dungeon=id,Floor=floorIndex,
+                }
+            end
+            if floorIndex==2 and inside(x0+5,floorY+1) then set(x0+5,floorY+1,"Chest") end
+            if blockUsable("Lantern") then
+                local lx=math.floor((x0+x1)*0.5)
+                if inside(lx,floorY+2) then set(lx,floorY+2,"Lantern") end
+            end
+        end
+
+        local bossX=x1-6
+        local bossY=floors[3]+1
+        if inside(bossX,bossY) then set(bossX,bossY,"Spawner") end
+        for _,entry in ipairs(decor or {}) do
+            local dx,dy,id2=x0+entry[1],y0+entry[2],entry[3]
+            if inside(dx,dy) then set(dx,dy,id2) end
+        end
+
+        addReservedZone(x0,y0,x1,y1,"dungeon_"..id)
+        markers.Bosses[#markers.Bosses+1]={Id=bossId,X=bossX,Y=bossY+1,Room=id}
+        markers.SpecialRooms[#markers.SpecialRooms+1]={
+            Id=id,X=x0,Y=y0,Width=w,Height=h,Wall=wall,Shape=shape,Floors=3,
+        }
+        return {Id=id,X=x0,Y=y0,Width=w,Height=h,Wall=wall,DoorId=doorId,EntryX=entryX,EntryY=entryY}
     end
 
-    local function connectDungeon(room, surfaceX, surfaceY)
-        local shaftX = room.X - 5
-        local meetY = room.Y + 3
-        local low, high = math.min(surfaceY - 1, meetY), math.max(surfaceY - 1, meetY)
-        for y = low, high do
-            for dx = -2, 2 do
-                set(shaftX + dx, y, nil)
-                setWallNear(shaftX + dx, y, "tuff")
+    local function connectDungeon(room,surfaceX,surfaceY)
+        local shaftX=room.EntryX-5
+        local meetY=room.EntryY
+        local low,high=math.min(surfaceY-1,meetY),math.max(surfaceY-1,meetY)
+        for y=low,high do
+            for dx=-1,1 do
+                set(shaftX+dx,y,nil)
+                setWallNear(shaftX+dx,y,"tuff")
+                wallCategories[shaftX+dx+1][y+1]="cave"
             end
         end
-        set(shaftX, surfaceY, nil)
-        for y = meetY - 1, meetY + 1 do
-            for x = shaftX + 2, room.X do
-                set(x, y, nil)
-                setWallNear(x, y, room.Wall .. "Wall")
+        for y=meetY-1,meetY+1 do
+            for x=shaftX+2,room.EntryX do
+                set(x,y,nil)
+                setWallNear(x,y,room.Wall=="CinderBrick" and "blackstone" or "stone_bricks")
+                wallCategories[x+1][y+1]="structure"
             end
-            set(room.X, y, nil)
         end
+        -- A continuous ladder run reaches every level of the shaft.
         if blockUsable("Ladder") then
-            for y = low + 1, high - 1 do
-                set(shaftX, y, "Ladder")
-            end
+            for y=low+1,high-1 do set(shaftX,y,"Ladder") end
         end
-        if room.DoorId and blockUsable(room.DoorId) then
-            -- Clear both wall layers behind the two-sprite door opening.
-            clearWalls(room.X, meetY)
-            clearWalls(room.X, meetY + 1)
-            set(room.X, meetY, room.DoorId)
-            set(room.X, meetY + 1, nil)
-        end
-        markers.DungeonEntrances[#markers.DungeonEntrances + 1] = {Dungeon = room.Id, X = shaftX, Y = surfaceY}
+        markers.DungeonEntrances[#markers.DungeonEntrances+1]={Dungeon=room.Id,X=shaftX,Y=surfaceY}
     end
 
-    local frostRoom = buildDungeon("FrostVault", 49, surface[72] - 58, 40, 22, "AncientBrick", "StoneBrick", "FrostboundWarden", {
-        {7, 3, "Bookshelf"}, {8, 3, "Bookshelf"}, {30, 3, "Lectern"}, {15, 18, "IceCrystal"},
-    })
-    local rootRoom = buildDungeon("RootwoodHollow", 177, 112, 44, 22, "RootwoodBrick", "MossyBrick", "RootboundColossus", {
-        {7, 3, "BeeNest"}, {31, 3, "Bookshelf"}, {14, 18, "BerryBush"}, {20, 18, "Cake"},
-    })
-    local sunRoom = buildDungeon("SunscarVault", 300, 92, 42, 21, "Sandstone", "Sandstone", "DuneBurrower", {
-        {7, 3, "Barrel"}, {30, 3, "Vault"}, {18, 17, "Cactus"}, {21, 17, "Cake"},
-    })
-    local crystalRoom = buildDungeon("GlassheartGrotto", 405, 34, 44, 20, "CrystalBrick", "StoneBrick", "PrismSeer", {
-        {7, 3, "Lodestone"}, {32, 3, "SoulLantern"}, {19, 16, "CrystalNode"},
-    })
-    local verdantRoom = buildDungeon("VerdantTemple", 500, 76, 48, 23, "JungleBrick", "StoneBrick", "ThornMatriarch", {
-        {7, 3, "BeeNest"}, {33, 3, "ChiseledBookshelf"}, {16, 19, "JungleLeaves"},
-    })
-    local drownedRoom = buildDungeon("DrownedReliquary", 610, 90, 44, 22, "MossyBrick", "Sandstone", "MireOracle", {
-        {7, 3, "Lodestone"}, {32, 3, "SoulLantern"}, {18, 18, "Seagrass"}, {21, 18, "Kelp"},
-    })
-    local cloudRoom = buildDungeon("CloudSanctum", 680, 214, 38, 18, "SkyBrick", "Cloudstone", "AerieSentinel", {
-        {7, 3, "Lodestone"}, {28, 3, "SoulLantern"}, {18, 14, "Cloudstone"},
-    })
-    local cinderRoom = buildDungeon("CinderForge", 755, 8, 41, 17, "CinderBrick", "Obsidian", "CinderWyrm", {
-        {7, 3, "BlastFurnace"}, {31, 3, "SmithingTable"}, {19, 13, "CrimsonFungus"},
-    })
-    connectDungeon(frostRoom, 44, surface[44 + 1])
-    connectDungeon(rootRoom, 172, surface[172 + 1])
-    connectDungeon(sunRoom, 295, surface[295 + 1])
-    connectDungeon(crystalRoom, 400, surface[400 + 1])
-    connectDungeon(verdantRoom, 495, surface[495 + 1])
-    connectDungeon(drownedRoom, 605, surface[605 + 1])
-    connectDungeon(cloudRoom, 675, surface[675 + 1])
-    connectDungeon(cinderRoom, 755, surface[755 + 1])
+    local dungeonRooms={
+        buildDungeon("FrostVault",38,164,42,30,"AncientBrick","StoneBrick","FrostboundWarden","diamond",{{8,6,"Bookshelf"},{30,14,"IceCrystal"}}),
+        buildDungeon("RootwoodHollow",118,136,42,30,"RootwoodBrick","MossyBrick","RootboundColossus","oval",{{8,6,"BeeNest"},{29,15,"Bookshelf"}}),
+        buildDungeon("MyceliumCatacomb",198,122,42,30,"MossyBrick","MossyBrick","SporeMatron","diamond",{{9,7,"BrownMushroom"},{28,17,"RedMushroom"}}),
+        buildDungeon("SunscarVault",278,112,42,30,"Sandstone","Sandstone","DuneBurrower","triangle",{{8,7,"BarrelRare"},{29,16,"Cactus"}}),
+        buildDungeon("VerdantTemple",358,100,42,30,"JungleBrick","StoneBrick","ThornMatriarch","hexagon",{{8,7,"BeeNest"},{29,16,"ChiseledBookshelf"}}),
+        buildDungeon("JungleCanopyCrypt",438,90,42,30,"RootwoodBrick","StoneBrick","VineStalker","oval",{{8,7,"JungleLeaves"},{29,16,"BeeNest"}}),
+        buildDungeon("DrownedReliquary",518,80,42,30,"MossyBrick","Sandstone","MireOracle","diamond",{{8,7,"Seagrass"},{29,16,"Kelp"}}),
+        buildDungeon("ToxicWorks",598,64,42,30,"CinderBrick","StoneBrick","ToxicAlchemist","triangle",{{8,7,"BarrelRare"},{29,16,"BarrelUncommon"}}),
+        buildDungeon("CinderForge",678,4,46,30,"CinderBrick","Obsidian","CinderWyrm","hexagon",{{8,7,"BlastFurnace"},{31,17,"SmithingTable"}}),
+        buildDungeon("AshenPyramid",758,42,42,30,"AncientBrick","StoneBrick","AshenGuardian","triangle",{{8,7,"BarrelEpic"},{29,16,"Spawner"}}),
+        buildDungeon("CloudSanctum",398,274,46,34,"SkyBrick","Cloudstone","AerieSentinel","inverted",{{8,7,"SoulLantern"},{32,18,"BarrelRare"}}),
+    }
+    for _,room in ipairs(dungeonRooms) do
+        if room.Id~="CloudSanctum" then
+            local surfaceX=room.EntryX-5
+            connectDungeon(room,surfaceX,surface[clamp(surfaceX+1,1,W)])
+        end
+    end
 
     --==========================================================================
     -- PASS 17: fixed hub village
